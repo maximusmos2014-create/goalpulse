@@ -186,6 +186,12 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .amsg{background:var(--fav);border-radius:10px;padding:10px 12px;font-size:14px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
 #acct{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lv{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lv:first-of-type{border-top:0}.lv .lt{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap}.lv.on .lt{color:var(--hot)}
+.lv .lteam{display:flex;align-items:center;gap:4px;font-weight:600}.lv .lteam.r{justify-content:flex-end;text-align:right}.lv .lteam .bdg{width:20px}
+.lv .ls{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:3.2em;text-align:center}.lv.on .ls{color:var(--hot)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-right:4px;vertical-align:1px;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}
+.card.live{border-color:var(--hot)}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -316,7 +322,14 @@ const T={
  aOut:['Выйти','Вийти','Sign out'],aProfile:['Профиль','Профіль','Profile'],aClose:['Закрыть','Закрити','Close'],aBack:['Назад ко входу','Назад до входу','Back to sign in'],
  aNeedNick:['Придумай ник — так тебя увидят другие игроки.','Придумай нік — так тебе бачитимуть інші гравці.','Pick a nickname — that’s how other players will see you.'],
  needLogin2:['Войди или зарегистрируйся, чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве.','Увійди або зареєструйся, щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої.','Sign in or sign up to play fantasy, appear on the leaderboards and see your predictions on any device.'],
- aBtn:['Вход / Регистрация','Вхід / Реєстрація','Sign in / Sign up'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
+ aBtn:['Вход / Регистрация','Вхід / Реєстрація','Sign in / Sign up'],
+ aLogin:['Логин','Логін','Username'],aLoginHint:['3–20 символов: латинские буквы, цифры, _ и .','3–20 символів: латинські літери, цифри, _ і .','3–20 characters: letters, digits, _ and .'],
+ aLoginBad:['Логин: 3–20 символов — латинские буквы, цифры, _ или .','Логін: 3–20 символів — латинські літери, цифри, _ або .','Username: 3–20 characters — letters, digits, _ or .'],
+ aLoginTaken:['Такой логин уже занят.','Такий логін уже зайнятий.','That username is taken.'],aBadLogin2:['Неверный логин или пароль.','Невірний логін або пароль.','Wrong username or password.'],
+ aRemember:['Запомни пароль — восстановить его без почты нельзя.','Запам’ятай пароль — відновити його без пошти не можна.','Remember your password — it can’t be recovered without email.'],
+ aNeedConfirm:['Регистрация пока требует подтверждения почты — владелец сайта должен выключить его в настройках.','Реєстрація поки вимагає підтвердження пошти — власник сайту має вимкнути його в налаштуваннях.','Sign-up still requires email confirmation — the site owner must switch it off.'],
+ liveT:['Сейчас в игре','Зараз у грі','Live now'],liveToday:['Матчи сегодня','Матчі сьогодні','Today’s matches'],liveSrc:['Счёт обновляется каждые 30 секунд (ESPN).','Рахунок оновлюється кожні 30 секунд (ESPN).','Scores refresh every 30 seconds (ESPN).'],
+ ht:['Перерыв','Перерва','HT'],ftS:['Финал','Кінець','FT'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
 };
 const t=k=>{const v=T[k];return v?v[LI[lang]]:k};
 
@@ -433,7 +446,7 @@ function scorers(k){const S=SC[k];if(!S)return'';
 function league(k){const Lg=D[k];
  return `<section><div class="sh"><h2>${esc(t2(Lg.t))}</h2><a href="${Lg.live[0]}">${t('livescore')} — ${esc(Lg.live[1])} ↗</a></div><p class="lead">${esc(L(Lg.lead))}</p>
  ${Lg.tv?`<div class="tv"><b>${t('watch')}</b> ${esc(L(Lg.tv))} <a href="https://sport.ua/tv">${t('tvprog')} ↗</a></div>`:''}
- <div class="grid"><div>${matches(Lg.groups)}</div><div>${table(Lg)}${scorers(k)}</div></div></section>`}
+ <div class="grid"><div>${liveBlock(k)}${matches(Lg.groups)}</div><div>${table(Lg)}${scorers(k)}</div></div></section>`}
 const t2=a=>Array.isArray(a)?a[LI[lang]]:L(a);
 
 const MLS={
@@ -537,7 +550,7 @@ function card(m){
  const g=agg(m.id),me=mine[m.id]||{},Lk=locked(m),dis=Lk||!canWrite()?' disabled':'';
  const pct=k=>g.n?Math.round(g.w[k]/g.n*100):0;
  const btn=(k,tx)=>`<button data-w="${k}" data-m="${m.id}" aria-pressed="${me.w===k}"${dis}>${esc(tx)}<small>${pct(k)}%</small><span class="bar" style="width:${pct(k)}%"></span></button>`;
- return `<article class="card pm" id="c-${m.id}"><div class="hd"><span>${esc(lgName(m.lg))} · ${esc(when(m))}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)}</span></div>
+ return `<article class="card pm" id="c-${m.id}"><div class="hd"><span>${esc(lgName(m.lg))} · ${esc(when(m))}</span>${(()=>{const e=liveOk&&findLive(m.h,m.a);return e&&e.state!=='pre'?`<span class="cdn">${e.state==='in'?'● ':''}${esc(liveTxt(e))} · ${esc(e.hs)}:${esc(e.as)}</span>`:`<span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)}</span>`})()}</div>
  <h3>${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</h3>
  <p class="ven"><span class="hm">${t('home_')}: ${esc(X(m.h))}</span> · ${t('away_')}: ${esc(X(m.a))}${m.v?` · ${esc(L(m.v))}`:''}</p>
  ${res[m.id]?`<p class="final">${t('final')}: ${esc(res[m.id].h)}:${esc(res[m.id].a)}</p>`:''}
@@ -644,6 +657,7 @@ function home(){
  const tp=motdTop();
  return `<section><div class="sh"><h2>${t('homeT')}</h2><a href="#predict">${t('allPred')}</a></div><p class="lead">${t('homeLead')}</p>
  ${tp?`<div class="status"><b>${t('motdTop')}</b> ${badge(tp.m.h)}${esc(X(tp.m.h))} — ${esc(X(tp.m.a))}${badge(tp.m.a)} · ${tp.n}</div>`:''}
+ ${liveBlock('')}
  <div class="hgrid"><div class="card"><h3>${t('upcoming')}</h3>${up.map(m=>`<a class="up" href="#predict" data-go="${m.id}" style="text-decoration:none;color:inherit"><span class="t">${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)||esc(when(m))}</span><small>${esc(lgName(m.lg))} · ${esc(when(m))}${res[m.id]?` · ${t('final')} ${res[m.id].h}:${res[m.id].a}`:''} · ${mine[m.id]?t('hasPred'):t('makePred')}</small>${m.pr?oddsBar(m.pr,m.h,m.a):''}</a>`).join('')}</div>
  <div class="side">
   <div class="card">${ft?`<div class="myt">${badge(ft)}<div><b>${esc(X(ft))}</b><div class="sub" style="margin:0">${t('myTeamT')}</div></div></div>
@@ -715,20 +729,20 @@ app.addEventListener('submit',e=>{
 addEventListener('hashchange',()=>{render();if(goId)goScroll();else scrollTo({top:document.getElementById('nav').offsetTop,behavior:'smooth'})});
 
 let timer;
-function tick(){const cd=document.getElementById('cd'),cl=document.getElementById('cdl');if(!cd)return;const s=Math.floor((HERO.ko-Date.now())/1000);
+function tick(){const cd=document.getElementById('cd'),cl=document.getElementById('cdl');if(!cd)return;if(typeof findLive==='function'&&liveOk){const e=findLive(HERO.h,HERO.a);if(e&&e.state!=='pre'){cd.textContent=`${e.hs} : ${e.as}`;cl.textContent=e.state==='in'?liveTxt(e):t('ftS');return}}const s=Math.floor((HERO.ko-Date.now())/1000);
  if(s>0){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;cd.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');cl.textContent=t('kick')}
  else if(s>-7200){cd.textContent='LIVE';cl.textContent=t('live')}else{cd.textContent='FT';cl.textContent=t('ft')}}
 timer=setInterval(tick,1000);
 
 let meName='';
 function acct(){const el=document.getElementById('acct');if(!el)return;
- if(SB){el.innerHTML=sbUser?`<span class="acc">● <b>${esc(meName||sbUser.email||'')}</b></span> <button class="btn ghost sm" data-auth="profile">${t('aProfile')}</button> <button class="btn ghost sm" data-auth="out">${t('aOut')}</button>`:`<button class="btn sm" data-auth="in">${t('aBtn')}</button>`;return}
+ if(SB){el.innerHTML=sbUser?`<span class="acc">● <b>${esc(meName||(sbUser.email||'').split('@')[0])}</b></span> <button class="btn ghost sm" data-auth="profile">${t('aProfile')}</button> <button class="btn ghost sm" data-auth="out">${t('aOut')}</button>`:`<button class="btn sm" data-auth="in">${t('aBtn')}</button>`;return}
  el.innerHTML=mode==='db'?`<span class="acc">● ${t('loggedAs')} <b>${esc(meName||t('you'))}</b></span>`:mode==='local'&&window.claude?`<a class="acc" href="https://claude.ai/login">${t('guest')} · ${t('login')} ↗</a>`:''}
 function goLocal(){if(mode==='db')return;mode='local';mine=lsGet(LSK,{});all={me:mine};myPl=lsGet(LSP,[]);acct();render(true)}
 /* ---------- Собственный сайт: вход и база (Supabase) ---------- */
 const SB=window.GP_SB&&window.supabase&&window.supabase.createClient?window.supabase.createClient(window.GP_SB.url,window.GP_SB.key):null;
 let sbUser=null,authMode=null,authMsg='',authBusy=false;
-const SITE=location.origin+location.pathname;
+const SITE=location.origin+location.pathname,LDOM='@users.example.com';
 const cleanH=h=>(Array.isArray(h)?h:[]).filter(e=>e&&Array.isArray(e.p)&&typeof e.t==='number').map(e=>({t:e.t,p:e.p.filter(id=>FPM[id]).slice(0,5),c:FPM[e.c]?e.c:null}));
 const cleanPl=l=>(Array.isArray(l)?l:[]).filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id||slug(p.name)),name:normName(p.name),club:normName(p.club||''),t:+p.t||0})).filter(p=>p.name).slice(0,60);
 async function sbSavePl(){const{error}=await SB.from('myplayers').upsert({user_id:uid,list:myPl,updated_at:new Date().toISOString()});if(error)throw error}
@@ -766,12 +780,13 @@ async function sbSetUser(u){
 function authBox(){
  const m=authMode,inp=(n,type,lab,ac,hint)=>`<label class="af"><span>${lab}</span><input name="${n}" type="${type}" autocomplete="${ac}" required${type==='password'?' minlength="8"':''}${n==='nick'?' minlength="2" maxlength="24"':''}>${hint?`<small>${hint}</small>`:''}</label>`;
  let body='';
+ const lg=x=>x.trim().toLowerCase();
  if(m==='in'||m==='up')body=`<div class="pf" role="tablist"><button type="button" data-auth="in" aria-pressed="${m==='in'}">${t('aIn')}</button><button type="button" data-auth="up" aria-pressed="${m==='up'}">${t('aUp')}</button></div>
-  <form id="authf">${inp('email','email',t('aEmail'),'email')}${inp('pass','password',t('aPass'),m==='in'?'current-password':'new-password',m==='up'?t('aPassHint'):'')}${m==='up'?inp('nick','text',t('aNick'),'nickname',t('aNickHint')):''}
-  <button class="btn" type="submit"${authBusy?' disabled':''}>${m==='in'?t('aDoIn'):t('aDoUp')}</button></form>${m==='in'?`<button type="button" class="lnk" data-auth="forgot">${t('aForgot')}</button>`:''}`;
+  <form id="authf">${inp('login','text',t('aLogin'),'username',m==='up'?t('aLoginHint'):'')}${inp('pass','password',t('aPass'),m==='in'?'current-password':'new-password',m==='up'?t('aPassHint')+'. '+t('aRemember'):'')}
+  <button class="btn" type="submit"${authBusy?' disabled':''}>${m==='in'?t('aDoIn'):t('aDoUp')}</button></form>`;
  else if(m==='forgot')body=`<h3>${t('aForgot')}</h3><form id="authf">${inp('email','email',t('aEmail'),'email')}<button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSendReset')}</button></form><button type="button" class="lnk" data-auth="in">${t('aBack')}</button>`;
  else if(m==='reset')body=`<h3>${t('aNewPass')}</h3><form id="authf">${inp('pass','password',t('aNewPass'),'new-password',t('aPassHint'))}<button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSetPass')}</button></form>`;
- else if(m==='nick'||m==='profile')body=`<h3>${t('aProfile')}</h3><p class="sub">${m==='nick'?t('aNeedNick'):esc(sbUser&&sbUser.email||'')}</p><form id="authf"><label class="af"><span>${t('aNick')}</span><input name="nick" type="text" minlength="2" maxlength="24" required value="${esc(meName)}"><small>${t('aNickHint')}</small></label><button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSaveNick')}</button></form><button type="button" class="lnk" data-auth="reset">${t('aNewPass')}</button>`;
+ else if(m==='nick'||m==='profile')body=`<h3>${t('aProfile')}</h3><p class="sub">${m==='nick'?t('aNeedNick'):t('aLogin')+': '+esc((sbUser&&sbUser.email||'').split('@')[0])}</p><form id="authf"><label class="af"><span>${t('aNick')}</span><input name="nick" type="text" minlength="2" maxlength="24" required value="${esc(meName)}"><small>${t('aNickHint')}</small></label><button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSaveNick')}</button></form><button type="button" class="lnk" data-auth="reset">${t('aNewPass')}</button>`;
  return `<div class="amod" role="dialog" aria-modal="true" aria-label="${t('aIn')}"><div class="abox"><button type="button" class="ax" data-auth="close" aria-label="${t('aClose')}">✕</button><h2>Goal<span style="color:var(--hot)">Pulse</span></h2>${body}${authMsg?`<p class="amsg">${esc(authMsg)}</p>`:''}</div></div>`}
 function openAuth(m){authMode=m;authMsg='';drawAuth();const i=document.querySelector('#authm input');if(i)i.focus()}
 function drawAuth(){let el=document.getElementById('authm');if(!authMode){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='authm';document.body.appendChild(el)}el.innerHTML=authBox()}
@@ -782,8 +797,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&authMode){authMode=null;drawAuth()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='authf'||!SB)return;e.preventDefault();const f=e.target,m=authMode;authBusy=true;authMsg='';drawAuth();
  try{
-  if(m==='in'){const{error}=await SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pass.value});if(error)authMsg=t('aBadLogin');else authMode=null}
-  else if(m==='up'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.auth.signUp({email:f.email.value.trim(),password:f.pass.value,options:{data:{nick},emailRedirectTo:SITE}});authMsg=error?(error.message||t('aErr')):t('aCheckMail')}}
+  if(m==='in'){const L=f.login.value.trim().toLowerCase();const{error}=await SB.auth.signInWithPassword({email:L.includes('@')?L:L+LDOM,password:f.pass.value});if(error)authMsg=t('aBadLogin2');else authMode=null}
+  else if(m==='up'){const L=f.login.value.trim().toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(L))authMsg=t('aLoginBad');else if(f.pass.value.length<8)authMsg=t('aPassHint');else{const{data,error}=await SB.auth.signUp({email:L+LDOM,password:f.pass.value,options:{data:{nick:L}}});
+   if(error)authMsg=/registered|exists/i.test(error.message||'')?t('aLoginTaken'):(error.message||t('aErr'));else if(!data.session)authMsg=t('aNeedConfirm');else authMode=null}}
   else if(m==='forgot'){await SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:SITE});authMsg=t('aResetSent')}
   else if(m==='reset'){const{error}=await SB.auth.updateUser({password:f.pass.value});authMsg=error?(error.message||t('aErr')):t('aPassSaved')}
   else if(m==='nick'||m==='profile'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.from('profiles').upsert({id:uid,nick});if(error)authMsg=error.code==='23505'?t('aNickTaken'):t('aErr');else{meName=nick;names[uid]=nick;authMode=null;acct();render(true)}}}
@@ -796,7 +812,39 @@ async function sbInit(){
  await sbLoadPublic();setInterval(sbLoadPublic,60000);
 }
 
+/* ---------- Живой счёт (ESPN, только на собственном сайте) ---------- */
+const LIVE_LG={ucl:'uefa.champions',laliga:'esp.1',epl:'eng.1',upl:'ukr.1',spl:'ksa.1',mls:'usa.1'};
+let LIVE=[],liveOk=false,liveTimer=null;
+const ENX={};for(const[k,v]of Object.entries(NM))ENX[k]=v[1];
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|afc|sc|ac|ssc|as|cd|rc|ud|club|de|sk|fk)\b/g,'').replace(/[^a-z0-9]/g,'');
+function matchTeam(ru,espn){const e=norm(espn),n=norm(ENX[ru]||'');if(!n)return false;if(e.includes(n)||n.includes(e))return true;const a=norm((ENX[ru]||'').split(' ').pop());return a.length>3&&e.includes(a)}
+function findLive(h,a){return LIVE.find(ev=>matchTeam(h,ev.home)&&matchTeam(a,ev.away))}
+async function liveLoad(){
+ const out=[];
+ await Promise.all(Object.entries(LIVE_LG).map(async([k,code])=>{try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`);if(!r.ok)return;const j=await r.json();
+  for(const ev of (j.events||[])){const c=ev.competitions&&ev.competitions[0];if(!c)continue;const H=c.competitors.find(x=>x.homeAway==='home'),A=c.competitors.find(x=>x.homeAway==='away');if(!H||!A)continue;
+   const st=ev.status||{},ty=st.type||{};out.push({k,id:String(ev.id),home:H.team&&H.team.displayName||'',away:A.team&&A.team.displayName||'',hs:String(H.score??''),as:String(A.score??''),state:ty.state||'pre',clock:String(st.displayClock||''),det:String(ty.shortDetail||''),date:Date.parse(ev.date)||0})}}catch(e){}}));
+ if(out.length){liveOk=true;LIVE=out.sort((a,b)=>a.date-b.date)}
+ const anyLive=LIVE.some(e=>e.state==='in'),soon=LIVE.some(e=>e.state==='pre'&&e.date-Date.now()<3600e3);
+ clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive||soon?30000:300000);
+ liveUI();
+}
+const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
+function liveRow(e){const ru=n=>{for(const[k,v]of Object.entries(ENX))if(matchTeam(k,n))return k;return null};const hr=ru(e.home),ar=ru(e.away);
+ const nmX=(r,n)=>r?X(r):n;
+ return `<div class="lv${e.state==='in'?' on':''}"><span class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</span><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><b class="ls">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`}
+function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(d));const today=kyivDay(Date.now());
+ const list=LIVE.filter(e=>(!k||e.k===k)&&(e.state==='in'||kyivDay(e.date)===today));if(!list.length)return'';
+ const on=list.some(e=>e.state==='in');
+ return `<div class="card live" style="margin-bottom:16px"><h3>${on?'<i class="dot"></i> '+t('liveT'):t('liveToday')}${k?'':''}</h3>${k?'':`${[...new Set(list.map(e=>e.k))].map(kk=>`<p class="sub" style="margin:10px 0 2px;font-weight:600">${esc(lgName(kk))}</p>${list.filter(e=>e.k===kk).map(liveRow).join('')}`).join('')}`}${k?list.map(liveRow).join(''):''}<p class="note">${t('liveSrc')}</p></div>`}
+function liveUI(){
+ const k=location.hash.slice(1)||'home',ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))&&['home','predict','ucl','laliga','epl','upl','spl','mls'].includes(k))render(true);
+ const e=findLive(HERO.h,HERO.a);const cd=document.getElementById('cd'),cl=document.getElementById('cdl');
+ if(e&&cd&&e.state!=='pre'){cd.textContent=`${e.hs} : ${e.as}`;cl.textContent=e.state==='in'?liveTxt(e):t('ftS')}
+}
+
 chrome();render();
+if(window.GP_SB)liveLoad();
 
 (async()=>{
  if(SB){sbInit();return}
