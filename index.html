@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoalPulse</title>
+<meta name="claude:search" content="GoalPulse — личный футбольный центр: матчи, турнирные таблицы и трансферы по Лиге чемпионов, Ла Лиге, АПЛ, УПЛ, Саудовской лиге, MLS и итогам чемпионата мира 2026. Можно собрать фэнтези-состав и соревноваться с другими, голосовать за победителя, угадывать счёт и выбирать лучшего игрока матча вместе с друзьями, смотреть шансы Opta, вероятные составы и где идёт трансляция, а ещё следить за любимыми игроками и спорить в таблице лидеров. Интерфейс на украинском, английском и русском. Тёмно-зелёное табло на фоне ночного газона, похоже на спортивное приложение с прогнозами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: матчевый вечер, бодро и по делу, как табло стадиона
+   IDEA: матчевая программка + табло под прожекторами
+   PICTURE: газон с полосами покоса и разметкой мелом, на нём табло главного матча
+   COLOUR and TYPE: зелень газона, мел, один огненный акцент; Barlow Condensed + Inter
+   LAYOUT: табло сверху, липкие вкладки, ниже матчи, таблица, прогнозы */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f3,#07170f);--card:light-dark(#fff,#0e2419);--ink:light-dark(#0b2117,#e9f2ec);--mute:light-dark(#566a5f,#93a89c);--line:light-dark(#dde6e0,#1d3a2b);--pitch:#0f5a39;--pitch2:#0c4e31;--chalk:#f2f5ef;--hot:#e8462a;--acc:light-dark(#0f5a39,#5fd39a);--cl:light-dark(#1f6feb,#6ea8ff);--po:light-dark(#b7791f,#f0b44c);--rel:light-dark(#c53030,#ff7a7a);--fav:light-dark(#fff1c7,#3a3110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.scroll{overflow-x:auto}
+a{color:inherit}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:repeating-linear-gradient(90deg,var(--pitch) 0 9%,var(--pitch2) 9% 18%);color:var(--chalk);position:relative;overflow:hidden}
+.hero svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
+.hero .wrap{position:relative;padding-top:clamp(20px,3vw,36px);padding-bottom:clamp(24px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(32px,6vw,48px);margin:0}
+.top p{margin:0;font-size:14px;opacity:.85;flex-basis:100%}
+.lng{display:flex;gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;margin-left:auto}
+.lng button{border:0;background:transparent;color:var(--chalk);font:700 13px Inter,sans-serif;padding:8px 12px;border-radius:999px;min-height:36px;cursor:pointer;opacity:.8}
+.lng button[aria-pressed=true]{background:var(--chalk);color:var(--pitch);opacity:1}
+.board{margin-top:20px;background:rgba(4,20,12,.8);border:1px solid rgba(242,245,239,.25);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.board .lab{font-size:13px;opacity:.85;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:14px 0 10px}
+.team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.team b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(22px,4.5vw,36px);line-height:1}
+.team .bdg{width:clamp(56px,11vw,84px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.odds{display:flex;height:30px;border-radius:8px;overflow:hidden;font:600 13px/30px Inter,sans-serif;margin:4px 0 6px}
+.odds span{text-align:center;white-space:nowrap;overflow:hidden;color:#fff}
+.odds .o1{background:#1f8a5a}.odds .ox{background:#6b7a72}.odds .o2{background:#2f6fb5}
+.osrc{font-size:12px;opacity:.8;margin:0 0 10px;text-align:center}
+.clock{text-align:center}
+.clock .num{font-size:clamp(34px,8vw,64px);color:#ff6a4a;white-space:nowrap}
+.clock small{display:block;font-size:13px;opacity:.85}
+.board .foot{font-size:14px;opacity:.9;text-align:center;margin:0 0 12px}
+.cta{display:flex;justify-content:center}
+.cta a{background:#ff6a4a;color:#1a0904;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<header class="hero">
+  <svg class="lines" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="4"><rect x="40" y="30" width="1120" height="440"/><line x1="600" y1="30" x2="600" y2="470"/><circle cx="600" cy="250" r="80"/><rect x="40" y="130" width="150" height="240"/><rect x="1010" y="130" width="150" height="240"/><rect x="40" y="195" width="55" height="110"/><rect x="1105" y="195" width="55" height="110"/></g>
+  </svg>
+  <div class="wrap">
+    <div class="top"><h1>Goal<span style="color:#ff6a4a">Pulse</span></h1><div class="lng" id="lng" role="group" aria-label="Language"><button data-lang="uk">УКР</button><button data-lang="en">ENG</button><button data-lang="ru">РУС</button></div><p id="asof"></p></div>
+    <div class="board" aria-live="polite" id="board"></div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px}
+nav.tabs a{flex:none;text-decoration:none;font:600 15px/1 Inter,sans-serif;padding:13px 15px;border-radius:999px;color:var(--mute);min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--pitch);color:var(--chalk)}
+nav.tabs a.hot{color:var(--hot)}nav.tabs a.hot[aria-current=page]{background:var(--hot);color:#fff}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.favbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);padding:14px 0 0}
+select,input[type=text],input[type=number]{font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+</style>
+<nav class="tabs" id="nav"><div class="wrap scroll" id="tabs"></div></nav>
+<div class="wrap favbar"><label for="fav" id="favl"></label><select id="fav"></select><div class="qwrap"><input type="search" id="q" autocomplete="off"><div id="qr" class="qr" role="listbox"></div></div><span id="acct"></span></div>
+
+<style>
+main section{padding:clamp(20px,3vw,40px) 0 clamp(36px,5vw,64px)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sh h2{font-size:clamp(32px,5vw,44px);margin:0}
+.sh a{font-size:14px;color:var(--cl)}
+.lead{color:var(--mute);margin:4px 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{font-size:24px;margin:0 0 10px}
+.m{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.m:first-of-type{border-top:0}
+.m time{font:700 18px/1.1 "Barlow Condensed",sans-serif;color:var(--hot);white-space:nowrap}
+.m span{font-weight:600}
+.m em{display:block;font-style:normal;font-size:13px;color:var(--mute);font-weight:400}
+mark{background:var(--fav);color:inherit;padding:0 3px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:6px;border-bottom:1px solid var(--line)}
+th:nth-child(2){text-align:left}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:nth-child(2){text-align:left;font-weight:600;white-space:normal}
+td:first-child{border-left:4px solid transparent;padding-left:8px;color:var(--mute)}
+tr.z1 td:first-child{border-left-color:var(--cl)}tr.z2 td:first-child{border-left-color:var(--po)}tr.z3 td:first-child{border-left-color:var(--rel)}
+tr.me td{background:var(--fav)}
+td.pts{font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.tv{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 18px}
+.tv a{color:var(--cl);white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.pm .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.pm h3{font-size:26px;margin:0 0 12px}
+.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.w3 button{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:56px;padding:6px 4px;cursor:pointer;font-weight:600;font-size:14px;line-height:1.2}
+.w3 button .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);transition:width .4s}
+.pm,.up{transition:transform .15s,box-shadow .15s}.pm:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.odds{animation:rev .8s ease-out both}@keyframes rev{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.w3 button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.w3 button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.w3 button:disabled,.sc button:disabled{cursor:default;opacity:.75}
+.sc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sc input[type=number]{width:4.2em;text-align:center;font:700 22px "Barlow Condensed",sans-serif}
+.sc .dash{font:700 22px "Barlow Condensed",sans-serif}
+.btn{border:0;background:var(--pitch);color:var(--chalk);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sub{font-size:13px;color:var(--mute);margin:10px 0 0}
+.potm{display:flex;gap:8px;margin-top:14px}
+.potm input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.chip b{color:var(--acc)}
+.bdg{width:26px;height:auto;vertical-align:-7px;margin-right:6px;flex:none}
+.pm h3 .bdg{width:30px;vertical-align:-7px}
+.pm .odds{margin:0 0 4px;height:26px;line-height:26px;font-size:12px}
+.pm .osrc{text-align:left;color:var(--mute);opacity:1;margin:0 0 12px}
+details.lu{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
+.lug{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:14px;margin-top:6px}
+.lug ol{margin:4px 0 0;padding-left:20px}
+.lug b{display:block}
+.lb{width:100%;border-collapse:collapse}
+.lb td:nth-child(2){font-weight:600}
+.res{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;border-radius:10px;background:var(--fav)}
+.res input{width:3.6em;text-align:center}
+.final{font:700 20px "Barlow Condensed",sans-serif;color:var(--hot)}
+.ven{font-size:13px;color:var(--mute);margin:-6px 0 10px}.ven .hm{color:var(--ink);font-weight:600}
+.motd{margin-top:12px;width:100%;border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;font-weight:600;cursor:pointer}
+.motd.on{border-style:solid;border-color:#f5b400;background:var(--fav)}
+.h2l{margin:0;padding-left:20px;font-size:14px}
+.status{border-radius:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);font-size:14px;margin-bottom:16px}
+.ok{color:var(--acc);font-weight:600}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .num{font-size:clamp(28px,5vw,40px);color:var(--acc)}
+.stat p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.tr:first-of-type{border-top:0}
+.tr .mv{font-size:14px}.tr .mv i{font-style:normal;color:var(--hot);font-weight:700}
+.tr .d{font:700 15px/1.2 "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap;text-align:right}
+.tr p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--hot);color:#fff;margin-left:6px;vertical-align:2px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a,.links button{font-size:14px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--card);color:var(--ink);min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.pl:first-of-type{border-top:0}
+.pl b{font-size:18px}.pl .club{font-size:14px;color:var(--mute)}
+.pl ul{grid-column:1/-1;margin:4px 0 0;padding-left:18px;font-size:14px}
+.pl .act{display:flex;gap:6px;align-items:start}
+.addp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:600px){.addp{grid-template-columns:minmax(0,1fr)}}
+
+.acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
+.btn:disabled{opacity:.45;cursor:default}
+.qwrap{position:relative;flex:1 1 220px;max-width:360px}
+.qwrap input{width:100%;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.qr{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.18);display:none;max-height:60vh;overflow:auto}
+.qr.on{display:block}
+.qr a{display:flex;gap:8px;align-items:center;padding:10px 12px;text-decoration:none;border-top:1px solid var(--line);color:var(--ink);min-height:44px}
+.qr a:first-child{border-top:0}.qr small{color:var(--mute);display:block}
+.hgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:16px}
+.myt{display:flex;gap:14px;align-items:center}.myt .bdg{width:64px}
+.myt b{font:700 30px/1 "Barlow Condensed",sans-serif}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px}.kv .num{font-size:28px;color:var(--acc)}.kv p{margin:0;font-size:13px;color:var(--mute)}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.up:first-of-type{border-top:0}.up .t{font-weight:600}.up .t .bdg{width:20px}
+.up small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.up .odds{grid-column:1/-1;height:20px;line-height:20px;font-size:11px;margin:2px 0 0}
+.cdn{font:700 15px "Barlow Condensed",sans-serif;color:var(--hot);white-space:nowrap;text-align:right}
+.meter{height:14px;border-radius:999px;background:var(--bg);overflow:hidden;margin:10px 0 6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#f5c400,#e8462a)}
+.big{font:700 clamp(40px,8vw,56px)/1 "Barlow Condensed",sans-serif}
+.pf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pf button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.pf button[aria-pressed=true]{background:var(--pitch);color:var(--chalk);border-color:var(--pitch)}
+.scr td:nth-child(3){color:var(--mute);font-weight:400}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= Язык / Мова / Language ================= */
+let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('ru')?'ru':(navigator.language||'').startsWith('uk')?'uk':(navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}
+const LI={ru:0,uk:1,en:2};
+/* L: текст в трёх языках — строка (рус) или {ru,uk,en} */
+const L=x=>x==null?'':typeof x==='object'&&!Array.isArray(x)?(x[lang]??x.ru??''):String(x);
+const T={
+ asof:['Данные на 8 декабря 2026 · время киевское','Дані на 8 грудня 2026 · час київський','Data as of 8 December 2026 · Kyiv time'],
+ tabs:[['Главная','Прогнозы','Лига чемпионов','Ла Лига','АПЛ','УПЛ','Саудовская лига','MLS','Мои игроки','Трансферы','ЧМ-2026'],['Головна','Прогнози','Ліга чемпіонів','Ла Ліга','АПЛ','УПЛ','Саудівська ліга','MLS','Мої гравці','Трансфери','ЧС-2026'],['Home','Predictions','Champions League','La Liga','Premier League','UPL','Saudi League','MLS','My players','Transfers','World Cup 2026']],
+ sections:['Разделы','Розділи','Sections'],
+ myteam:['Моя команда:','Моя команда:','My team:'],none:['— никакая —','— жодна —','— none —'],
+ find:['Найти команду','Знайти команду','Find a team'],
+ foot:['Снимок данных на вечер 8 декабря 2026. Таблицы, шансы и прогнозы обновляются каждый день; живой счёт — по ссылке в каждом разделе.','Знімок даних на вечір 8 грудня 2026. Таблиці, шанси й прогнози оновлюються щодня; живий рахунок — за посиланням у кожному розділі.','Data snapshot from the evening of 8 December 2026. Tables, odds and predictions update daily; live scores are linked in every section.'],
+ kick:['до стартового свистка','до стартового свистка','to kick-off'],live:['матч идёт — счёт на uefa.com','матч триває — рахунок на uefa.com','match is live — score on uefa.com'],ft:['матч сыгран — счёт на uefa.com','матч зіграно — рахунок на uefa.com','full time — score on uefa.com'],
+ opta:['Шансы на победу по суперкомпьютеру Opta','Шанси на перемогу за суперкомп’ютером Opta','Win chances from the Opta supercomputer'],
+ cta:['Сделать прогноз на матч','Зробити прогноз на матч','Predict this match'],
+ today:['Сегодня','Сьогодні','Today'],draw:['Ничья','Нічия','Draw'],
+ livescore:['Живой счёт','Живий рахунок','Live score'],table:['Таблица','Таблиця','Table'],
+ cols:[['#','Команда','И','В','Н','П','Мячи','О'],['#','Команда','І','В','Н','П','М’ячі','О'],['#','Team','P','W','D','L','Goals','Pts']],
+ colsU:[['#','Команда','И','Р/М','О'],['#','Команда','І','Р/М','О'],['#','Team','P','GD','Pts']],
+ colsS:[['#','Команда','И','О'],['#','Команда','І','О'],['#','Team','P','Pts']],
+ watch:['Где смотреть:','Де дивитися:','Where to watch:'],tvprog:['ТВ-программа','ТВ-програма','TV guide'],
+ scorers:['Бомбардиры','Бомбардири','Top scorers'],player:['Игрок','Гравець','Player'],club:['Клуб','Клуб','Club'],goals:['Голы','Голи','Goals'],source:['Источник','Джерело','Source'],
+ pts:['очк.','оч.','pts'],place:['место','місце','place'],
+ predict:['Прогнозы','Прогнози','Predictions'],
+ plead:['Без ставок и денег — просто угадай. Выбери победителя, напиши счёт и проголосуй за лучшего игрока матча. Голосовать можно до стартового свистка.','Без ставок і грошей — просто вгадай. Обери переможця, напиши рахунок і проголосуй за найкращого гравця матчу. Голосувати можна до стартового свистка.','No bets, no money — just guess. Pick the winner, enter a score and vote for the player of the match. Voting closes at kick-off.'],
+ shared:['Общий режим:','Спільний режим:','Shared mode:'],sharedTxt:['прогнозы видят все, кому открыт сайт. Участников:','прогнози бачать усі, кому відкрито сайт. Учасників:','everyone with access sees the predictions. Players:'],
+ loading:['Загружаю голоса…','Завантажую голоси…','Loading votes…'],localOnly:['Общий режим сейчас недоступен — прогнозы сохраняются только на этом устройстве.','Спільний режим зараз недоступний — прогнози зберігаються лише на цьому пристрої.','Shared mode is unavailable right now — predictions are saved on this device only.'],connecting:['Подключаюсь…','Підключаюсь…','Connecting…'],
+ all:['Все','Усі','All'],filter:['Фильтр по лиге','Фільтр за лігою','Filter by league'],
+ home_:['Дома','Вдома','Home'],away_:['В гостях','У гостях','Away'],
+ final:['Итог','Підсумок','Final'],
+ optaNote:['Шансы на победу по Opta. Ниже — как голосуют люди на сайте.','Шанси на перемогу за Opta. Нижче — як голосують люди на сайті.','Opta win chances. Below — how people on the site vote.'],optaLater:['Шансы Opta появятся ближе к матчу.','Шанси Opta з’являться ближче до матчу.','Opta odds will appear closer to the match.'],
+ w1:['П1','П1','1'],w2:['П2','П2','2'],
+ yourScore:['Твой счёт','Твій рахунок','Your score'],save:['Сохранить','Зберегти','Save'],potm:['Лучший игрок матча','Найкращий гравець матчу','Player of the match'],vote:['Голос','Голос','Vote'],
+ closed:['Приём прогнозов закрыт.','Прийом прогнозів закрито.','Predictions are closed.'],votes:['Голосов','Голосів','Votes'],saved:['твой прогноз сохранён','твій прогноз збережено','your prediction is saved'],
+ motdBtn:['☆ Голосовать: матч дня','☆ Голосувати: матч дня','☆ Vote: match of the day'],motdMine:['★ Твой матч дня','★ Твій матч дня','★ Your match of the day'],motdTop:['Матч дня по голосам:','Матч дня за голосами:','Match of the day by votes:'],
+ lineups:['Составы','Склади','Line-ups'],tbc:['Уточняется','Уточнюється','TBC'],official:['Официальные составы — за час до начала.','Офіційні склади — за годину до початку.','Official line-ups come an hour before kick-off.'],luLater:['Составы появятся ближе к матчу.','Склади з’являться ближче до матчу.','Line-ups will appear closer to the match.'],
+ h2h:['Личные встречи','Особисті зустрічі','Head-to-head'],matches:['матчей','матчів','matches'],h2hLater:['История встреч появится позже.','Історія зустрічей з’явиться пізніше.','Head-to-head history coming later.'],
+ winsOf:['Победы','Перемоги','Wins'],draws:['ничьи','нічиї','draws'],goalsL:['мячи','м’ячі','goals'],
+ resScore:['Итоговый счёт:','Підсумковий рахунок:','Final score:'],record:['Записать','Записати','Save'],
+ lb:['Таблица лидеров','Таблиця лідерів','Leaderboard'],lbRules:['Точный счёт — 3 очка, угадан исход — 1 очко. Матчей с итогом:','Точний рахунок — 3 очки, вгаданий результат — 1 очко. Матчів із підсумком:','Exact score — 3 pts, right outcome — 1 pt. Matches settled:'],
+ lbCols:[['#','Игрок','Точно','Исход','Очки'],['#','Гравець','Точно','Результат','Очки'],['#','Player','Exact','Outcome','Pts']],lbEmpty:['Очки появятся, когда закончатся первые матчи и внесут результаты.','Очки з’являться, коли завершаться перші матчі й буде внесено результати.','Points appear once the first matches finish and results are entered.'],
+ you:['Ты','Ти','You'],fan:['Болельщик','Вболівальник','Fan'],
+ saveErr:['Не получилось сохранить: возможно, у тебя доступ только на просмотр.','Не вдалося зберегти: можливо, у тебе доступ лише на перегляд.','Could not save: you may have view-only access.'],
+ in_:['через','через','in'],d:['д','д','d'],h:['ч','год','h'],min:['мин','хв','min'],isLive:['идёт','триває','live'],played:['сыгран','зіграно','played'],
+ homeT:['Главное сегодня','Головне сьогодні','Today’s big picture'],allPred:['Все прогнозы →','Усі прогнози →','All predictions →'],
+ homeLead:['Ближайшие большие матчи, твоя команда, лидеры прогнозов и погоня Роналду за тысячей голов — всё на одном экране.','Найближчі великі матчі, твоя команда, лідери прогнозів і погоня Роналду за тисячею голів — усе на одному екрані.','Upcoming big matches, your team, the prediction leaders and Ronaldo’s chase for 1,000 goals — all on one screen.'],
+ upcoming:['Ближайшие матчи','Найближчі матчі','Upcoming matches'],hasPred:['твой прогноз есть','твій прогноз є','you’ve predicted'],makePred:['сделай прогноз','зроби прогноз','make a prediction'],
+ myTeamT:['Моя команда','Моя команда','My team'],notInTables:['Нет в таблицах на сайте','Немає в таблицях на сайті','Not in the site’s tables'],nextMatch:['Следующий матч:','Наступний матч:','Next match:'],doPred:['Сделать прогноз','Зробити прогноз','Make a prediction'],pickTeam:['Выбери команду сверху — здесь будет её место в таблице и следующий матч.','Обери команду вгорі — тут буде її місце в таблиці й наступний матч.','Pick a team above — its table position and next match will show here.'],
+ lbTop:['Лидеры прогнозов','Лідери прогнозів','Prediction leaders'],lbSoon:['Очки появятся после первых сыгранных матчей.','Очки з’являться після перших зіграних матчів.','Points will appear after the first finished matches.'],
+ cr:['Роналду: путь к 1000','Роналду: шлях до 1000','Ronaldo: road to 1,000'],crTxt:['Осталось 12 голов. Последний — победный в ворота Аль-Кадисии 4 декабря.','Лишилося 12 голів. Останній — переможний у ворота Аль-Кадісії 4 грудня.','12 to go. The latest was the winner against Al Qadsiah on 4 December.'],
+ nothing:['Ничего не нашёл','Нічого не знайшов','Nothing found'],tryElse:['Попробуй иначе: «Барс», «Шахт», «Наср»','Спробуй інакше: «Барс», «Шахт», «Наср»','Try e.g. “Barc”, “Shakh”, “Nassr”'],
+ legendU:[['1/8 финала','Плей-офф','Вылет'],['1/8 фіналу','Плей-оф','Виліт'],['Round of 16','Play-offs','Out']],
+ legendL:[['Лига чемпионов','Еврокубки','Вылет'],['Ліга чемпіонів','Єврокубки','Виліт'],['Champions League','Europe','Relegation']],
+ legendE:[['Лига чемпионов','Лига Европы','Вылет'],['Ліга чемпіонів','Ліга Європи','Виліт'],['Champions League','Europa League','Relegation']],
+ legendUPL:[['Лига чемпионов','Лига конференций'],['Ліга чемпіонів','Ліга конференцій'],['Champions League','Conference League']],
+ legendS:[['Азиатская ЛЧ','Вылет'],['Азійська ЛЧ','Виліт'],['AFC Champions League','Relegation']],
+ official_:['Официально','Офіційно','Official'],
+ trT:['Трансферы','Трансфери','Transfers'],trLead:['Зимнее окно открывается 1 января 2027 и закрывается 1 февраля. Пока это в основном слухи — со знаком «?» то, что ещё не подтверждено.','Зимове вікно відкривається 1 січня 2027 і закривається 1 лютого. Поки це здебільшого чутки — зі знаком «?» те, що ще не підтверджено.','The winter window opens on 1 January 2027 and closes on 1 February. Mostly rumours for now — a “?” means not yet confirmed.'],
+ trLatest:['Последние новости','Останні новини','Latest news'],trWhere:['Где следить за трансферами','Де стежити за трансферами','Where to follow transfers'],trWhereTxt:['Слухи меняются каждый день, вот надёжные источники:','Чутки змінюються щодня, ось надійні джерела:','Rumours change daily — here are reliable sources:'],trSrc:['Слухи собраны из Flashscore Transfer Tracker (ссылаются на Mirror, Teamtalk, Romano и др.).','Чутки зібрано з Flashscore Transfer Tracker (посилаються на Mirror, Teamtalk, Romano тощо).','Rumours collected from the Flashscore Transfer Tracker (citing Mirror, Teamtalk, Romano and others).'],
+ plT:['Мои игроки','Мої гравці','My players'],plLead:['Добавь игроков, за которыми следишь. Для Месси и Роналду я собрал свежие факты, для остальных — быстрая ссылка на статистику.','Додай гравців, за якими стежиш. Для Мессі й Роналду є свіжі факти, для решти — швидке посилання на статистику.','Add the players you follow. Messi and Ronaldo come with fresh facts; others get a quick link to their stats.'],
+ addP:['Добавить игрока','Додати гравця','Add a player'],pName:['Имя игрока','Ім’я гравця','Player name'],pClub:['Клуб (не обязательно)','Клуб (не обов’язково)','Club (optional)'],add:['Добавить','Додати','Add'],quick:['Быстро добавить:','Швидко додати:','Quick add:'],
+ plDb:['Список личный: виден только тебе, на любом устройстве.','Список особистий: бачиш лише ти, на будь-якому пристрої.','Your list is private and syncs across your devices.'],plLocal:['Список хранится на этом устройстве.','Список зберігається на цьому пристрої.','Your list is stored on this device.'],
+ follow:['Слежу за','Стежу за','Following'],stats:['Стата ↗','Стата ↗','Stats ↗'],remove:['Убрать','Прибрати','Remove'],plEmpty:['Пока пусто — добавь кого-нибудь.','Поки порожньо — додай когось.','Empty so far — add someone.'],
+ pick:['Голоса','Голоси','Votes'],
+ fTab:['Фэнтези','Фентезі','Fantasy'],
+ fT:['Фэнтези-лига GoalPulse','Фентезі-ліга GoalPulse','GoalPulse Fantasy League'],
+ fLead:['Собери команду из 5 звёзд, назначь капитана и соревнуйся со всеми на сайте. Очки начисляются каждый день за реальные голы и передачи.','Збери команду з 5 зірок, признач капітана й змагайся з усіма на сайті. Очки нараховуються щодня за реальні голи й передачі.','Pick 5 stars, name a captain and compete with everyone on the site. Points are added daily for real goals and assists.'],
+ fRules:['Правила','Правила','Rules'],
+ fRulesL:[['Гол — 4 очка, голевая передача — 3 очка.','Капитан получает очки ×2.','5 игроков, бюджет 40 монет, не больше 2 игроков из одного клуба.','Изменения состава считаются со следующего дня — менять можно когда угодно.'],['Гол — 4 очки, гольова передача — 3 очки.','Капітан отримує очки ×2.','5 гравців, бюджет 40 монет, не більше 2 гравців з одного клубу.','Зміни складу рахуються з наступного дня — міняти можна будь-коли.'],['Goal — 4 pts, assist — 3 pts.','Captain scores ×2.','5 players, budget 40 coins, max 2 players per club.','Squad changes count from the next day — change any time.']],
+ fMy:['Мой состав','Мій склад','My squad'],fPool:['Игроки','Гравці','Players'],fEmpty:['Пустой слот','Порожній слот','Empty slot'],
+ fBudget:['Бюджет','Бюджет','Budget'],fCoins:['монет','монет','coins'],fLeft:['осталось','лишилося','left'],
+ fCap:['Капитан','Капітан','Captain'],fMakeCap:['Сделать капитаном','Зробити капітаном','Make captain'],
+ fSave:['Сохранить состав','Зберегти склад','Save squad'],fSaved:['Состав сохранён','Склад збережено','Squad saved'],fUnsaved:['Есть несохранённые изменения','Є незбережені зміни','You have unsaved changes'],
+ fErrN:['Нужно ровно 5 игроков','Потрібно рівно 5 гравців','You need exactly 5 players'],fErrB:['Превышен бюджет','Перевищено бюджет','Over budget'],fErrC:['Не больше 2 игроков из одного клуба','Не більше 2 гравців з одного клубу','Max 2 players per club'],fErrCap:['Выбери капитана','Обери капітана','Pick a captain'],
+ fLb:['Таблица фэнтези','Таблиця фентезі','Fantasy table'],fLbEmpty:['Очки появятся после первых матчей с участием игроков.','Очки з’являться після перших матчів за участю гравців.','Points appear after the first matches involving the players.'],
+ fToday:['Лучшие за последний день','Найкращі за останній день','Top performers, last day'],fNoPts:['Очков пока нет.','Очок поки немає.','No points yet.'],
+ fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFull:['Состав полон','Склад повний','Squad full'],
+ fYour:['Твои очки','Твої очки','Your points'],fTeams:['Команд','Команд','Teams'],
+ needLogin:['Чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве, войди в аккаунт на claude.ai.','Щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої, увійди в акаунт на claude.ai.','To play fantasy, appear on the leaderboards and see your predictions on any device, sign in at claude.ai.'],
+ login:['Войти','Увійти','Sign in'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
+};
+const t=k=>{const v=T[k];return v?v[LI[lang]]:k};
+
+/* Названия команд и имена игроков: рус → [укр, англ] */
+const NM={'Реал Мадрид':['Реал Мадрид','Real Madrid'],'ПСЖ':['ПСЖ','PSG'],'Комо':['Комо','Como'],'Барселона':['Барселона','Barcelona'],'Ливерпуль':['Ліверпуль','Liverpool'],'Бетис':['Бетіс','Real Betis'],'Арсенал':['Арсенал','Arsenal'],'Ман Сити':['Ман Сіті','Man City'],'Спортинг':['Спортінг','Sporting CP'],'Боруссия Д':['Боруссія Д','Dortmund'],'Астон Вилла':['Астон Вілла','Aston Villa'],'Интер Майами':['Інтер Маямі','Inter Miami'],'Интер':['Інтер','Inter'],'Брюгге':['Брюгге','Club Brugge'],'Галатасарай':['Галатасарай','Galatasaray'],'Бавария':['Баварія','Bayern'],'Фенербахче':['Фенербахче','Fenerbahçe'],'Штутгарт':['Штутгарт','Stuttgart'],'Атлетико':['Атлетіко','Atlético'],'Ман Юнайтед':['Ман Юнайтед','Man United'],'Будё-Глимт':['Буде-Глімт','Bodø/Glimt'],'ЛАСК':['ЛАСК','LASK'],'Порту':['Порту','Porto'],'Лейпциг':['Лейпциг','RB Leipzig'],'Вильярреал':['Вільярреал','Villarreal'],'Рома':['Рома','Roma'],'Шахтёр':['Шахтар','Shakhtar'],'Викинг':['Вікінг','Viking'],'Наполи':['Наполі','Napoli'],'Лилль':['Лілль','Lille'],'ПСВ':['ПСВ','PSV'],'АЕК':['АЕК','AEK Athens'],'Фейеноорд':['Феєноорд','Feyenoord'],'Сабах':['Сабах','Sabah'],'Ланс':['Ланс','Lens'],'Славия':['Славія','Slavia Prague'],'Слован':['Слован','Slovan Bratislava'],
+ 'Севилья':['Севілья','Sevilla'],'Реал Сосьедад':['Реал Сосьєдад','Real Sociedad'],'Атлетик':['Атлетік','Athletic Club'],'Алавес':['Алавес','Alavés'],'Расинг':['Расінг','Racing Santander'],'Осасуна':['Осасуна','Osasuna'],'Депортиво':['Депортіво','Deportivo'],'Райо Вальекано':['Райо Вальєкано','Rayo Vallecano'],'Эспаньол':['Еспаньйол','Espanyol'],'Валенсия':['Валенсія','Valencia'],'Сельта':['Сельта','Celta'],'Хетафе':['Хетафе','Getafe'],'Леванте':['Леванте','Levante'],'Эльче':['Ельче','Elche'],'Малага':['Малага','Málaga'],
+ 'Брайтон':['Брайтон','Brighton'],'Лидс':['Лідс','Leeds'],'Брентфорд':['Брентфорд','Brentford'],'Челси':['Челсі','Chelsea'],'Борнмут':['Борнмут','Bournemouth'],'Халл':['Галл','Hull City'],'Тоттенхэм':['Тоттенгем','Tottenham'],'Ньюкасл':['Ньюкасл','Newcastle'],'Эвертон':['Евертон','Everton'],'Ковентри':['Ковентрі','Coventry'],'Ноттингем':['Ноттінгем','Nottingham Forest'],'Фулхэм':['Фулгем','Fulham'],'Ипсвич':['Іпсвіч','Ipswich'],'Сандерленд':['Сандерленд','Sunderland'],'Кристал Пэлас':['Крістал Пелас','Crystal Palace'],
+ 'Полесье':['Полісся','Polissia'],'Динамо Киев':['Динамо Київ','Dynamo Kyiv'],'Кривбасс':['Кривбас','Kryvbas'],'Эпицентр':['Епіцентр','Epitsentr'],'Харьков':['Харків','Kharkiv'],'Буковина':['Буковина','Bukovyna'],'Черноморец':['Чорноморець','Chornomorets'],'Заря':['Зоря','Zorya'],'Кудровка':['Кудрівка','Kudrivka'],'Верес':['Верес','Veres'],'Левый Берег':['Лівий Берег','Livyi Bereh'],'Оболонь':['Оболонь','Obolon'],
+ 'Аль-Хиляль':['Аль-Гіляль','Al Hilal'],'Аль-Наср':['Аль-Наср','Al Nassr'],'Аль-Кадисия':['Аль-Кадісія','Al Qadsiah'],'Аль-Кадисии':['Аль-Кадісії','Al Qadsiah'],'Аль-Ахли':['Аль-Аглі','Al Ahli'],'Аль-Иттихад':['Аль-Іттіхад','Al Ittihad'],'НЕОМ':['НЕОМ','NEOM'],'Аль-Шабаб':['Аль-Шабаб','Al Shabab'],'Аль-Этифак':['Аль-Етіфак','Al Ettifaq'],'Аль-Холуд':['Аль-Холуд','Al Kholood'],'Аль-Халидж':['Аль-Халідж','Al Khaleej'],'Аль-Дирия':['Аль-Дірія','Al Diriyah'],'Аль-Фейха':['Аль-Фейха','Al Fayha'],'Аль-Хазм':['Аль-Хазм','Al Hazem'],'Аль-Рияд':['Аль-Ріяд','Al Riyadh'],'Аль-Фейсали':['Аль-Фейсалі','Al Faisaly'],'Аль-Фатех':['Аль-Фатех','Al Fateh'],'Аль-Таавун':['Аль-Таавун','Al Taawoun'],'Абха':['Абха','Abha'],
+ 'Нью-Инглэнд':['Нью-Інгленд','New England'],'Шарлотт':['Шарлотт','Charlotte FC'],'Ванкувер':['Ванкувер','Vancouver'],'Сент-Луис':['Сент-Луїс','St. Louis City'],'Нэшвилл':['Нешвілл','Nashville'],'Сент-Этьен':['Сент-Етьєн','Saint-Étienne'],'Милан':['Мілан','AC Milan'],'Ювентус':['Ювентус','Juventus'],'Брест':['Брест','Brest'],
+ 'Жоан Гарсия':['Жоан Гарсія','Joan García'],'Эрик Гарсия':['Ерік Гарсія','Eric García'],'Кунде':['Кунде','Koundé'],'Кубарси':['Кубарсі','Cubarsí'],'Бальде':['Бальде','Balde'],'Гави':['Гаві','Gavi'],'Родри':['Родрі','Rodri'],'Адейеми':['Адеємі','Adeyemi'],'Фермин Лопес':['Фермін Лопес','Fermín López'],'Гордон':['Гордон','Gordon'],'Рафинья':['Рафінья','Raphinha'],'Доннарумма':['Доннарумма','Donnarumma'],'Нунеш':['Нунеш','Nunes'],'Гехи':['Гехі','Guéhi'],'Гвардиол':['Гвардіол','Gvardiol'],'О’Райли':['О’Райлі','O’Reilly'],'Андерсон':['Андерсон','Anderson'],'Буадди':['Буадді','Bouaddi'],'Семеньо':['Семеньо','Semenyo'],'Фернандес':['Фернандес','Fernandez'],'Доку':['Доку','Doku'],'Эрлинг Холанд':['Ерлінг Голанд','Erling Haaland'],'Холанд':['Голанд','Haaland'],'Кепа':['Кепа','Kepa'],'Инкапье':['Інкап’є','Hincapié'],'Габриэл':['Габріел','Gabriel'],'Конса':['Конса','Konsa'],'Уайт':['Вайт','White'],'Льюис-Скелли':['Льюїс-Скеллі','Lewis-Skelly'],'Райс':['Райс','Rice'],'Тсолис':['Цоліс','Tzolis'],'Эдегор':['Едегор','Ødegaard'],'Алиссон':['Алісон','Alisson'],'Керкез':['Керкез','Kerkez'],'Жаке':['Жаке','Jacquet'],'Араухо':['Араухо','Araujo'],'Фримпонг':['Фрімпонг','Frimpong'],'Ньони':['Ньоні','Nyoni'],'Собослаи':['Собослаї','Szoboszlai'],'Баркола':['Баркола','Barcola'],'Вирц':['Вірц','Wirtz'],'Виктор Муньос':['Віктор Муньос','Víctor Muñoz'],'Александер Исак':['Александер Ісак','Alexander Isak'],'Исак':['Ісак','Isak'],
+ 'Тасос Дувикас':['Тасос Дувікас','Tasos Douvikas'],'Килиан Мбаппе':['Кіліан Мбаппе','Kylian Mbappé'],'Луис Суарес':['Луїс Суарес','Luis Suárez'],'Николо Тресольди':['Нікколо Тресольді','Nicolò Tresoldi'],'Дониэлл Мален':['Доньєлл Мален','Donyell Malen'],'Эванилсон':['Еванілсон','Evanilson'],
+ 'Дьилиан Н’Гессан':['Джилліан Н’Гессан','Djylian N’Guessan'],'Эстевао':['Естевао','Estêvão'],'Антонио Нуса':['Антоніо Нуса','Antonio Nusa'],'Кевин Де Брёйне':['Кевін Де Брейне','Kevin De Bruyne'],'Лукас Шевалье':['Лукас Шевальє','Lucas Chevalier'],'Пио Эспозито':['Піо Еспозіто','Pio Esposito'],'Нико Пас':['Ніко Пас','Nico Paz'],'Георгий Мамардашвили':['Георгій Мамардашвілі','Giorgi Mamardashvili'],'Фил Фоден':['Філ Фоден','Phil Foden'],'Райан Аит-Нури':['Раян Аїт-Нурі','Rayan Aït-Nouri'],'Бруну Фернандеш':['Бруну Фернандеш','Bruno Fernandes'],
+ 'Лионель Месси':['Ліонель Мессі','Lionel Messi'],'Криштиану Роналду':['Кріштіану Роналду','Cristiano Ronaldo'],'Ламин Ямаль':['Ламін Ямаль','Lamine Yamal'],'Букайо Сака':['Букайо Сака','Bukayo Saka'],'Георгий Судаков':['Георгій Судаков','Heorhii Sudakov'],'Артём Довбик':['Артем Довбик','Artem Dovbyk'],'Михаил Мудрик':['Михайло Мудрик','Mykhailo Mudryk'],
+ 'Гарри Кейн':['Гаррі Кейн','Harry Kane'],'Усман Дембеле':['Усман Дембеле','Ousmane Dembélé'],'Ферран Торрес':['Ферран Торрес','Ferran Torres'],'Арда Гюлер':['Арда Гюлер','Arda Güler'],'Эрмедин Демирович':['Ермедін Демірович','Ermedin Demirović'],'Серу Гирасси':['Серу Гірассі','Serhou Guirassy'],'Виктор Дьёкереш':['Віктор Дьокереш','Viktor Gyökeres'],'Жуан Педру':['Жуан Педру','João Pedro'],'Флориан Вирц':['Флоріан Вірц','Florian Wirtz'],'Брэдли Баркола':['Бредлі Баркола','Bradley Barcola'],'Джереми Доку':['Джеремі Доку','Jérémy Doku'],'Антуан Семеньо':['Антуан Семеньо','Antoine Semenyo'],'Энтони Гордон':['Ентоні Гордон','Anthony Gordon'],'Деклан Райс':['Деклан Райс','Declan Rice'],'Мартин Эдегор':['Мартін Едегор','Martin Ødegaard'],'Доминик Собослаи':['Домінік Собослаї','Dominik Szoboszlai'],
+ 'ЛЧ':['ЛЧ','UCL'],'Кубок УЕФА':['Кубок УЄФА','UEFA Cup']};
+const NMK=Object.keys(NM).sort((a,b)=>b.length-a.length);
+const NRX=new RegExp('(?<![\\p{L}])('+NMK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
+/* X: переводит названия команд/игроков внутри любой строки */
+const X=s=>{s=String(s??'');if(lang==='ru')return s;const i=lang==='uk'?0:1;return s.replace(NRX,m=>NM[m]?NM[m][i]:m)};
+const tn=X;
+
+/* ================= Данные ================= */
+const MD=n=>({ru:'тур '+n,uk:'тур '+n,en:'MD '+n});
+const D={
+ucl:{t:['Лига чемпионов','Ліга чемпіонів','Champions League'],live:['https://www.uefa.com/uefachampionsleague/standings/','uefa.com'],
+ lead:{ru:'Общий этап, 36 клубов. Топ-8 — сразу в 1/8 финала, 9–24 места — плей-офф, остальные вылетают. Действующий чемпион — ПСЖ (два титула подряд).',uk:'Загальний етап, 36 клубів. Топ-8 — одразу в 1/8 фіналу, 9–24 місця — плей-оф, решта вилітає. Чинний чемпіон — ПСЖ (два титули поспіль).',en:'League phase, 36 clubs. Top 8 go straight to the round of 16, 9th–24th play the play-offs, the rest are out. Holders: PSG (two titles in a row).'},
+ groups:[[{ru:'Вторник, 8 декабря',uk:'Вівторок, 8 грудня',en:'Tuesday, 8 December'},[['19:45','Викинг — Фейеноорд'],['19:45','Вильярреал — Сабах'],['22:00','Барселона — Ман Сити',{ru:'Главный матч тура',uk:'Головний матч туру',en:'Match of the round'}],['22:00','Астон Вилла — ПСЖ'],['22:00','Бавария — Славия'],['22:00','Ман Юнайтед — Лейпциг'],['22:00','Наполи — Брюгге'],['22:00','Рома — Спортинг'],['22:00','АЕК — Галатасарай']]],
+  [{ru:'Среда, 9 декабря',uk:'Середа, 9 грудня',en:'Wednesday, 9 December'},[['19:45','Бетис — Комо'],['19:45','Слован — Шахтёр',{ru:'Шахтёр 26-й, нужна победа',uk:'Шахтар 26-й, потрібна перемога',en:'Shakhtar are 26th and need a win'}],['22:00','Арсенал — Реал Мадрид',{ru:'7-е место против лидера',uk:'7-ме місце проти лідера',en:'7th vs the leaders'}],['22:00','Боруссия Д — Интер'],['22:00','Ливерпуль — Порту'],['22:00','ЛАСК — Фенербахче'],['22:00','ПСВ — Атлетико'],['22:00','Будё-Глимт — Ланс'],['22:00','Лилль — Штутгарт']]],
+  [{ru:'Дальше',uk:'Далі',en:'Next'},[[{ru:'19–20 янв',uk:'19–20 січ',en:'19–20 Jan'},{ru:'7-й тур',uk:'7-й тур',en:'Matchday 7'}],[{ru:'27 янв',uk:'27 січ',en:'27 Jan'},{ru:'8-й тур, 18 матчей одновременно',uk:'8-й тур, 18 матчів одночасно',en:'Matchday 8, 18 games at once'}]]]],
+ cols:'colsU',zones:[8,24,25],
+ rows:[['Реал Мадрид',5,'+10',15],['ПСЖ',5,'+15',13],['Комо',5,'+14',12],['Барселона',5,'+11',12],['Ливерпуль',5,'+7',12],['Бетис',5,'+4',12],['Арсенал',5,'+5',11],['Ман Сити',5,'+5',10],['Спортинг',5,'+4',10],['Боруссия Д',5,'+2',10],['Астон Вилла',5,'+5',9],['Интер',5,'+4',9],['Брюгге',5,'+1',9],['Галатасарай',5,'0',9],['Бавария',5,'+6',8],['Фенербахче',5,'−4',8],['Штутгарт',5,'+1',7],['Атлетико',5,'+1',7],['Ман Юнайтед',5,'0',7],['Будё-Глимт',5,'−4',7],['ЛАСК',5,'0',6],['Порту',5,'0',6],['Лейпциг',5,'−4',6],['Вильярреал',5,'−5',6],['Рома',5,'+2',5],['Шахтёр',5,'−1',4],['Викинг',5,'−3',4],['Наполи',5,'−5',4],['Лилль',5,'−5',4],['ПСВ',5,'−5',4],['АЕК',5,'−7',3],['Фейеноорд',5,'−8',3],['Сабах',5,'−9',3],['Ланс',5,'−14',3],['Славия',5,'−5',1],['Слован',5,'−18',0]],
+ legend:['legendU',['--cl','--po','--rel']],note:{ru:'Таблица после 5-го тура.',uk:'Таблиця після 5-го туру.',en:'Table after matchday 5.'},
+ tv:{ru:'MEGOGO — эксклюзивный транслятор ЛЧ в Украине: все матчи по подписке «Спорт», часть игр бесплатно на канале MEGOGO Спорт в Т2.',uk:'MEGOGO — ексклюзивний транслятор ЛЧ в Україні: усі матчі за передплатою «Спорт», частина ігор безкоштовно на каналі MEGOGO Спорт у Т2.',en:'MEGOGO is the exclusive Champions League broadcaster in Ukraine: every match on the “Sport” subscription, some games free on the MEGOGO Sport channel (T2).'}},
+laliga:{t:['Ла Лига','Ла Ліга','La Liga'],live:['https://www.laliga.com/en-GB/laliga-easports/standing','laliga.com'],
+ lead:{ru:'Барселона Флика идёт за третьим титулом подряд: 15 побед в 16 турах и 62 мяча. Малага пока без единой победы.',uk:'Барселона Фліка йде по третій титул поспіль: 15 перемог у 16 турах і 62 м’ячі. Малага поки без жодної перемоги.',en:'Flick’s Barcelona are chasing a third straight title: 15 wins in 16 games and 62 goals. Málaga are still winless.'},
+ groups:[[{ru:'Ближайший тур',uk:'Найближчий тур',en:'Next round'},[[MD(17),'Малага — Барселона',{ru:'Последний против первого',uk:'Останній проти першого',en:'Bottom vs top'}],[MD(17),'Реал Мадрид — Осасуна'],[MD(17),'Атлетико — Валенсия'],[MD(17),'Бетис — Расинг'],[MD(17),'Эльче — Севилья'],[MD(17),'Реал Сосьедад — Хетафе'],[MD(17),'Леванте — Алавес'],[MD(17),'Эспаньол — Сельта'],[MD(17),'Депортиво — Атлетик']]]],
+ cols:'cols',zones:[4,6,18],
+ rows:[['Барселона',16,15,0,1,'62–18',45],['Реал Мадрид',16,12,1,3,'39–14',37],['Атлетико',16,11,1,4,'35–20',34],['Бетис',15,9,3,3,'27–22',30],['Севилья',15,7,4,4,'28–23',25],['Реал Сосьедад',16,7,1,8,'26–34',22],['Вильярреал',15,6,3,6,'24–20',21],['Атлетик',14,5,5,4,'20–16',20],['Алавес',15,5,5,5,'22–21',20],['Расинг',15,6,2,7,'24–35',20],['Осасуна',15,5,4,6,'16–24',19],['Депортиво',15,4,6,5,'19–23',18],['Райо Вальекано',14,5,3,6,'18–23',18],['Эспаньол',15,4,5,6,'16–16',17],['Валенсия',15,4,4,7,'13–21',16],['Сельта',15,2,7,6,'13–18',13],['Хетафе',15,3,4,8,'8–24',13],['Леванте',15,2,6,7,'19–27',12],['Эльче',15,2,5,8,'17–26',11],['Малага',15,0,5,10,'13–34',5]],
+ legend:['legendL',['--cl','--po','--rel']],note:{ru:'Даты 17-го тура ещё уточняются — смотри laliga.com.',uk:'Дати 17-го туру ще уточнюються — дивись laliga.com.',en:'Matchday 17 dates are still TBC — check laliga.com.'},
+ tv:{ru:'Ла Лига в Украине обычно идёт на MEGOGO. Точный канал на каждый матч — в ТВ-программе sport.ua.',uk:'Ла Ліга в Україні зазвичай іде на MEGOGO. Точний канал на кожен матч — у ТВ-програмі sport.ua.',en:'La Liga in Ukraine usually airs on MEGOGO. The exact channel for each match is in the sport.ua TV guide.'}},
+epl:{t:['АПЛ','АПЛ','Premier League'],live:['https://www.premierleague.com/tables','premierleague.com'],
+ lead:{ru:'Арсенал на 4 очка впереди Сити. В субботу — Ман Сити против Челси. Ман Юнайтед 19-й и в воскресенье едет к последнему Кристал Пэлас.',uk:'Арсенал на 4 очки попереду Сіті. У суботу — Ман Сіті проти Челсі. Ман Юнайтед 19-й і в неділю їде до останнього Крістал Пелас.',en:'Arsenal lead City by 4 points. Saturday brings Man City vs Chelsea. Man United are 19th and visit bottom side Crystal Palace on Sunday.'},
+ groups:[[{ru:'Суббота, 12 декабря',uk:'Субота, 12 грудня',en:'Saturday, 12 December'},[['17:00','Ман Сити — Челси',{ru:'Матч тура',uk:'Матч туру',en:'Match of the round'}],['17:00','Ливерпуль — Лидс'],['17:00','Арсенал — Борнмут'],['17:00','Брайтон — Эвертон'],['17:00','Фулхэм — Брентфорд'],['17:00','Халл — Тоттенхэм'],['17:00','Ипсвич — Ньюкасл']]],
+  [{ru:'Воскресенье, 13 декабря',uk:'Неділя, 13 грудня',en:'Sunday, 13 December'},[['16:00','Сандерленд — Ноттингем'],['18:30','Ковентри — Астон Вилла'],['21:00','Кристал Пэлас — Ман Юнайтед',{ru:'Битва 20-го и 19-го',uk:'Битва 20-го і 19-го',en:'20th vs 19th'}]]]],
+ cols:'cols',zones:[4,5,18],
+ rows:[['Арсенал',14,9,4,1,'21–11',31],['Ман Сити',14,8,3,3,'27–17',27],['Ливерпуль',14,7,4,3,'21–15',25],['Брайтон',14,7,3,4,'26–10',24],['Лидс',14,6,5,3,'19–12',23],['Брентфорд',14,5,7,2,'26–13',22],['Челси',14,7,1,6,'27–24',22],['Борнмут',14,6,4,4,'20–17',22],['Халл',14,5,6,3,'19–14',21],['Тоттенхэм',14,5,5,4,'16–13',20],['Астон Вилла',14,4,7,3,'21–23',19],['Ньюкасл',14,5,4,5,'18–20',19],['Эвертон',14,4,6,4,'16–19',18],['Ковентри',14,5,0,9,'16–27',15],['Ноттингем',14,3,5,6,'13–18',14],['Фулхэм',14,2,7,5,'15–18',13],['Ипсвич',14,3,3,8,'18–28',12],['Сандерленд',14,3,3,8,'10–21',12],['Ман Юнайтед',14,2,5,7,'18–30',11],['Кристал Пэлас',14,2,2,10,'18–35',8]],
+ legend:['legendE',['--cl','--po','--rel']],note:{ru:'Время субботних матчей может сдвинуться из-за ТВ.',uk:'Час суботніх матчів може зсунутися через ТБ.',en:'Saturday kick-off times may move for TV.'},
+ tv:{ru:'Где показывают конкретный матч АПЛ — смотри ТВ-программу на sport.ua.',uk:'Де показують конкретний матч АПЛ — дивись ТВ-програму на sport.ua.',en:'For where each Premier League match airs, check the sport.ua TV guide.'}},
+upl:{t:['УПЛ','УПЛ','UPL'],live:['https://upl.ua/ua/tournaments/championship/','upl.ua'],
+ lead:{ru:'Полесье разгромило Эпицентр 6:0 и обошло Шахтёр, у которого четвёртая ничья подряд. В среду житомирцы закрывают осень матчем с Черноморцем, потом зимняя пауза.',uk:'Полісся розгромило Епіцентр 6:0 і обійшло Шахтар, у якого четверта нічия поспіль. У середу житомиряни закривають осінь матчем із Чорноморцем, далі зимова пауза.',en:'Polissia thrashed Epitsentr 6-0 and overtook Shakhtar, who drew for a fourth straight game. On Wednesday the Zhytomyr side close the autumn against Chornomorets before the winter break.'},
+ groups:[[{ru:'15-й тур — итоги',uk:'15-й тур — підсумки',en:'Matchday 15 — results'},[[{ru:'4 дек',uk:'4 груд',en:'4 Dec'},'Шахтёр 0:0 Кривбасс',{ru:'Шахтёр: 6 матчей без побед',uk:'Шахтар: 6 матчів без перемог',en:'Shakhtar: 6 games without a win'}],[MD(15),'Полесье 6:0 Эпицентр',{ru:'Полесье — новый лидер',uk:'Полісся — новий лідер',en:'Polissia are the new leaders'}],[{ru:'6 дек',uk:'6 груд',en:'6 Dec'},'Динамо Киев — Харьков'],[{ru:'6 дек',uk:'6 груд',en:'6 Dec'},'Буковина — Черноморец'],[{ru:'7 дек',uk:'7 груд',en:'7 Dec'},'Заря — Кудровка'],[{ru:'7 дек',uk:'7 груд',en:'7 Dec'},'Верес — Левый Берег']]],
+  [{ru:'Среда, 9 декабря',uk:'Середа, 9 грудня',en:'Wednesday, 9 December'},[['—','Полесье — Черноморец',{ru:'Последний матч перед зимней паузой',uk:'Останній матч перед зимовою паузою',en:'Last game before the winter break'}]]]],
+ cols:'colsS',zones:[1,3,0],
+ rows:[['Полесье',14,33],['Шахтёр',15,32],['Динамо Киев',13,26]],
+ bottom:{ru:'Внизу таблицы: Кривбасс (11 очк.), Оболонь, Верес и Кудровка (по 9). У команд разное число игр из-за перенесённых матчей.',uk:'Унизу таблиці: Кривбас (11 оч.), Оболонь, Верес і Кудрівка (по 9). У команд різна кількість ігор через перенесені матчі.',en:'At the bottom: Kryvbas (11 pts), Obolon, Veres and Kudrivka (9 each). Teams have played different numbers of games due to postponements.'},
+ legend:['legendUPL',['--cl','--po']],note:{ru:'Полную таблицу УПЛ на сегодня я не нашёл в одном надёжном источнике, поэтому здесь лидеры и низ. Вся таблица — на upl.ua.',uk:'Повну таблицю УПЛ на сьогодні не вдалося знайти в одному надійному джерелі, тому тут лідери й низ. Уся таблиця — на upl.ua.',en:'No single reliable source had the full UPL table today, so only the top and bottom are shown. Full table at upl.ua.'},
+ tv:{ru:'Все матчи УПЛ — на канале UPL.TV, его распространяют несколько платформ, в том числе MEGOGO.',uk:'Усі матчі УПЛ — на каналі UPL.TV, його поширюють кілька платформ, зокрема MEGOGO.',en:'Every UPL match is on UPL.TV, carried by several platforms including MEGOGO.'}},
+spl:{t:['Саудовская Про-лига','Саудівська Про-ліга','Saudi Pro League'],live:['https://www.espn.com/soccer/table/_/league/KSA.1','espn.com'],
+ lead:{ru:'Аль-Хиляль лидирует, но Аль-Наср Роналду в 2 очках сзади. 4 декабря Криштиану забил единственный гол в матче с Аль-Кадисией — это его 988-й гол в карьере, до тысячи осталось 12.',uk:'Аль-Гіляль лідирує, але Аль-Наср Роналду лише на 2 очки позаду. 4 грудня Кріштіану забив єдиний гол у матчі з Аль-Кадісією — це його 988-й гол у кар’єрі, до тисячі лишилося 12.',en:'Al Hilal lead, but Ronaldo’s Al Nassr are only 2 points behind. On 4 December Cristiano scored the only goal against Al Qadsiah — his 988th career goal, 12 short of 1,000.'},
+ groups:[[{ru:'Ближайший тур',uk:'Найближчий тур',en:'Next round'},[[MD(15),'Аль-Наср — Аль-Шабаб',{ru:'Роналду дома',uk:'Роналду вдома',en:'Ronaldo at home'}],[MD(15),'Аль-Холуд — Аль-Хиляль'],[MD(15),'Аль-Иттихад — Аль-Ахли',{ru:'Дерби Джидды',uk:'Дербі Джидди',en:'Jeddah derby'}],[MD(15),'Аль-Кадисия — Аль-Фатех'],[MD(15),'НЕОМ — Аль-Таавун'],[MD(15),'Аль-Этифак — Аль-Хазм']]],
+  [{ru:'Прошлый тур',uk:'Минулий тур',en:'Last round'},[[{ru:'4 дек',uk:'4 груд',en:'4 Dec'},'Аль-Наср 1:0 Аль-Кадисия',{ru:'Гол Роналду головой после углового',uk:'Гол Роналду головою після кутового',en:'Ronaldo header from a corner'}]]]],
+ cols:'cols',zones:[3,0,16],
+ rows:[['Аль-Хиляль',13,12,0,1,'38–10',36],['Аль-Наср',14,11,1,2,'31–14',34],['Аль-Кадисия',14,10,1,3,'34–13',31],['Аль-Ахли',14,10,0,4,'36–22',30],['Аль-Иттихад',13,8,4,1,'24–13',28],['НЕОМ',14,7,1,6,'19–14',22],['Аль-Шабаб',13,5,5,3,'22–15',20],['Аль-Этифак',14,5,4,5,'19–21',19],['Аль-Холуд',14,5,4,5,'23–29',19],['Аль-Халидж',14,3,7,4,'17–23',16],['Аль-Дирия',14,4,4,6,'12–18',16],['Аль-Фейха',14,3,5,6,'19–23',14],['Аль-Хазм',14,3,4,7,'20–23',13],['Аль-Рияд',13,3,3,7,'13–32',12],['Аль-Фейсали',14,2,5,7,'16–28',11],['Аль-Фатех',14,2,3,9,'12–28',9],['Аль-Таавун',14,1,5,8,'9–24',8],['Абха',14,0,4,10,'9–23',4]],
+ legend:['legendS',['--cl','--rel']],note:{ru:'Даты 15-го тура уточняй на espn.com.',uk:'Дати 15-го туру уточнюй на espn.com.',en:'Check espn.com for matchday 15 dates.'},
+ tv:{ru:'Трансляции Саудовской лиги в Украине меняются — проверяй ТВ-программу на sport.ua.',uk:'Трансляції Саудівської ліги в Україні змінюються — перевіряй ТВ-програму на sport.ua.',en:'Saudi League broadcasts in Ukraine vary — check the sport.ua TV guide.'}},
+};
+/* Главный матч в шапке */
+const HERO={ko:Date.UTC(2026,11,8,20,0,0),h:'Барселона',a:'Ман Сити',pr:[46.2,22,31.8],lg:{ru:'Лига чемпионов · 6-й тур',uk:'Ліга чемпіонів · 6-й тур',en:'Champions League · Matchday 6'},where:'Барселона',
+ foot:{ru:'Барса 4-я в ЛЧ (12 очк.), Сити 8-й (10 очк.). В Ла Лиге Барселона +8 от Реала.',uk:'Барса 4-та в ЛЧ (12 оч.), Сіті 8-й (10 оч.). У Ла Лізі Барселона +8 від Реала.',en:'Barça are 4th in the UCL (12 pts), City 8th (10 pts). In La Liga Barcelona lead Real by 8.'}};
+
+const FAVS=['Барселона','Реал Мадрид','Атлетико','Арсенал','Ман Сити','Ливерпуль','Челси','Ман Юнайтед','ПСЖ','Бавария','Интер','Шахтёр','Динамо Киев','Полесье','Аль-Наср','Аль-Хиляль','Интер Майами'];
+let fav='Барселона';try{fav=localStorage.getItem('fav')||fav}catch(e){}
+if(fav==='— никакая —')fav='';
+const hl=m=>{const s=X(m);return fav&&String(m).includes(fav)?`<mark>${esc(s)}</mark>`:esc(s)};
+
+/* Оригинальные значки в цветах клубов с буквами — не официальные логотипы */
+const COL={'Барселона':['#a50044','#004d98'],'Реал Мадрид':['#ffffff','#febe10'],'Атлетико':['#cb3524','#ffffff'],'Ман Сити':['#6cabdd','#1c2c5b'],'Арсенал':['#ef0107','#ffffff'],'Ливерпуль':['#c8102e','#00b2a9'],'Челси':['#034694','#ffffff'],'Ман Юнайтед':['#da291c','#000000'],'ПСЖ':['#004170','#da291c'],'Бавария':['#dc052d','#0066b2'],'Интер':['#0068a8','#000000'],'Боруссия Д':['#fde100','#000000'],'Порту':['#0a3d91','#ffffff'],'Шахтёр':['#f18a00','#000000'],'Слован':['#5aa9e6','#ffffff'],'Полесье':['#ffd400','#000000'],'Черноморец':['#003b8e','#000000'],'Динамо Киев':['#ffffff','#0047ab'],'Лидс':['#ffffff','#1d428a'],'Кристал Пэлас':['#1b458f','#c4122e'],'Малага':['#4aa3df','#ffffff'],'Осасуна':['#d91a21','#0a346f'],'Аль-Наср':['#fcd116','#1e3a8a'],'Аль-Шабаб':['#ffffff','#111111'],'Аль-Хиляль':['#005aaa','#ffffff'],'Комо':['#1d4f91','#ffffff'],'Бетис':['#0bb363','#ffffff'],'Тоттенхэм':['#ffffff','#132257'],'Ньюкасл':['#000000','#ffffff'],'Астон Вилла':['#670e36','#95bfe5'],'Сельта':['#8ac3ee','#ffffff'],'Валенсия':['#ffffff','#000000'],'Севилья':['#ffffff','#d71920']};
+const PAT={'Ман Сити':'d','Ман Юнайтед':'d','Ливерпуль':'q','Бавария':'q','Челси':'x','Реал Мадрид':'x','Арсенал':'c','Тоттенхэм':'x','Аль-Наср':'d','Аль-Хиляль':'c','Динамо Киев':'x','Полесье':'d','Лидс':'q','Комо':'h','Осасуна':'d','Валенсия':'q','Севилья':'c','Аль-Шабаб':'v','Шахтёр':'v','Порту':'v','Интер':'v','Атлетико':'v','Барселона':'v','Боруссия Д':'h'};
+const ABR={'Барселона':['Б','Б','B'],'Ман Сити':['МС','МС','MC'],'Ман Юнайтед':['МЮ','МЮ','MU'],'Реал Мадрид':['РМ','РМ','RM'],'Боруссия Д':['БД','БД','BVB'],'Динамо Киев':['ДК','ДК','DK'],'Кристал Пэлас':['КП','КП','CP'],'Астон Вилла':['АВ','АВ','AV'],'Аль-Наср':['АН','АН','AN'],'Аль-Хиляль':['АХ','АГ','AH'],'Аль-Шабаб':['АШ','АШ','AS'],'ПСЖ':['ПСЖ','ПСЖ','PSG'],'ПСВ':['ПСВ','ПСВ','PSV'],'АЕК':['АЕК','АЕК','AEK'],'НЕОМ':['Н','Н','N'],'ЛАСК':['Л','Л','L'],'Шахтёр':['Ш','Ш','S']};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+const ini=t=>ABR[t]?ABR[t][LI[lang]]:X(t).split(/[ \-\/.]/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+function badge(t){
+ const h=hue(t),c=COL[t]||[`hsl(${h} 58% 42%)`,`hsl(${(h+150)%360} 55% 88%)`];const a=c[0],b=c[1];
+ const pt=PAT[t]||['v','h','c','d','x','q'][h%6],sh=h%4,id='b'+h;
+ const shapes=['M20 2 L37 7 V24 C37 35 29 42 20 46 C11 42 3 35 3 24 V7 Z','M20 3 A19 19 0 1 1 19.99 3 Z','M4 4 H36 V20 C36 33 28 41 20 46 C12 41 4 33 4 20 Z','M6 3 H34 Q37 3 37 6 V30 Q37 40 20 46 Q3 40 3 30 V6 Q3 3 6 3 Z'];
+ const P={v:`<rect width="40" height="48" fill="${a}"/>${[0,2,4].map(k=>`<rect x="${4+k*7}" width="7" height="48" fill="${b}"/>`).join('')}`,
+  h:`<rect width="40" height="48" fill="${a}"/>${[0,2,4].map(k=>`<rect y="${6+k*8}" width="40" height="8" fill="${b}"/>`).join('')}`,
+  c:`<rect width="40" height="48" fill="${a}"/><rect x="14" width="12" height="48" fill="${b}"/>`,
+  d:`<rect width="40" height="48" fill="${a}"/><path d="M-4 14 L14 -4 L48 30 L30 48 Z" fill="${b}"/>`,
+  x:`<rect width="40" height="48" fill="${a}"/><path d="M0 18 L20 32 L40 18 V28 L20 42 L0 28 Z" fill="${b}"/>`,
+  q:`<rect width="40" height="48" fill="${a}"/><rect width="20" height="24" fill="${b}"/><rect x="20" y="24" width="20" height="24" fill="${b}"/>`};
+ const tx=ini(t),fs=tx.length>2?8.5:tx.length>1?10.5:13;
+ return `<svg class="bdg" viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shapes[sh]}"/></clipPath><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g clip-path="url(#${id})">${P[pt]}<rect width="40" height="48" fill="url(#g${id})"/></g><path d="${shapes[sh]}" fill="none" stroke="${b}" stroke-width="3.2" opacity=".9"/><path d="${shapes[sh]}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><circle cx="20" cy="22" r="9.5" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><text x="20" y="22" dy=".36em" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="700" font-size="${fs}" fill="#111">${esc(tx)}</text></svg>`}
+
+const matches=g=>g.map(([h,list])=>`<div class="card" style="margin-bottom:14px"><h3>${esc(L(h))}</h3>${list.map(([tm,m,n])=>`<div class="m"><time>${esc(L(tm))}</time><span>${typeof m==='object'?esc(L(m)):hl(m)}${n?`<em>${esc(L(n))}</em>`:''}</span></div>`).join('')}</div>`).join('');
+
+function table(Lg){
+ const [a,b,c]=Lg.zones,cols=t(Lg.cols),lab=t(Lg.legend[0]);
+ const body=Lg.rows.map((r,i)=>{const p=i+1;const z=p<=a?'z1':p<=b?'z2':(c&&p>=c)?'z3':'';
+  return `<tr class="${z}${r[0]===fav?' me':''}"><td>${p}</td>${r.map((v,j)=>`<td${j===r.length-1?' class="pts"':''}>${j===0?badge(v)+esc(X(v)):esc(v)}</td>`).join('')}</tr>`}).join('');
+ return `<div class="card"><h3>${t('table')}</h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+ ${Lg.bottom?`<p class="note">${esc(L(Lg.bottom))}</p>`:''}
+ <div class="legend">${Lg.legend[1].map((v,i)=>`<span><i style="background:var(${v})"></i>${esc(lab[i])}</span>`).join('')}</div>
+ ${Lg.note?`<p class="note">${esc(L(Lg.note))}</p>`:''}</div>`;
+}
+const SC={
+ ucl:{src:{ru:'uefa.com, после 5-го тура',uk:'uefa.com, після 5-го туру',en:'uefa.com, after matchday 5'},rows:[['Тасос Дувикас','Комо',6],['Килиан Мбаппе','Реал Мадрид',6],['Луис Суарес','Спортинг',6],['Эрлинг Холанд','Ман Сити',5],['Николо Тресольди','Брюгге',5],['Дониэлл Мален','',5]],extra:{ru:'Больше всех голевых передач: Арда Гюлер (Реал) и Нико Пас (Комо) — по 5.',uk:'Найбільше гольових передач: Арда Гюлер (Реал) і Ніко Пас (Комо) — по 5.',en:'Most assists: Arda Güler (Real) and Nico Paz (Como) — 5 each.'}},
+ laliga:{src:'soccernews.com',rows:[['Рафинья','Барселона',12]],extra:{ru:'Рафинья — лучший бомбардир Ла Лиги. Полный список — на laliga.com.',uk:'Рафінья — найкращий бомбардир Ла Ліги. Повний список — на laliga.com.',en:'Raphinha leads La Liga’s scoring chart. Full list at laliga.com.'}},
+ epl:{src:{ru:'possible11.com, на 3 декабря',uk:'possible11.com, на 3 грудня',en:'possible11.com, as of 3 December'},rows:[['Эрлинг Холанд','Ман Сити',11],['Александер Исак','Ливерпуль',7],['Эванилсон','Борнмут',6]]},
+ spl:{src:{ru:'по данным на 4 декабря',uk:'за даними на 4 грудня',en:'as of 4 December'},rows:[],extra:{ru:'Роналду забил 31 гол в 2026 году во всех турнирах, 988 в карьере.',uk:'Роналду забив 31 гол у 2026 році в усіх турнірах, 988 у кар’єрі.',en:'Ronaldo has 31 goals in 2026 across all competitions, 988 in his career.'}}};
+function scorers(k){const S=SC[k];if(!S)return'';
+ return `<div class="card" style="margin-top:16px"><h3>${t('scorers')}</h3>${S.rows.length?`<div class="scroll"><table class="scr"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('club')}</th><th>${t('goals')}</th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr${r[1]===fav?' class="me"':''}><td>${i+1}</td><td>${esc(X(r[0]))}</td><td>${esc(X(r[1])||'—')}</td><td class="pts">${r[2]}</td></tr>`).join('')}</tbody></table></div>`:''}${S.extra?`<p class="note">${esc(L(S.extra))}</p>`:''}<p class="note">${t('source')}: ${esc(L(S.src))}.</p></div>`}
+function league(k){const Lg=D[k];
+ return `<section><div class="sh"><h2>${esc(t2(Lg.t))}</h2><a href="${Lg.live[0]}">${t('livescore')} — ${esc(Lg.live[1])} ↗</a></div><p class="lead">${esc(L(Lg.lead))}</p>
+ ${Lg.tv?`<div class="tv"><b>${t('watch')}</b> ${esc(L(Lg.tv))} <a href="https://sport.ua/tv">${t('tvprog')} ↗</a></div>`:''}
+ <div class="grid"><div>${matches(Lg.groups)}</div><div>${table(Lg)}${scorers(k)}</div></div></section>`}
+const t2=a=>Array.isArray(a)?a[LI[lang]]:L(a);
+
+const MLS={
+ lead:{ru:'Сезон 2026 подходит к концу: в плей-офф осталось четыре команды, финал MLS Cup — 18 декабря. Интер Майами Месси был действующим чемпионом, но вылетел уже в первом раунде. Там же сенсационно выбыл и Нэшвилл — обладатель Supporters’ Shield за лучший регулярный сезон.',uk:'Сезон 2026 добігає кінця: у плей-оф лишилося чотири команди, фінал MLS Cup — 18 грудня. Інтер Маямі Мессі був чинним чемпіоном, але вилетів уже в першому раунді. Там же сенсаційно вибув і Нешвілл — володар Supporters’ Shield за найкращий регулярний сезон.',en:'The 2026 season is nearly over: four teams remain in the play-offs and the MLS Cup final is on 18 December. Messi’s Inter Miami were defending champions but went out in the first round — as did Nashville, the Supporters’ Shield winners, in a shock.'},
+ st:[[{ru:'18 дек',uk:'18 груд',en:'18 Dec'},{ru:'Финал MLS Cup 2026',uk:'Фінал MLS Cup 2026',en:'MLS Cup 2026 final'}],['4',{ru:'Команды в финалах конференций',uk:'Команди у фіналах конференцій',en:'Teams in the conference finals'}],['2025',{ru:'Последний титул Интер Майами (3:1 с Ванкувером)',uk:'Останній титул Інтер Маямі (3:1 з Ванкувером)',en:'Inter Miami’s last title (3-1 vs Vancouver)'}]],
+ groups:[[{ru:'Финал Восточной конференции',uk:'Фінал Східної конференції',en:'Eastern Conference final'},[[{ru:'скоро',uk:'скоро',en:'soon'},'Нью-Инглэнд — Шарлотт',{ru:'Шарлотт впервые в финале конференции',uk:'Шарлотт уперше у фіналі конференції',en:'Charlotte’s first conference final'}]]],[{ru:'Финал Западной конференции',uk:'Фінал Західної конференції',en:'Western Conference final'},[[{ru:'скоро',uk:'скоро',en:'soon'},'Ванкувер — Сент-Луис',{ru:'Ванкувер — первый посев Запада',uk:'Ванкувер — перший сіяний Заходу',en:'Vancouver are the West’s top seed'}]]],[{ru:'Финал',uk:'Фінал',en:'Final'},[[{ru:'18 дек',uk:'18 груд',en:'18 Dec'},'MLS Cup 2026',{ru:'Победители финалов конференций',uk:'Переможці фіналів конференцій',en:'Conference final winners'}]]]],
+ card:{ru:['Что с Интер Майами и Месси','В 2025 году Майами выиграл свой первый MLS Cup: 3:1 против Ванкувера Томаса Мюллера, Месси отдал две голевые и стал MVP финала. В 2026-м защитить титул не вышло — вылет в первом раунде плей-офф.','Летом Месси сыграл на чемпионате мира: 8 голов и 4 передачи, финал с Испанией проигран 0:1 в дополнительное время.','Даты финалов конференций смотри на mlssoccer.com.'],uk:['Що з Інтер Маямі та Мессі','У 2025 році Маямі виграв свій перший MLS Cup: 3:1 проти Ванкувера Томаса Мюллера, Мессі віддав дві гольові й став MVP фіналу. У 2026-му захистити титул не вдалося — виліт у першому раунді плей-оф.','Влітку Мессі зіграв на чемпіонаті світу: 8 голів і 4 передачі, фінал з Іспанією програно 0:1 у додатковий час.','Дати фіналів конференцій дивись на mlssoccer.com.'],en:['What about Inter Miami and Messi','In 2025 Miami won their first MLS Cup, 3-1 against Thomas Müller’s Vancouver, with Messi setting up two and named final MVP. In 2026 they couldn’t defend it — out in the first round of the play-offs.','In the summer Messi played the World Cup: 8 goals and 4 assists, losing the final to Spain 1-0 after extra time.','Conference final dates are on mlssoccer.com.']}};
+function mls(){const c=L(MLS.card);
+ return `<section><div class="sh"><h2>MLS</h2><a href="https://www.mlssoccer.com/standings/">${t('livescore')} — mlssoccer.com ↗</a></div>
+ <p class="lead">${esc(L(MLS.lead))}</p>
+ <div class="stats">${MLS.st.map(([n,p])=>`<div class="stat"><div class="num">${esc(L(n))}</div><p>${esc(L(p))}</p></div>`).join('')}</div>
+ <div class="grid"><div>${matches(MLS.groups)}</div><div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><p>${esc(c[2])}</p><p class="note">${esc(c[3])}</p></div></div></section>`}
+
+const WC={
+ ru:{t:'Чемпионат мира 2026',lead:'Турнир прошёл с 11 июня по 19 июля в США, Канаде и Мексике, впервые 48 сборных. Испания обыграла Аргентину в финале на MetLife Stadium и взяла второй титул после 2010 года.',st:[['Испания','Чемпион мира 2026'],['1:0','Финал с Аргентиной, после доп. времени'],['8+4','Голы и передачи Месси на турнире'],['6,81 млн','Зрителей на стадионах — рекорд']],path:'Путь Испании в плей-офф',sp:'Испания',p:[['1/8','Португалия','1:0','Мерино на последних минутах'],['1/4','Бельгия','2:1','Победный гол Мерино на 88-й'],['1/2','Франция','2:0','Ойярсабаль с пенальти, Порро'],['Финал','Аргентина','1:0 д.в.','Ферран Торрес, 106-я минута']],ft:'Финал, 19 июля',f1:'Испания владела мячом почти весь матч, но 90 минут прошли без голов — до этого такое было только в финале 1994-го. Эмилиано Мартинес сделал рекордное для финалов число сейвов, а Энсо Фернандес получил красную в компенсированное время. На 106-й минуте вышедший на замену Ферран Торрес забил единственный гол.',f2:'Аргентина дошла до финала через Англию в полуфинале. Роналду забил на турнире 3 гола и в ноябре завершил карьеру в сборной.',f3:'Следующий чемпионат мира — 2030 год, Испания, Португалия и Марокко.'},
+ uk:{t:'Чемпіонат світу 2026',lead:'Турнір пройшов з 11 червня по 19 липня у США, Канаді та Мексиці, вперше 48 збірних. Іспанія обіграла Аргентину у фіналі на MetLife Stadium і взяла другий титул після 2010 року.',st:[['Іспанія','Чемпіон світу 2026'],['1:0','Фінал з Аргентиною, після дод. часу'],['8+4','Голи й передачі Мессі на турнірі'],['6,81 млн','Глядачів на стадіонах — рекорд']],path:'Шлях Іспанії в плей-оф',sp:'Іспанія',p:[['1/8','Португалія','1:0','Меріно на останніх хвилинах'],['1/4','Бельгія','2:1','Переможний гол Меріно на 88-й'],['1/2','Франція','2:0','Оярсабаль з пенальті, Порро'],['Фінал','Аргентина','1:0 д.ч.','Ферран Торрес, 106-та хвилина']],ft:'Фінал, 19 липня',f1:'Іспанія володіла м’ячем майже весь матч, але 90 хвилин минули без голів — до цього таке було лише у фіналі 1994-го. Еміліано Мартінес зробив рекордну для фіналів кількість сейвів, а Енсо Фернандес отримав червону в компенсований час. На 106-й хвилині Ферран Торрес, який вийшов на заміну, забив єдиний гол.',f2:'Аргентина дійшла до фіналу через Англію в півфіналі. Роналду забив на турнірі 3 голи й у листопаді завершив кар’єру в збірній.',f3:'Наступний чемпіонат світу — 2030 рік, Іспанія, Португалія та Марокко.'},
+ en:{t:'World Cup 2026',lead:'The tournament ran from 11 June to 19 July in the USA, Canada and Mexico, with 48 teams for the first time. Spain beat Argentina in the final at MetLife Stadium for their second title after 2010.',st:[['Spain','2026 world champions'],['1-0','Final vs Argentina, after extra time'],['8+4','Messi’s goals and assists'],['6.81m','Record total attendance']],path:'Spain’s knockout path',sp:'Spain',p:[['R16','Portugal','1-0','Merino late on'],['QF','Belgium','2-1','Merino winner on 88′'],['SF','France','2-0','Oyarzabal penalty, Porro'],['Final','Argentina','1-0 aet','Ferran Torres, 106′']],ft:'Final, 19 July',f1:'Spain had the ball almost all game, but 90 minutes passed without a goal — only the second goalless final in normal time, after 1994. Emiliano Martínez made a record number of saves for a final, and Enzo Fernández was sent off in stoppage time. Substitute Ferran Torres scored the only goal on 106 minutes.',f2:'Argentina reached the final by beating England in the semis. Ronaldo scored 3 at the tournament and retired from international football in November.',f3:'The next World Cup is in 2030 in Spain, Portugal and Morocco.'}};
+function wc(){const w=WC[lang];
+ return `<section><div class="sh"><h2>${esc(w.t)}</h2><a href="https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026">fifa.com ↗</a></div><p class="lead">${esc(w.lead)}</p>
+ <div class="stats">${w.st.map(([n,p])=>`<div class="stat"><div class="num">${esc(n)}</div><p>${esc(p)}</p></div>`).join('')}</div>
+ <div class="grid"><div class="card"><h3>${esc(w.path)}</h3>${w.p.map(([r,o,s,n])=>`<div class="m"><time>${esc(r)}</time><span>${esc(w.sp)} ${esc(s)} ${esc(o)}<em>${esc(n)}</em></span></div>`).join('')}</div>
+ <div class="card"><h3>${esc(w.ft)}</h3><p>${esc(w.f1)}</p><p>${esc(w.f2)}</p><p class="note">${esc(w.f3)}</p></div></div></section>`}
+
+const TR=[['Дьилиан Н’Гессан','Сент-Этьен','Ливерпуль',{ru:'Сделка закрыта: €5 млн, до конца сезона остаётся в аренде в Бресте',uk:'Угоду закрито: €5 млн, до кінця сезону лишається в оренді в Бресті',en:'Done deal: €5m, stays on loan at Brest until the end of the season'},{ru:'ноябрь',uk:'листопад',en:'Nov'},1],
+ ['Эстевао','Челси','ПСЖ?',{ru:'По данным Фабрицио Романо, остаётся в Челси',uk:'За даними Фабріціо Романо, лишається в Челсі',en:'Staying at Chelsea, per Fabrizio Romano'},{ru:'8 дек',uk:'8 груд',en:'8 Dec'}],
+ ['Антонио Нуса','Лейпциг','Арсенал?',{ru:'Арсенал интересуется, игрок открыт к переходу',uk:'Арсенал цікавиться, гравець відкритий до переходу',en:'Arsenal keen; player open to a move'},{ru:'8 дек',uk:'8 груд',en:'8 Dec'}],
+ ['Алиссон','Шахтёр','Астон Вилла / Сандерленд?',{ru:'Два клуба АПЛ следят за бразильцем',uk:'Два клуби АПЛ стежать за бразильцем',en:'Two Premier League clubs tracking the Brazilian'},{ru:'8 дек',uk:'8 груд',en:'8 Dec'}],
+ ['Кевин Де Брёйне','Наполи','ПСВ?',{ru:'Собирается уйти из Наполи, ПСВ активнее всех',uk:'Збирається піти з Наполі, ПСВ найактивніший',en:'Set to leave Napoli; PSV pushing hardest'},{ru:'8 дек',uk:'8 груд',en:'8 Dec'}],
+ ['Лукас Шевалье','ПСЖ','Ливерпуль / Тоттенхэм / Астон Вилла?',{ru:'Три клуба АПЛ интересуются вратарём',uk:'Три клуби АПЛ цікавляться воротарем',en:'Three Premier League clubs interested in the keeper'},{ru:'7 дек',uk:'7 груд',en:'7 Dec'}],
+ ['Пио Эспозито','Интер','Арсенал?',{ru:'Арсенал продолжает следить за форвардом',uk:'Арсенал продовжує стежити за форвардом',en:'Arsenal still keen on the striker'},{ru:'7 дек',uk:'7 груд',en:'7 Dec'}],
+ ['Нико Пас','Комо','Арсенал?',{ru:'Вариант для усиления креатива',uk:'Варіант для підсилення креативу',en:'An option to add creativity'},{ru:'7 дек',uk:'7 груд',en:'7 Dec'}],
+ ['Георгий Мамардашвили','Ливерпуль','Ноттингем?',{ru:'Форест готов заплатить до £20 млн',uk:'Форест готовий заплатити до £20 млн',en:'Forest ready to pay up to £20m'},{ru:'7 дек',uk:'7 груд',en:'7 Dec'}],
+ ['Фил Фоден','Ман Сити','Бавария?',{ru:'Бавария — возможное направление',uk:'Баварія — можливий напрямок',en:'Bayern emerge as a possible destination'},{ru:'7 дек',uk:'7 груд',en:'7 Dec'}],
+ ['Райан Аит-Нури','Ман Сити','Ювентус?',{ru:'Левый защитник может уйти',uk:'Лівий захисник може піти',en:'The left-back could leave'},{ru:'6 дек',uk:'6 груд',en:'6 Dec'}],
+ ['Бруну Фернандеш','Ман Юнайтед','Милан?',{ru:'Милан изучает вариант',uk:'Мілан вивчає варіант',en:'Milan exploring a move'},{ru:'6 дек',uk:'6 груд',en:'6 Dec'}]];
+function transfers(){
+ return `<section><div class="sh"><h2>${t('trT')}</h2><a href="https://www.transfermarkt.com/transfers/neuestetransfers/statistik">transfermarkt ↗</a></div><p class="lead">${t('trLead')}</p>
+ <div class="grid"><div class="card"><h3>${t('trLatest')}</h3>${TR.map(([p,f,to,n,d,done])=>`<div class="tr"><b>${hl(p)}${done?`<span class="tag">${t('official_')}</span>`:''}</b><span class="d">${esc(L(d))}</span><span class="mv">${hl(f)} <i>→</i> ${hl(to)}</span><p>${esc(L(n))}</p></div>`).join('')}</div>
+ <div class="card"><h3>${t('trWhere')}</h3><p>${t('trWhereTxt')}</p><div class="links"><a href="https://www.transfermarkt.com">Transfermarkt</a><a href="https://x.com/FabrizioRomano">Fabrizio Romano</a><a href="https://www.flashscore.com/news/transfers/">Flashscore</a><a href="https://football.ua/transfer/">Football.ua</a></div><p class="note">${t('trSrc')}</p></div></div></section>`}
+
+/* ---------- Прогнозы ---------- */
+const PM=[
+ {id:'m1',lg:'ucl',lock:Date.UTC(2026,11,8,20),h:'Барселона',a:'Ман Сити',v:{ru:'Спотифай Камп Ноу, Барселона',uk:'Спотіфай Камп Ноу, Барселона',en:'Spotify Camp Nou, Barcelona'},pr:[46.2,22,31.8],lu:{h:['Жоан Гарсия','Кунде','Кубарси','Эрик Гарсия','Бальде','Гави','Родри','Адейеми','Фермин Лопес','Гордон','Рафинья'],a:['Доннарумма','Нунеш','Гехи','Гвардиол','О’Райли','Андерсон','Буадди','Семеньо','Фернандес','Доку','Холанд'],src:{ru:'Вероятные составы — Sports Mole',uk:'Ймовірні склади — Sports Mole',en:'Predicted line-ups — Sports Mole'}},h2h:{n:6,w:[5,0,1],g:'12:5',last:['01.11.2016 · Ман Сити 3:1 Барселона','19.10.2016 · Барселона 4:0 Ман Сити','18.03.2015 · Барселона 1:0 Ман Сити','24.02.2015 · Ман Сити 1:2 Барселона','12.03.2014 · Барселона 2:1 Ман Сити'],src:{ru:'Официальные матчи (все в ЛЧ 2014–2016), без товарищеских',uk:'Офіційні матчі (усі в ЛЧ 2014–2016), без товариських',en:'Competitive matches (all in the UCL, 2014–2016), friendlies excluded'}}},
+ {id:'m2',lg:'ucl',lock:Date.UTC(2026,11,9,20),h:'Арсенал',a:'Реал Мадрид',v:{ru:'Эмирейтс, Лондон',uk:'Емірейтс, Лондон',en:'Emirates Stadium, London'},pr:[43,24.3,32.7],lu:{h:['Кепа','Инкапье','Габриэл','Конса','Уайт','Льюис-Скелли','Райс','Тсолис','Эдегор'],a:[],src:{ru:'Известно 9 игроков Арсенала (Squawka); полный состав — за час до матча',uk:'Відомо 9 гравців Арсенала (Squawka); повний склад — за годину до матчу',en:'9 Arsenal players known (Squawka); full XI an hour before kick-off'}},h2h:{n:4,w:[3,1,0],g:'6:1',last:['16.04.2025 · Реал Мадрид 1:2 Арсенал','08.04.2025 · Арсенал 3:0 Реал Мадрид','2006 · Арсенал 0:0 Реал Мадрид','2006 · Реал Мадрид 0:1 Арсенал'],src:{ru:'Все официальные матчи, все — в Лиге чемпионов',uk:'Усі офіційні матчі, усі — в Лізі чемпіонів',en:'All competitive meetings, all in the Champions League'}}},
+ {id:'m3',lg:'ucl',lock:Date.UTC(2026,11,9,17,45),h:'Слован',a:'Шахтёр',v:{ru:'Национальный стадион, Братислава',uk:'Національний стадіон, Братислава',en:'National Stadium, Bratislava'},pr:[21.2,22.9,55.9],h2h:{n:0,src:{ru:'Команды раньше ни разу не встречались',uk:'Команди раніше жодного разу не зустрічалися',en:'The teams have never met before'}}},
+ {id:'m4',lg:'ucl',lock:Date.UTC(2026,11,9,20),h:'Ливерпуль',a:'Порту',v:{ru:'Энфилд, Ливерпуль',uk:'Енфілд, Ліверпуль',en:'Anfield, Liverpool'},pr:[61,19.9,19.1],lu:{h:['Алиссон','Керкез','Жаке','Араухо','Фримпонг','Ньони','Собослаи','Баркола','Вирц','Виктор Муньос','Исак'],a:[],src:{ru:'Вероятный состав Ливерпуля — Squawka; у Порту уточняется',uk:'Ймовірний склад Ліверпуля — Squawka; у Порту уточнюється',en:'Liverpool predicted XI — Squawka; Porto TBC'}},h2h:{n:10,w:[7,3,0],g:'25:4',last:['24.11.2021 · Ливерпуль 2:0 Порту','2021 · Порту 1:5 Ливерпуль','2019 · Порту 1:4 Ливерпуль','2019 · Ливерпуль 2:0 Порту'],src:{ru:'Все официальные матчи: 8 в ЛЧ и 2 в Кубке УЕФА 2001. Порту ни разу не обыгрывал Ливерпуль',uk:'Усі офіційні матчі: 8 у ЛЧ і 2 в Кубку УЄФА 2001. Порту жодного разу не обігрував Ліверпуль',en:'All competitive matches: 8 in the UCL and 2 in the 2001 UEFA Cup. Porto have never beaten Liverpool'}}},
+ {id:'m5',lg:'ucl',lock:Date.UTC(2026,11,9,20),h:'Боруссия Д',a:'Интер',v:{ru:'Сигнал Идуна Парк, Дортмунд',uk:'Сигнал Ідуна Парк, Дортмунд',en:'Signal Iduna Park, Dortmund'},pr:[38.7,24.3,37],h2h:{n:6,w:[2,1,3],g:'8:12',last:[],src:{ru:'Еврокубки с 1964 года, по данным DFB; возможно, без самых свежих матчей',uk:'Єврокубки з 1964 року, за даними DFB; можливо, без найсвіжіших матчів',en:'European games since 1964, per DFB data; may miss the latest meetings'}}},
+ {id:'m6',lg:'upl',lock:Date.UTC(2026,11,9,11),when:{ru:'9 дек · приём до 13:00',uk:'9 груд · прийом до 13:00',en:'9 Dec · open until 13:00'},h:'Полесье',a:'Черноморец'},
+ {id:'m7',lg:'epl',lock:Date.UTC(2026,11,12,15),h:'Ман Сити',a:'Челси',v:{ru:'Этихад, Манчестер',uk:'Етіхад, Манчестер',en:'Etihad Stadium, Manchester'},h2h:{n:180,w:[67,42,71],g:'',last:[],src:{ru:'Все матчи с 1907 года, данные Челси на январь 2026',uk:'Усі матчі з 1907 року, дані Челсі на січень 2026',en:'All matches since 1907, Chelsea data as of January 2026'}}},
+ {id:'m8',lg:'epl',lock:Date.UTC(2026,11,12,15),h:'Ливерпуль',a:'Лидс',v:{ru:'Энфилд, Ливерпуль',uk:'Енфілд, Ліверпуль',en:'Anfield, Liverpool'}},
+ {id:'m9',lg:'epl',lock:Date.UTC(2026,11,13,19),h:'Кристал Пэлас',a:'Ман Юнайтед',v:{ru:'Селхерст Парк, Лондон',uk:'Селгерст Парк, Лондон',en:'Selhurst Park, London'}},
+ {id:'m10',lg:'laliga',lock:0,when:{ru:'17-й тур · дата уточняется',uk:'17-й тур · дата уточнюється',en:'Matchday 17 · date TBC'},h:'Малага',a:'Барселона',v:{ru:'Ла Росаледа, Малага',uk:'Ла Росаледа, Малага',en:'La Rosaleda, Málaga'}},
+ {id:'m11',lg:'laliga',lock:0,when:{ru:'17-й тур · дата уточняется',uk:'17-й тур · дата уточнюється',en:'Matchday 17 · date TBC'},h:'Реал Мадрид',a:'Осасуна',v:{ru:'Сантьяго Бернабеу, Мадрид',uk:'Сантьяго Бернабеу, Мадрид',en:'Santiago Bernabéu, Madrid'}},
+ {id:'m12',lg:'spl',lock:0,when:{ru:'15-й тур · дата уточняется',uk:'15-й тур · дата уточнюється',en:'Matchday 15 · date TBC'},h:'Аль-Наср',a:'Аль-Шабаб',v:{ru:'Аль-Авваль Парк, Эр-Рияд',uk:'Аль-Авваль Парк, Ер-Ріяд',en:'Al-Awwal Park, Riyadh'}}];
+const LGN={ucl:D.ucl.t,laliga:D.laliga.t,epl:D.epl.t,upl:D.upl.t,spl:D.spl.t,mls:['MLS','MLS','MLS']};
+const lgName=k=>Array.isArray(LGN[k])?LGN[k][LI[lang]]:L(k);
+const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-GB'};
+const when=m=>m.when?L(m.when):m.lock?new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(m.lock)):'';
+
+let res={},names={},isOwner=false,db=null,user=null,uid=null,mode='wait',all={},mine={},ready=false,saving=false,again=false,myPl=[],plReady=false;
+const LSK='preds_v1',LSP='players_v1';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const locked=m=>m.lock&&Date.now()>=m.lock;
+const normName=s=>String(s).trim().replace(/\s+/g,' ').slice(0,40);
+
+function agg(id){
+ const w={'1':0,'X':0,'2':0},sc={},po={};let n=0;
+ for(const p of Object.values(all)){const x=p&&p[id];if(!x||typeof x!=='object')continue;n++;
+  if(w[x.w]!==undefined)w[x.w]++;
+  if(Number.isInteger(x.h)&&Number.isInteger(x.a)){const k=x.h+':'+x.a;sc[k]=(sc[k]||0)+1}
+  if(x.p){const k=normName(x.p);if(k){const kk=k.toLowerCase();po[kk]=po[kk]||{n:k,c:0};po[kk].c++}}}
+ return{w,n,sc:Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3),po:Object.values(po).sort((a,b)=>b.c-a.c).slice(0,3)};
+}
+function motdCount(){const c={};for(const p of Object.values(all)){const v=p&&p._motd;if(typeof v==='string')c[v]=(c[v]||0)+1}return c}
+function motdTop(){const c=motdCount(),e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(!e)return null;const m=PM.find(x=>x.id===e[0]);return m?{m,n:e[1]}:null}
+function points(p){let pts=0,ex=0,ok=0;for(const[id,r]of Object.entries(res)){const x=p&&p[id];if(!x||!Number.isInteger(r.h)||!Number.isInteger(r.a))continue;const rw=r.h>r.a?'1':r.h<r.a?'2':'X';
+ if(x.h===r.h&&x.a===r.a){pts+=3;ex++}else if(x.w===rw){pts+=1;ok++}}return{pts,ex,ok}}
+const nm=id=>id===uid||id==='me'?t('you'):(names[id]||t('fan'));
+function board(){
+ const done=Object.keys(res).length,c=t('lbCols');
+ const rows=Object.entries(all).map(([id,p])=>({id,...points(p)})).filter(r=>r.pts>0||r.id===uid).sort((a,b)=>b.pts-a.pts||b.ex-a.ex).slice(0,20);
+ return `<div class="card" style="margin-bottom:16px"><h3>${t('lb')}</h3><p class="sub" style="margin-top:0">${t('lbRules')} ${done}.</p>
+ ${done&&rows.length?`<div class="scroll"><table class="lb"><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid||r.id==='me'?' class="me"':''}><td>${i+1}</td><td>${esc(nm(r.id))}</td><td>${r.ex}</td><td>${r.ok}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sub">${t('lbEmpty')}</p>`}</div>`}
+let pf='all';
+function predict(){
+ const st=mode==='db'?(ready?`<span class="ok">${t('shared')}</span> ${t('sharedTxt')} ${Object.keys(all).length}.`:t('loading')):mode==='local'?t('localOnly'):t('connecting');
+ const tp=motdTop(),lgs=[...new Set(PM.map(m=>m.lg))];
+ return `<section><div class="sh"><h2>${t('predict')}</h2></div><p class="lead">${t('plead')}</p>
+ <div class="status" id="pst">${st}</div>
+ ${tp?`<div class="status"><b>${t('motdTop')}</b> ${esc(X(tp.m.h))} — ${esc(X(tp.m.a))} (${tp.n})</div>`:''}
+ ${board()}
+ <div class="pf" role="group" aria-label="${t('filter')}">${['all',...lgs].map(l=>`<button data-pf="${l}" aria-pressed="${pf===l}">${esc(l==='all'?t('all'):lgName(l))}</button>`).join('')}</div>
+ <div class="pgrid">${PM.filter(m=>pf==='all'||m.lg===pf).map(card).join('')}</div></section>`}
+const oddsBar=(pr,h,a)=>`<div class="odds" role="img" aria-label="Opta: ${esc(X(h))} ${Math.round(pr[0])}%, ${t('draw')} ${Math.round(pr[1])}%, ${esc(X(a))} ${Math.round(pr[2])}%"><span class="o1" style="width:${pr[0]}%">${Math.round(pr[0])}%</span><span class="ox" style="width:${pr[1]}%">X ${Math.round(pr[1])}%</span><span class="o2" style="width:${pr[2]}%">${Math.round(pr[2])}%</span></div>`;
+function h2hBlock(m){const H=m.h2h;if(!H)return`<p class="sub">${t('h2hLater')}</p>`;
+ if(!H.n)return`<p class="sub">${t('h2h')}: ${esc(L(H.src))}.</p>`;const[w,d,l]=H.w,s=w+d+l;
+ return `<details class="lu"><summary>${t('h2h')} · ${H.n} ${t('matches')}</summary><div class="odds" style="margin-top:8px"><span class="o1" style="width:${w/s*100}%">${w}</span><span class="ox" style="width:${d/s*100}%">${d}</span><span class="o2" style="width:${l/s*100}%">${l}</span></div>
+ <p class="sub" style="margin:2px 0 6px">${t('winsOf')} ${esc(X(m.h))}: ${w} · ${t('draws')}: ${d} · ${t('winsOf')} ${esc(X(m.a))}: ${l}${H.g?` · ${t('goalsL')} ${esc(H.g)}`:''}</p>${H.last.length?`<ol class="h2l">${H.last.map(x=>`<li>${esc(X(x))}</li>`).join('')}</ol>`:''}<p class="sub">${esc(L(H.src))}.</p></details>`}
+function card(m){
+ const g=agg(m.id),me=mine[m.id]||{},Lk=locked(m),dis=Lk||!canWrite()?' disabled':'';
+ const pct=k=>g.n?Math.round(g.w[k]/g.n*100):0;
+ const btn=(k,tx)=>`<button data-w="${k}" data-m="${m.id}" aria-pressed="${me.w===k}"${dis}>${esc(tx)}<small>${pct(k)}%</small><span class="bar" style="width:${pct(k)}%"></span></button>`;
+ return `<article class="card pm" id="c-${m.id}"><div class="hd"><span>${esc(lgName(m.lg))} · ${esc(when(m))}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)}</span></div>
+ <h3>${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</h3>
+ <p class="ven"><span class="hm">${t('home_')}: ${esc(X(m.h))}</span> · ${t('away_')}: ${esc(X(m.a))}${m.v?` · ${esc(L(m.v))}`:''}</p>
+ ${res[m.id]?`<p class="final">${t('final')}: ${esc(res[m.id].h)}:${esc(res[m.id].a)}</p>`:''}
+ ${m.pr?oddsBar(m.pr,m.h,m.a)+`<p class="osrc">${t('optaNote')}</p>`:`<p class="osrc">${t('optaLater')}</p>`}
+ <div class="w3">${btn('1',t('w1')+' · '+X(m.h))}${btn('X',t('draw'))}${btn('2',t('w2')+' · '+X(m.a))}</div>
+ <form class="sc" data-m="${m.id}"><label class="sub" style="margin:0;width:100%">${t('yourScore')}</label>
+  <input type="number" min="0" max="20" inputmode="numeric" name="h" aria-label="${esc(X(m.h))}" value="${me.h??''}"${dis}><span class="dash">:</span>
+  <input type="number" min="0" max="20" inputmode="numeric" name="a" aria-label="${esc(X(m.a))}" value="${me.a??''}"${dis}>
+  <button class="btn" type="submit"${dis}>${t('save')}</button></form>
+ ${g.sc.length?`<div class="chips">${g.sc.map(([k,c])=>`<span class="chip">${esc(k)} <b>${c}</b></span>`).join('')}</div>`:''}
+ <form class="potm" data-m="${m.id}"><input type="text" name="p" maxlength="40" placeholder="${t('potm')}" aria-label="${t('potm')}" value="${esc(me.p||'')}"${dis}><button class="btn ghost" type="submit"${dis}>${t('vote')}</button></form>
+ ${g.po.length?`<div class="chips">${g.po.map(x=>`<span class="chip">${esc(x.n)} <b>${x.c}</b></span>`).join('')}</div>`:''}
+ <p class="sub">${Lk?t('closed'):''} ${t('votes')}: ${g.n}${me.w||me.h!==undefined||me.p?' · '+t('saved'):''}</p>
+ ${h2hBlock(m)}
+ <button type="button" class="motd${mine._motd===m.id?' on':''}" data-motd="${m.id}"${dis}>${mine._motd===m.id?t('motdMine'):t('motdBtn')} · ${motdCount()[m.id]||0}</button>
+ ${m.lu&&(m.lu.h.length||m.lu.a.length)?`<details class="lu"><summary>${t('lineups')}</summary><div class="lug"><div><b>${esc(X(m.h))}</b>${m.lu.h.length?`<ol>${m.lu.h.map(x=>`<li>${esc(X(x))}</li>`).join('')}</ol>`:`<p class="sub">${t('tbc')}</p>`}</div><div><b>${esc(X(m.a))}</b>${m.lu.a.length?`<ol>${m.lu.a.map(x=>`<li>${esc(X(x))}</li>`).join('')}</ol>`:`<p class="sub">${t('tbc')}</p>`}</div></div><p class="sub">${esc(L(m.lu.src))}. ${t('official')}</p></details>`:`<p class="sub">${t('luLater')}</p>`}
+ ${isOwner&&Lk?`<form class="res" data-m="${m.id}"><span>${t('resScore')}</span><input type="number" min="0" max="30" name="h" aria-label="${esc(X(m.h))}" value="${res[m.id]?.h??''}"><span>:</span><input type="number" min="0" max="30" name="a" aria-label="${esc(X(m.a))}" value="${res[m.id]?.a??''}"><button class="btn" type="submit">${t('record')}</button></form>`:''}
+ </article>`;
+}
+function canWrite(){return mode==='local'||(mode==='db'&&ready)}
+const rer=()=>{if(['#predict','#home',''].includes(location.hash))render(true)};
+function commit(){if(mode==='local'){lsSet(LSK,mine);all={me:mine}}else{all={...all,[uid]:mine};save()}rer()}
+function setPick(id,patch){const m=PM.find(x=>x.id===id);if(!m||locked(m)||!canWrite())return;mine={...mine,[id]:{...(mine[id]||{}),...patch}};commit()}
+function setMotd(id){const m=PM.find(x=>x.id===id);if(!m||locked(m)||!canWrite())return;const c={...mine};if(c._motd===id)delete c._motd;else c._motd=id;mine=c;commit()}
+async function save(){if(saving){again=true;return}saving=true;
+ try{await db.doc('votes/'+uid).set({picks:mine})}catch(e){const s=document.getElementById('pst');if(s)s.textContent=t('saveErr')}
+ saving=false;if(again){again=false;save()}}
+
+/* ---------- Мои игроки ---------- */
+const FACTS={
+ 'Криштиану Роналду':{club:{ru:'Аль-Наср · 41 год',uk:'Аль-Наср · 41 рік',en:'Al Nassr · age 41'},f:{ru:['988 голов в карьере после гола Аль-Кадисии 4 декабря — до 1000 осталось 12','31 гол в 2026 году во всех турнирах','3 гола на ЧМ-2026, в ноябре завершил карьеру в сборной Португалии','Аль-Наср — 2-й в Саудовской лиге, в 2 очках от Аль-Хиляля'],uk:['988 голів у кар’єрі після гола Аль-Кадісії 4 грудня — до 1000 лишилося 12','31 гол у 2026 році в усіх турнірах','3 голи на ЧС-2026, у листопаді завершив кар’єру в збірній Португалії','Аль-Наср — 2-й у Саудівській лізі, за 2 очки від Аль-Гіляля'],en:['988 career goals after scoring against Al Qadsiah on 4 December — 12 to go to 1,000','31 goals in 2026 across all competitions','3 goals at the 2026 World Cup; retired from Portugal duty in November','Al Nassr are 2nd in the Saudi League, 2 points behind Al Hilal']}},
+ 'Лионель Месси':{club:{ru:'Интер Майами · 39 лет',uk:'Інтер Маямі · 39 років',en:'Inter Miami · age 39'},f:{ru:['ЧМ-2026: 8 голов и 4 передачи, серебро после финала с Испанией','MLS 2026: Интер Майами вылетел в первом раунде плей-офф','MLS Cup 2025 — чемпион и MVP финала'],uk:['ЧС-2026: 8 голів і 4 передачі, срібло після фіналу з Іспанією','MLS 2026: Інтер Маямі вилетів у першому раунді плей-оф','MLS Cup 2025 — чемпіон і MVP фіналу'],en:['World Cup 2026: 8 goals and 4 assists, runner-up after the final against Spain','MLS 2026: Inter Miami out in the first round of the play-offs','MLS Cup 2025 champion and final MVP']}}};
+const QUICK=['Лионель Месси','Криштиану Роналду','Ламин Ямаль','Рафинья','Килиан Мбаппе','Эрлинг Холанд','Букайо Сака','Георгий Судаков','Артём Довбик','Михаил Мудрик'];
+const slug=s=>{let h=0;for(const c of s.toLowerCase())h=(h*31+c.codePointAt(0))>>>0;return 'p'+h.toString(36)};
+function players(){
+ const list=[...myPl].sort((a,b)=>(a.t||0)-(b.t||0)),has=new Set(list.map(p=>p.name.toLowerCase()));
+ const sub=mode==='db'?t('plDb'):mode==='local'?t('plLocal'):t('connecting');
+ return `<section><div class="sh"><h2>${t('plT')}</h2></div><p class="lead">${t('plLead')}</p>
+ <div class="grid"><div class="card"><h3>${t('addP')}</h3>
+  <form id="addp" class="addp"><input type="text" name="n" maxlength="40" placeholder="${t('pName')}" aria-label="${t('pName')}" required><input type="text" name="c" maxlength="30" placeholder="${t('pClub')}" aria-label="${t('pClub')}"><button class="btn" type="submit">${t('add')}</button></form>
+  <p class="sub">${t('quick')}</p><div class="links">${QUICK.filter(q=>!has.has(q.toLowerCase())).map(q=>`<button type="button" data-q="${esc(q)}">+ ${esc(X(q))}</button>`).join('')}</div>
+  <p class="note">${sub}</p></div>
+ <div class="card"><h3>${t('follow')} ${list.length?'('+list.length+')':''}</h3>${list.length?list.map(p=>{const F=FACTS[p.name];
+  return `<div class="pl"><div><b>${esc(X(p.name))}</b><div class="club">${esc(X(p.club)||L(F?.club))}</div></div><div class="act"><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(NM[p.name]?NM[p.name][1]:p.name)}">${t('stats')}</a><button class="btn ghost" data-del="${esc(p.id)}" aria-label="${t('remove')} ${esc(X(p.name))}">✕</button></div>${F?`<ul>${L(F.f).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}).join(''):`<p class="sub">${t('plEmpty')}</p>`}</div></div></section>`}
+async function addPlayer(name,club){name=normName(name);club=normName(club||'');if(!name)return;
+ if(myPl.some(p=>p.name.toLowerCase()===name.toLowerCase()))return;
+ const p={id:slug(name),name,club,t:Date.now()};myPl=[...myPl,p];
+ if(mode==='db'){try{await db.collection('data/users/'+uid).doc(p.id).set({name,club,t:p.t})}catch(e){}}else lsSet(LSP,myPl);render(true)}
+async function delPlayer(id){myPl=myPl.filter(p=>p.id!==id);
+ if(mode==='db'){try{await db.collection('data/users/'+uid).doc(id).delete()}catch(e){}}else lsSet(LSP,myPl);render(true)}
+
+/* ---------- Фэнтези ---------- */
+/* Игровые цены — условные монеты для баланса игры */
+const FP=[['f1','Рафинья','Барселона',10],['f2','Ламин Ямаль','Барселона',11],['f3','Фермин Лопес','Барселона',7],['f4','Энтони Гордон','Барселона',7],['f5','Килиан Мбаппе','Реал Мадрид',12],['f6','Арда Гюлер','Реал Мадрид',8],['f7','Эрлинг Холанд','Ман Сити',12],['f8','Джереми Доку','Ман Сити',7],['f9','Антуан Семеньо','Ман Сити',7],['f10','Александер Исак','Ливерпуль',9],['f11','Флориан Вирц','Ливерпуль',8],['f12','Брэдли Баркола','Ливерпуль',8],['f13','Доминик Собослаи','Ливерпуль',6],['f14','Виктор Дьёкереш','Арсенал',9],['f15','Мартин Эдегор','Арсенал',7],['f16','Деклан Райс','Арсенал',6],['f17','Гарри Кейн','Бавария',11],['f18','Усман Дембеле','ПСЖ',10],['f19','Ферран Торрес','ПСЖ',8],['f20','Тасос Дувикас','Комо',7],['f21','Нико Пас','Комо',7],['f22','Луис Суарес','Спортинг',7],['f23','Николо Тресольди','Брюгге',6],['f24','Эрмедин Демирович','Штутгарт',6],['f25','Серу Гирасси','Боруссия Д',8],['f26','Криштиану Роналду','Аль-Наср',9],['f27','Жуан Педру','Челси',7],['f28','Эванилсон','Борнмут',6]];
+const FPM=Object.fromEntries(FP.map(r=>[r[0],{id:r[0],n:r[1],c:r[2],p:r[3]}]));
+const BUD=40;
+let fzAll={},fzMine=null,fpts={},draft=null,fzReady=false,fzSaving=false,fzMsg='';
+const dayStart=k=>Date.parse(k+'T00:00:00+02:00');
+function squadAt(h,ts){let s=null;for(const e of (h||[]))if(e&&e.t<ts&&(!s||e.t>s.t))s=e;return s}
+function fScore(h){let tot=0;for(const[k,day]of Object.entries(fpts)){const sq=squadAt(h,dayStart(k));if(!sq)continue;for(const id of sq.p||[]){const v=+day[id]||0;tot+=sq.c===id?v*2:v}}return tot}
+function curSquad(){if(draft)return draft;const h=fzMine&&fzMine.h||[];const last=h.length?h[h.length-1]:null;return last?{p:[...last.p],c:last.c}:{p:[],c:null}}
+function fCheck(sq){if(sq.p.length!==5)return t('fErrN');if(sq.p.reduce((a,id)=>a+(FPM[id]?.p||0),0)>BUD)return t('fErrB');const cl={};for(const id of sq.p){const c=FPM[id]?.c;cl[c]=(cl[c]||0)+1;if(cl[c]>2)return t('fErrC')}if(!sq.c||!sq.p.includes(sq.c))return t('fErrCap');return''}
+function fantasy(){
+ const sq=curSquad(),cost=sq.p.reduce((a,id)=>a+(FPM[id]?.p||0),0),left=BUD-cost,full=sq.p.length>=5;
+ const can=mode==='db'&&fzReady,err=fCheck(sq);
+ const rows=Object.entries(fzAll).map(([id,v])=>({id,pts:fScore(v&&v.h)})).sort((a,b)=>b.pts-a.pts).slice(0,30);
+ const lastDay=Object.keys(fpts).sort().pop(),best=lastDay?Object.entries(fpts[lastDay]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5):[];
+ const cnt={};for(const id of sq.p){const c=FPM[id]?.c;cnt[c]=(cnt[c]||0)+1}
+ return `<section><div class="sh"><h2>${t('fT')}</h2></div><p class="lead">${t('fLead')}</p>
+ ${mode==='db'||!window.claude?'':`<div class="status">${t('needLogin')} <a href="https://claude.ai/login" style="color:var(--cl)">${t('login')} ↗</a></div>`}
+ <div class="grid"><div>
+  <div class="card"><h3>${t('fMy')}</h3>
+   <div class="meter" role="img" aria-label="${t('fBudget')} ${cost}/${BUD}"><i style="width:${Math.min(100,cost/BUD*100)}%;${left<0?'background:var(--rel)':''}"></i></div>
+   <p class="sub" style="margin:0 0 8px">${t('fBudget')}: ${cost} / ${BUD} ${t('fCoins')} · ${t('fLeft')} ${left}</p>
+   ${[0,1,2,3,4].map(i=>{const id=sq.p[i],P=id&&FPM[id];return P?`<div class="up"><span class="t">${badge(P.c)}${esc(X(P.n))}${sq.c===id?` <span class="tag">C</span>`:''}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${P.p} ${t('fCoins')}</small></span><span style="display:flex;gap:6px">${sq.c===id?'':`<button class="btn ghost" data-fcap="${id}" title="${t('fMakeCap')}" aria-label="${t('fMakeCap')}">C</button>`}<button class="btn ghost" data-fdel="${id}" aria-label="${t('remove')}">✕</button></span></div>`:`<div class="up"><span class="t" style="color:var(--mute)">${i+1}. ${t('fEmpty')}</span></div>`}).join('')}
+   <p class="sub" style="color:${err?'var(--rel)':'var(--acc)'}">${err||(draft?t('fUnsaved'):fzMine&&fzMine.h&&fzMine.h.length?t('fSaved'):'')}${fzMsg?' · '+esc(fzMsg):''}</p>
+   <button class="btn" id="fsave"${err||!can||!draft?' disabled':''}>${t('fSave')}</button>
+   ${fzMine&&fzMine.h&&fzMine.h.length?`<p class="sub">${t('fYour')}: <b>${fScore(fzMine.h)}</b></p>`:''}
+  </div>
+  <div class="card" style="margin-top:16px"><h3>${t('fLb')}</h3>${rows.length&&Object.keys(fpts).length?`<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('pts')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid?' class="me"':''}><td>${i+1}</td><td>${esc(nm(r.id))}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sub">${t('fLbEmpty')} ${t('fTeams')}: ${Object.keys(fzAll).length}.</p>`}</div>
+  <div class="card" style="margin-top:16px"><h3>${t('fToday')}${lastDay?' · '+esc(lastDay):''}</h3>${best.length?best.map(([id,v])=>`<div class="up"><span class="t">${FPM[id]?badge(FPM[id].c)+esc(X(FPM[id].n)):esc(id)}</span><span class="cdn">${v}</span></div>`).join(''):`<p class="sub">${t('fNoPts')}</p>`}</div>
+  <div class="card" style="margin-top:16px"><h3>${t('fRules')}</h3><ul style="margin:0;padding-left:18px">${t('fRulesL').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ </div>
+ <div class="card"><h3>${t('fPool')}</h3>${[...FP].sort((a,b)=>b[3]-a[3]).map(([id,n,c,p])=>{const inS=sq.p.includes(id),blocked=!inS&&(full||(cnt[c]||0)>=2||p>left);
+  return `<div class="up"><span class="t">${badge(c)}${esc(X(n))}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(c))}</small></span><span style="display:flex;gap:8px;align-items:center"><b class="cdn" style="color:var(--ink)">${p}</b>${inS?`<button class="btn ghost" data-fdel="${id}">✕</button>`:`<button class="btn" data-fadd="${id}"${blocked?' disabled':''}>${t('fAdd')}</button>`}</span></div>`}).join('')}</div>
+ </div></section>`}
+function fEdit(fn){const sq=curSquad();fn(sq);draft={p:sq.p,c:sq.p.includes(sq.c)?sq.c:(sq.p[0]||null)};fzMsg='';render(true)}
+async function fSave(){const sq=curSquad();if(fCheck(sq)||mode!=='db'||!fzReady||fzSaving)return;fzSaving=true;
+ const h=[...((fzMine&&fzMine.h)||[]),{t:Date.now(),p:sq.p,c:sq.c}].slice(-60);
+ try{await db.doc('fantasy/'+uid).set({h});fzMine={h};draft=null;fzMsg=''}catch(e){fzMsg=t('saveErr')}
+ fzSaving=false;render(true)}
+
+/* ---------- Таймеры, главная, поиск ---------- */
+function cdText(x){if(!x)return'';const s=Math.floor((x-Date.now())/1000);if(s<=0)return s>-7200?t('isLive'):t('played');const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return `${t('in_')} `+(d?`${d} ${t('d')} ${h} ${t('h')}`:h?`${h} ${t('h')} ${m} ${t('min')}`:`${m} ${t('min')}`)}
+setInterval(()=>{for(const e of document.querySelectorAll('[data-cd]')){const x=+e.dataset.cd;if(x)e.textContent=cdText(x)}},30000);
+const LGK=['ucl','laliga','epl','upl','spl'];
+const IDX=[];for(const k of LGK)D[k].rows.forEach((r,i)=>IDX.push({t:r[0],k,pos:i+1,pts:r[r.length-1]}));
+function nextFor(tm){const m=PM.filter(x=>(x.h===tm||x.a===tm)&&(!x.lock||x.lock>Date.now()-7200e3))[0];if(m)return{txt:X(m.h)+' — '+X(m.a),when:when(m),id:m.id};
+ for(const k of LGK)for(const[g,list]of D[k].groups)for(const[tt,mm]of list)if(typeof mm==='string'&&mm.includes(tm)&&!/\d:\d/.test(mm))return{txt:X(mm),when:lgName(k)};return null}
+function home(){
+ const now=Date.now(),up=PM.filter(m=>!m.lock||m.lock>now-7200e3).sort((a,b)=>(a.lock||9e15)-(b.lock||9e15)).slice(0,7);
+ const ft=fav||null,pos=ft?IDX.filter(x=>x.t===ft):[],nx=ft?nextFor(ft):null;
+ const lbRows=Object.entries(all).map(([id,p])=>({id,...points(p)})).filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,3);
+ const tp=motdTop();
+ return `<section><div class="sh"><h2>${t('homeT')}</h2><a href="#predict">${t('allPred')}</a></div><p class="lead">${t('homeLead')}</p>
+ ${tp?`<div class="status"><b>${t('motdTop')}</b> ${badge(tp.m.h)}${esc(X(tp.m.h))} — ${esc(X(tp.m.a))}${badge(tp.m.a)} · ${tp.n}</div>`:''}
+ <div class="hgrid"><div class="card"><h3>${t('upcoming')}</h3>${up.map(m=>`<a class="up" href="#predict" data-go="${m.id}" style="text-decoration:none;color:inherit"><span class="t">${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)||esc(when(m))}</span><small>${esc(lgName(m.lg))} · ${esc(when(m))}${res[m.id]?` · ${t('final')} ${res[m.id].h}:${res[m.id].a}`:''} · ${mine[m.id]?t('hasPred'):t('makePred')}</small>${m.pr?oddsBar(m.pr,m.h,m.a):''}</a>`).join('')}</div>
+ <div class="side">
+  <div class="card">${ft?`<div class="myt">${badge(ft)}<div><b>${esc(X(ft))}</b><div class="sub" style="margin:0">${t('myTeamT')}</div></div></div>
+   <div class="kv">${pos.map(x=>`<div><div class="num">${x.pos}</div><p>${t('place')} · ${esc(lgName(x.k))}, ${esc(x.pts)} ${t('pts')}</p></div>`).join('')||`<div><p>${t('notInTables')}</p></div>`}</div>
+   ${nx?`<p class="sub">${t('nextMatch')} <b>${esc(nx.txt)}</b> — ${esc(nx.when)}</p>${nx.id?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px" href="#predict" data-go="${nx.id}">${t('doPred')}</a>`:''}`:''}`:`<h3>${t('myTeamT')}</h3><p class="sub">${t('pickTeam')}</p>`}</div>
+  <div class="card"><h3>${t('lbTop')}</h3>${lbRows.length?lbRows.map((r,i)=>`<div class="up"><span class="t">${i+1}. ${esc(nm(r.id))}</span><span class="cdn">${r.pts} ${t('pts')}</span></div>`).join(''):`<p class="sub">${t('lbSoon')}</p>`}</div>
+  <div class="card"><h3>${t('cr')}</h3><div class="big">988<span style="font-size:22px;color:var(--mute)"> / 1000</span></div><div class="meter" role="img" aria-label="988 / 1000"><i style="width:98.8%"></i></div><p class="sub" style="margin:0">${t('crTxt')}</p></div>
+  <div class="card"><h3>${t('scorers')}</h3>${[['ucl',SC.ucl.rows[0],{ru:'Дувикас, Мбаппе, Суарес — по 6',uk:'Дувікас, Мбаппе, Суарес — по 6',en:'Douvikas, Mbappé, Suárez — 6 each'}],['laliga',SC.laliga.rows[0]],['epl',SC.epl.rows[0]]].map(([k,r,n])=>`<div class="up"><span class="t">${esc(lgName(k))}: ${esc(n?L(n):X(r[0]))}</span><span class="cdn">${r[2]}</span></div>`).join('')}</div>
+ </div></div></section>`}
+function search(v){const q=v.trim().toLowerCase(),box=document.getElementById('qr');if(q.length<2){box.classList.remove('on');box.innerHTML='';return}
+ const hits=[...new Map(IDX.filter(x=>x.t.toLowerCase().includes(q)||X(x.t).toLowerCase().includes(q)||(NM[x.t]||[]).some(n=>n.toLowerCase().includes(q))).map(x=>[x.t+x.k,x])).values()].slice(0,8);
+ box.innerHTML=hits.length?hits.map(x=>`<a href="#${x.k}" role="option">${badge(x.t)}<span>${esc(X(x.t))}<small>${esc(lgName(x.k))} · ${x.pos} ${t('place')} · ${esc(x.pts)} ${t('pts')}</small></span></a>`).join(''):`<a href="#home"><span>${t('nothing')}<small>${t('tryElse')}</small></span></a>`;box.classList.add('on')}
+const qi=document.getElementById('q');qi.addEventListener('input',()=>search(qi.value));
+document.getElementById('qr').addEventListener('click',()=>{qi.value='';search('')});
+document.addEventListener('click',e=>{if(!e.target.closest('.qwrap'))document.getElementById('qr').classList.remove('on')});
+qi.addEventListener('keydown',e=>{if(e.key==='Escape'){qi.value='';search('')}});
+
+/* ---------- Шапка, меню, язык ---------- */
+const keys=['home','predict','fantasy','ucl','laliga','epl','upl','spl','mls','players','transfers','wc'];
+function chrome(){
+ document.documentElement.lang=lang;
+ document.getElementById('asof').textContent=t('asof');
+ const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
+ acct();
+ document.getElementById('nav').setAttribute('aria-label',t('sections'));
+ document.getElementById('favl').textContent=t('myteam');
+ const sel=document.getElementById('fav');sel.innerHTML=[['',t('none')],...FAVS.map(f=>[f,X(f)])].map(([v,n])=>`<option value="${esc(v)}"${v===fav?' selected':''}>${esc(n)}</option>`).join('');
+ qi.placeholder=t('find');qi.setAttribute('aria-label',t('find'));
+ document.getElementById('foot').textContent=t('foot');
+ const H=HERO,p=H.pr;
+ document.getElementById('board').innerHTML=`<div class="lab"><span>${esc(L(H.lg))}</span><span>${t('today')}, ${new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(H.ko))} · ${esc(X(H.where))}</span></div>
+  <div class="vs"><div class="team">${badge(H.h)}<b>${esc(X(H.h))}</b></div><div class="clock"><div class="num" id="cd">--:--:--</div><small id="cdl">${t('kick')}</small></div><div class="team">${badge(H.a)}<b>${esc(X(H.a))}</b></div></div>
+  ${p?oddsBar(p,H.h,H.a):''}<p class="osrc">${t('opta')}</p><p class="foot">${esc(L(H.foot))}</p><div class="cta"><a href="#predict">${t('cta')}</a></div>`;
+ for(const b of document.querySelectorAll('#lng button'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
+ tick();
+}
+document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(x){}chrome();render(true)});
+document.getElementById('fav').addEventListener('change',e=>{fav=e.target.value;try{localStorage.setItem('fav',fav)}catch(x){};render(true)});
+
+const app=document.getElementById('app');
+function render(keep){
+ let k=location.hash.slice(1);if(!keys.includes(k))k='home';
+ const y=scrollY;
+ app.innerHTML=k==='home'?home():k==='predict'?predict():k==='fantasy'?fantasy():k==='players'?players():k==='wc'?wc():k==='mls'?mls():k==='transfers'?transfers():league(k);
+ if(keep)scrollTo(0,y);
+ for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&!keep)a.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+let goId=null;function goScroll(){const c=goId&&document.getElementById('c-'+goId);goId=null;if(c){c.scrollIntoView({block:'start'});scrollBy(0,-70)}}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-w]');if(b){setPick(b.dataset.m,{w:b.dataset.w});return}
+ const mo=e.target.closest('button[data-motd]');if(mo){setMotd(mo.dataset.motd);return}
+ const f=e.target.closest('button[data-pf]');if(f){pf=f.dataset.pf;render(true);return}
+ const g=e.target.closest('[data-go]');if(g){goId=g.dataset.go;pf='all';if(location.hash==='#predict'){render(true);goScroll()}}
+ const fa=e.target.closest('button[data-fadd]');if(fa){const id=fa.dataset.fadd;fEdit(sq=>{if(!sq.p.includes(id)&&sq.p.length<5)sq.p=[...sq.p,id]});return}
+ const fd=e.target.closest('button[data-fdel]');if(fd){const id=fd.dataset.fdel;fEdit(sq=>{sq.p=sq.p.filter(x=>x!==id)});return}
+ const fc=e.target.closest('button[data-fcap]');if(fc){const id=fc.dataset.fcap;fEdit(sq=>{sq.c=id});return}
+ if(e.target.closest('#fsave')){fSave();return}
+ const q=e.target.closest('button[data-q]');if(q){addPlayer(q.dataset.q);return}
+ const d=e.target.closest('button[data-del]');if(d){delPlayer(d.dataset.del)}
+});
+app.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.id==='addp'){addPlayer(f.n.value,f.c.value);return}
+ const id=f.dataset.m;
+ if(f.classList.contains('sc')){const h=parseInt(f.h.value,10),a=parseInt(f.a.value,10);if(Number.isInteger(h)&&Number.isInteger(a)&&h>=0&&a>=0&&h<=20&&a<=20)setPick(id,{h,a,w:h>a?'1':h<a?'2':'X'})}
+ else if(f.classList.contains('potm')){const p=normName(f.p.value);if(p)setPick(id,{p})}
+ else if(f.classList.contains('res')&&isOwner&&db){const h=parseInt(f.h.value,10),a=parseInt(f.a.value,10);if(Number.isInteger(h)&&Number.isInteger(a)&&h>=0&&a>=0){res={...res,[id]:{h,a}};db.doc('results/all').set({r:res}).catch(()=>{});render(true)}}
+});
+addEventListener('hashchange',()=>{render();if(goId)goScroll();else scrollTo({top:document.getElementById('nav').offsetTop,behavior:'smooth'})});
+
+let timer;
+function tick(){const cd=document.getElementById('cd'),cl=document.getElementById('cdl');if(!cd)return;const s=Math.floor((HERO.ko-Date.now())/1000);
+ if(s>0){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;cd.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');cl.textContent=t('kick')}
+ else if(s>-7200){cd.textContent='LIVE';cl.textContent=t('live')}else{cd.textContent='FT';cl.textContent=t('ft')}}
+timer=setInterval(tick,1000);
+
+let meName='';
+function acct(){const el=document.getElementById('acct');if(!el)return;
+ el.innerHTML=mode==='db'?`<span class="acc">● ${t('loggedAs')} <b>${esc(meName||t('you'))}</b></span>`:mode==='local'&&window.claude?`<a class="acc" href="https://claude.ai/login">${t('guest')} · ${t('login')} ↗</a>`:''}
+function goLocal(){if(mode==='db')return;mode='local';mine=lsGet(LSK,{});all={me:mine};myPl=lsGet(LSP,[]);acct();render(true)}
+chrome();render();
+
+(async()=>{
+ const c=window.claude;if(!c||!c.use){goLocal();return}
+ const tmo=setTimeout(()=>{if(mode==='wait')goLocal()},12000);
+ try{
+  db=await c.use('db');user=await c.use('user');
+  if(!db||!user){clearTimeout(tmo);goLocal();return}
+  uid=await user.id();if(!uid){clearTimeout(tmo);goLocal();return}
+  clearTimeout(tmo);mode='db';acct();render(true);
+  try{const me=await user.me();meName=(me&&me.name)||'';acct()}catch(x){}
+  const rf=()=>{if(location.hash==='#fantasy')render(true)};
+  db.collection('fantasy').onSnapshot(s=>{const next={};for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.h))next[d.id]={h:v.h.filter(e=>e&&Array.isArray(e.p)&&typeof e.t==='number').map(e=>({t:e.t,p:e.p.filter(id=>FPM[id]).slice(0,5),c:FPM[e.c]?e.c:null}))}}
+   if(!s.metadata||!s.metadata.fromCache){fzReady=true;fzMine=next[uid]||null}
+   fzAll=next;const ids=Object.keys(next).filter(i=>i!==uid&&!names[i]);if(ids.length&&user.profiles)user.profiles(ids).then(ps=>{for(const i of ids)names[i]=(ps&&ps[i]&&ps[i].name)||'';rf()}).catch(()=>{});rf()},()=>{});
+  db.doc('fpoints/all').onSnapshot(s=>{const v=s.exists?s.data():null,o={};if(v&&v.d&&typeof v.d==='object')for(const[k,day]of Object.entries(v.d)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&day&&typeof day==='object'){o[k]={};for(const[id,n]of Object.entries(day))if(FPM[id]&&Number.isFinite(+n))o[k][id]=+n}}fpts=o;rf()},()=>{});
+  db.collection('votes').onSnapshot(s=>{
+   const next={};for(const d of s.docs){const v=d.data();if(v&&v.picks&&typeof v.picks==='object')next[d.id]=v.picks}
+   if(!s.metadata||!s.metadata.fromCache){if(!ready){mine={...(next[uid]||{})};ready=true}}
+   if(ready)next[uid]=mine;all=next;
+   const ids=Object.keys(next).filter(i=>i!==uid&&!names[i]);if(ids.length&&user.profiles)user.profiles(ids).then(ps=>{for(const i of ids)names[i]=(ps&&ps[i]&&ps[i].name)||'';rer()}).catch(()=>{});
+   rer();
+  },()=>{});
+  user.isOwner().then(v=>{isOwner=!!v;rer()}).catch(()=>{});
+  db.doc('results/all').onSnapshot(s=>{const v=s.exists?s.data():null;const r={};if(v&&v.r&&typeof v.r==='object')for(const[k,x]of Object.entries(v.r)){if(x&&Number.isInteger(x.h)&&Number.isInteger(x.a))r[k]={h:x.h,a:x.a}}res=r;rer()},()=>{});
+  db.collection('data/users/'+uid).onSnapshot(s=>{
+   myPl=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,name:normName(v.name||''),club:normName(v.club||''),t:v.t||0}}).filter(p=>p.name);
+   plReady=true;if(location.hash==='#players')render(true);
+  },()=>{});
+ }catch(e){clearTimeout(tmo);goLocal()}
+})();
+}
+
+</script>
+</body>
+</html>
