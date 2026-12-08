@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GoalPulse</title>
-<meta name="claude:search" content="GoalPulse — личный футбольный центр: матчи, турнирные таблицы и трансферы по Лиге чемпионов, Ла Лиге, АПЛ, УПЛ, Саудовской лиге, MLS и итогам чемпионата мира 2026. Можно собрать фэнтези-состав и соревноваться с другими, голосовать за победителя, угадывать счёт и выбирать лучшего игрока матча вместе с друзьями, смотреть шансы Opta, вероятные составы и где идёт трансляция, а ещё следить за любимыми игроками и спорить в таблице лидеров. Интерфейс на украинском, английском и русском. Тёмно-зелёное табло на фоне ночного газона, похоже на спортивное приложение с прогнозами.">
+<meta name="description" content="GoalPulse — личный футбольный центр: матчи, турнирные таблицы и трансферы по Лиге чемпионов, Ла Лиге, АПЛ, УПЛ, Саудовской лиге, MLS и итогам чемпионата мира 2026. Можно собрать фэнтези-состав и соревноваться с другими, голосовать за победителя, угадывать счёт и выбирать лучшего игрока матча вместе с друзьями, смотреть шансы Opta, вероятные составы и где идёт трансляция, а ещё следить за любимыми игроками и спорить в таблице лидеров. Интерфейс на украинском, английском и русском. Тёмно-зелёное табло на фоне ночного газона, похоже на спортивное приложение с прогнозами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -177,6 +177,15 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .addp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
 @media(max-width:600px){.addp{grid-template-columns:minmax(0,1fr)}}
 
+.amod{position:fixed;inset:0;z-index:50;background:rgba(3,15,9,.6);display:grid;place-items:center;padding:16px}
+.abox{position:relative;width:min(420px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.abox h2{font-size:30px;margin:0 0 14px}.abox h3{font-size:22px;margin:4px 0 10px}
+.ax{position:absolute;top:10px;right:10px;border:0;background:transparent;color:var(--ink);font-size:18px;min-width:44px;min-height:44px;cursor:pointer}
+.af{display:grid;gap:4px;margin:0 0 12px;font-size:14px;font-weight:600}.af input{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}.af small{font-weight:400;color:var(--mute)}
+.lnk{border:0;background:transparent;color:var(--cl);padding:10px 0;min-height:44px;cursor:pointer;font-size:14px}
+.amsg{background:var(--fav);border-radius:10px;padding:10px 12px;font-size:14px}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+#acct{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -208,6 +217,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
 </style>
 <footer><div class="wrap" id="foot"></div></footer>
 
+<!--GP_SB-->
+<script>window.GP_SB={url:"https://czytghekpqrzdlmlqfvv.supabase.co",key:"sb_publishable_zqDcQUwnSbeEJLIdGsQMew_r3tsBMew"};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -291,7 +303,20 @@ const T={
  fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFull:['Состав полон','Склад повний','Squad full'],
  fYour:['Твои очки','Твої очки','Your points'],fTeams:['Команд','Команд','Teams'],
  needLogin:['Чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве, войди в аккаунт на claude.ai.','Щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої, увійди в акаунт на claude.ai.','To play fantasy, appear on the leaderboards and see your predictions on any device, sign in at claude.ai.'],
- login:['Войти','Увійти','Sign in'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
+ login:['Войти','Увійти','Sign in'],
+ aIn:['Вход','Вхід','Sign in'],aUp:['Регистрация','Реєстрація','Sign up'],aEmail:['Почта','Пошта','Email'],aPass:['Пароль','Пароль','Password'],aNick:['Никнейм','Нікнейм','Nickname'],
+ aNickHint:['2–24 символа — его увидят в таблицах лидеров','2–24 символи — його побачать у таблицях лідерів','2–24 characters — shown on the leaderboards'],
+ aPassHint:['Минимум 8 символов','Мінімум 8 символів','At least 8 characters'],
+ aDoIn:['Войти','Увійти','Sign in'],aDoUp:['Зарегистрироваться','Зареєструватися','Create account'],aForgot:['Забыл пароль?','Забув пароль?','Forgot password?'],aSendReset:['Отправить ссылку','Надіслати посилання','Send link'],
+ aNewPass:['Новый пароль','Новий пароль','New password'],aSetPass:['Сохранить пароль','Зберегти пароль','Save password'],aSaveNick:['Сохранить ник','Зберегти нік','Save nickname'],
+ aCheckMail:['Готово! Проверь почту и подтверди регистрацию по ссылке в письме.','Готово! Перевір пошту й підтвердь реєстрацію за посиланням у листі.','Done! Check your email and confirm your account via the link.'],
+ aResetSent:['Если такая почта есть, мы отправили ссылку для смены пароля.','Якщо така пошта є, ми надіслали посилання для зміни пароля.','If that email exists, a reset link is on its way.'],
+ aPassSaved:['Пароль изменён.','Пароль змінено.','Password updated.'],aNickTaken:['Этот ник уже занят.','Цей нік уже зайнятий.','That nickname is taken.'],aNickBad:['Ник: 2–24 символа.','Нік: 2–24 символи.','Nickname: 2–24 characters.'],
+ aBadLogin:['Неверная почта или пароль, или почта ещё не подтверждена.','Невірна пошта чи пароль, або пошту ще не підтверджено.','Wrong email or password, or the email isn’t confirmed yet.'],aErr:['Что-то пошло не так. Попробуй ещё раз.','Щось пішло не так. Спробуй ще раз.','Something went wrong. Try again.'],
+ aOut:['Выйти','Вийти','Sign out'],aProfile:['Профиль','Профіль','Profile'],aClose:['Закрыть','Закрити','Close'],aBack:['Назад ко входу','Назад до входу','Back to sign in'],
+ aNeedNick:['Придумай ник — так тебя увидят другие игроки.','Придумай нік — так тебе бачитимуть інші гравці.','Pick a nickname — that’s how other players will see you.'],
+ needLogin2:['Войди или зарегистрируйся, чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве.','Увійди або зареєструйся, щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої.','Sign in or sign up to play fantasy, appear on the leaderboards and see your predictions on any device.'],
+ aBtn:['Вход / Регистрация','Вхід / Реєстрація','Sign in / Sign up'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
 };
 const t=k=>{const v=T[k];return v?v[LI[lang]]:k};
 
@@ -495,7 +520,7 @@ function board(){
  ${done&&rows.length?`<div class="scroll"><table class="lb"><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid||r.id==='me'?' class="me"':''}><td>${i+1}</td><td>${esc(nm(r.id))}</td><td>${r.ex}</td><td>${r.ok}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sub">${t('lbEmpty')}</p>`}</div>`}
 let pf='all';
 function predict(){
- const st=mode==='db'?(ready?`<span class="ok">${t('shared')}</span> ${t('sharedTxt')} ${Object.keys(all).length}.`:t('loading')):mode==='local'?t('localOnly'):t('connecting');
+ const st=mode==='db'?(ready?`<span class="ok">${t('shared')}</span> ${t('sharedTxt')} ${Object.keys(all).length}.`:t('loading')):mode==='local'?(SB?`${t('needLogin2')} <button class="btn ghost" data-auth="in">${t('aBtn')}</button>`:t('localOnly')):t('connecting');
  const tp=motdTop(),lgs=[...new Set(PM.map(m=>m.lg))];
  return `<section><div class="sh"><h2>${t('predict')}</h2></div><p class="lead">${t('plead')}</p>
  <div class="status" id="pst">${st}</div>
@@ -582,7 +607,7 @@ function fantasy(){
  const lastDay=Object.keys(fpts).sort().pop(),best=lastDay?Object.entries(fpts[lastDay]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5):[];
  const cnt={};for(const id of sq.p){const c=FPM[id]?.c;cnt[c]=(cnt[c]||0)+1}
  return `<section><div class="sh"><h2>${t('fT')}</h2></div><p class="lead">${t('fLead')}</p>
- ${mode==='db'||!window.claude?'':`<div class="status">${t('needLogin')} <a href="https://claude.ai/login" style="color:var(--cl)">${t('login')} ↗</a></div>`}
+ ${mode==='db'?'':SB?`<div class="status">${t('needLogin2')} <button class="btn" data-auth="in" style="margin-top:8px">${t('aBtn')}</button></div>`:window.claude?`<div class="status">${t('needLogin')} <a href="https://claude.ai/login" style="color:var(--cl)">${t('login')} ↗</a></div>`:''}
  <div class="grid"><div>
   <div class="card"><h3>${t('fMy')}</h3>
    <div class="meter" role="img" aria-label="${t('fBudget')} ${cost}/${BUD}"><i style="width:${Math.min(100,cost/BUD*100)}%;${left<0?'background:var(--rel)':''}"></i></div>
@@ -697,11 +722,84 @@ timer=setInterval(tick,1000);
 
 let meName='';
 function acct(){const el=document.getElementById('acct');if(!el)return;
+ if(SB){el.innerHTML=sbUser?`<span class="acc">● <b>${esc(meName||sbUser.email||'')}</b></span> <button class="btn ghost sm" data-auth="profile">${t('aProfile')}</button> <button class="btn ghost sm" data-auth="out">${t('aOut')}</button>`:`<button class="btn sm" data-auth="in">${t('aBtn')}</button>`;return}
  el.innerHTML=mode==='db'?`<span class="acc">● ${t('loggedAs')} <b>${esc(meName||t('you'))}</b></span>`:mode==='local'&&window.claude?`<a class="acc" href="https://claude.ai/login">${t('guest')} · ${t('login')} ↗</a>`:''}
 function goLocal(){if(mode==='db')return;mode='local';mine=lsGet(LSK,{});all={me:mine};myPl=lsGet(LSP,[]);acct();render(true)}
+/* ---------- Собственный сайт: вход и база (Supabase) ---------- */
+const SB=window.GP_SB&&window.supabase&&window.supabase.createClient?window.supabase.createClient(window.GP_SB.url,window.GP_SB.key):null;
+let sbUser=null,authMode=null,authMsg='',authBusy=false;
+const SITE=location.origin+location.pathname;
+const cleanH=h=>(Array.isArray(h)?h:[]).filter(e=>e&&Array.isArray(e.p)&&typeof e.t==='number').map(e=>({t:e.t,p:e.p.filter(id=>FPM[id]).slice(0,5),c:FPM[e.c]?e.c:null}));
+const cleanPl=l=>(Array.isArray(l)?l:[]).filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id||slug(p.name)),name:normName(p.name),club:normName(p.club||''),t:+p.t||0})).filter(p=>p.name).slice(0,60);
+async function sbSavePl(){const{error}=await SB.from('myplayers').upsert({user_id:uid,list:myPl,updated_at:new Date().toISOString()});if(error)throw error}
+const SBDB={doc:path=>({set:async o=>{let r;
+  if(path.startsWith('votes/'))r=await SB.from('picks').upsert({user_id:uid,picks:o.picks,updated_at:new Date().toISOString()});
+  else if(path.startsWith('fantasy/'))r=await SB.from('fantasy').upsert({user_id:uid,h:o.h,updated_at:new Date().toISOString()});
+  if(r&&r.error)throw r.error}}),
+ collection:()=>({doc:()=>({set:sbSavePl,delete:sbSavePl})})};
+async function sbLoadPublic(){
+ try{const[p,f,pr]=await Promise.all([SB.from('picks').select('user_id,picks'),SB.from('fantasy').select('user_id,h'),SB.from('profiles').select('id,nick')]);
+  if(pr.data)for(const r of pr.data)names[r.id]=r.nick||'';
+  if(p.data){const next={};for(const r of p.data)if(r.picks&&typeof r.picks==='object'&&!Array.isArray(r.picks))next[r.user_id]=r.picks;
+   if(uid&&ready)next[uid]=mine;else if(!uid)next.me=mine;all=next}
+  if(f.data){fzAll=Object.fromEntries(f.data.map(r=>[r.user_id,{h:cleanH(r.h)}]));if(uid&&fzReady&&fzAll[uid])fzMine=fzAll[uid]}
+ }catch(e){}
+ try{const r=await fetch('results.json?'+Date.now());if(r.ok){const j=await r.json(),o={};if(j&&j.r)for(const[k,x]of Object.entries(j.r))if(x&&Number.isInteger(x.h)&&Number.isInteger(x.a))o[k]={h:x.h,a:x.a};res=o}}catch(e){}
+ try{const r=await fetch('fpoints.json?'+Date.now());if(r.ok){const j=await r.json(),o={};if(j&&j.d)for(const[k,day]of Object.entries(j.d))if(/^\d{4}-\d\d-\d\d$/.test(k)&&day){o[k]={};for(const[id,n]of Object.entries(day))if(FPM[id]&&Number.isFinite(+n))o[k][id]=+n}fpts=o}}catch(e){}
+ rer();if(location.hash==='#fantasy')render(true);
+}
+async function sbSetUser(u){
+ if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
+ sbUser=u||null;
+ if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
+ uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
+ const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
+ mine=(p.data&&p.data.picks&&typeof p.data.picks==='object')?p.data.picks:{};ready=!p.error;
+ fzMine=f.data?{h:cleanH(f.data.h)}:null;fzReady=!f.error;
+ myPl=cleanPl(m.data&&m.data.list);
+ meName=(pr.data&&pr.data.nick)||'';
+ if(!meName){const n=normName((u.user_metadata&&u.user_metadata.nick)||'');if(n.length>=2){const r=await SB.from('profiles').upsert({id:uid,nick:n});if(!r.error)meName=n}}
+ if(meName)names[uid]=meName;
+ const c={...all};delete c.me;c[uid]=mine;all=c;
+ acct();render(true);if(!meName)openAuth('nick');
+}
+function authBox(){
+ const m=authMode,inp=(n,type,lab,ac,hint)=>`<label class="af"><span>${lab}</span><input name="${n}" type="${type}" autocomplete="${ac}" required${type==='password'?' minlength="8"':''}${n==='nick'?' minlength="2" maxlength="24"':''}>${hint?`<small>${hint}</small>`:''}</label>`;
+ let body='';
+ if(m==='in'||m==='up')body=`<div class="pf" role="tablist"><button type="button" data-auth="in" aria-pressed="${m==='in'}">${t('aIn')}</button><button type="button" data-auth="up" aria-pressed="${m==='up'}">${t('aUp')}</button></div>
+  <form id="authf">${inp('email','email',t('aEmail'),'email')}${inp('pass','password',t('aPass'),m==='in'?'current-password':'new-password',m==='up'?t('aPassHint'):'')}${m==='up'?inp('nick','text',t('aNick'),'nickname',t('aNickHint')):''}
+  <button class="btn" type="submit"${authBusy?' disabled':''}>${m==='in'?t('aDoIn'):t('aDoUp')}</button></form>${m==='in'?`<button type="button" class="lnk" data-auth="forgot">${t('aForgot')}</button>`:''}`;
+ else if(m==='forgot')body=`<h3>${t('aForgot')}</h3><form id="authf">${inp('email','email',t('aEmail'),'email')}<button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSendReset')}</button></form><button type="button" class="lnk" data-auth="in">${t('aBack')}</button>`;
+ else if(m==='reset')body=`<h3>${t('aNewPass')}</h3><form id="authf">${inp('pass','password',t('aNewPass'),'new-password',t('aPassHint'))}<button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSetPass')}</button></form>`;
+ else if(m==='nick'||m==='profile')body=`<h3>${t('aProfile')}</h3><p class="sub">${m==='nick'?t('aNeedNick'):esc(sbUser&&sbUser.email||'')}</p><form id="authf"><label class="af"><span>${t('aNick')}</span><input name="nick" type="text" minlength="2" maxlength="24" required value="${esc(meName)}"><small>${t('aNickHint')}</small></label><button class="btn" type="submit"${authBusy?' disabled':''}>${t('aSaveNick')}</button></form><button type="button" class="lnk" data-auth="reset">${t('aNewPass')}</button>`;
+ return `<div class="amod" role="dialog" aria-modal="true" aria-label="${t('aIn')}"><div class="abox"><button type="button" class="ax" data-auth="close" aria-label="${t('aClose')}">✕</button><h2>Goal<span style="color:var(--hot)">Pulse</span></h2>${body}${authMsg?`<p class="amsg">${esc(authMsg)}</p>`:''}</div></div>`}
+function openAuth(m){authMode=m;authMsg='';drawAuth();const i=document.querySelector('#authm input');if(i)i.focus()}
+function drawAuth(){let el=document.getElementById('authm');if(!authMode){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='authm';document.body.appendChild(el)}el.innerHTML=authBox()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||!SB)return;const a=b.dataset.auth;
+ if(a==='close'){authMode=null;drawAuth();return}
+ if(a==='out'){SB.auth.signOut();return}
+ openAuth(a)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&authMode){authMode=null;drawAuth()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='authf'||!SB)return;e.preventDefault();const f=e.target,m=authMode;authBusy=true;authMsg='';drawAuth();
+ try{
+  if(m==='in'){const{error}=await SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pass.value});if(error)authMsg=t('aBadLogin');else authMode=null}
+  else if(m==='up'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.auth.signUp({email:f.email.value.trim(),password:f.pass.value,options:{data:{nick},emailRedirectTo:SITE}});authMsg=error?(error.message||t('aErr')):t('aCheckMail')}}
+  else if(m==='forgot'){await SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:SITE});authMsg=t('aResetSent')}
+  else if(m==='reset'){const{error}=await SB.auth.updateUser({password:f.pass.value});authMsg=error?(error.message||t('aErr')):t('aPassSaved')}
+  else if(m==='nick'||m==='profile'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.from('profiles').upsert({id:uid,nick});if(error)authMsg=error.code==='23505'?t('aNickTaken'):t('aErr');else{meName=nick;names[uid]=nick;authMode=null;acct();render(true)}}}
+ }catch(x){authMsg=t('aErr')}
+ authBusy=false;drawAuth()});
+async function sbInit(){
+ mode='local';mine=lsGet(LSK,{});all={me:mine};myPl=lsGet(LSP,[]);acct();render(true);
+ SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')openAuth('reset');setTimeout(()=>sbSetUser(ses&&ses.user||null),0)});
+ const{data}=await SB.auth.getSession();await sbSetUser(data&&data.session&&data.session.user||null);
+ await sbLoadPublic();setInterval(sbLoadPublic,60000);
+}
+
 chrome();render();
 
 (async()=>{
+ if(SB){sbInit();return}
  const c=window.claude;if(!c||!c.use){goLocal();return}
  const tmo=setTimeout(()=>{if(mode==='wait')goLocal()},12000);
  try{
