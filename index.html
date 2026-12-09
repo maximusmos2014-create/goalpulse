@@ -229,6 +229,42 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .ffl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
 .ffl input{grid-column:1/-1}
 .ffl input,.ffl select{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-width:0}
+.thm{border:0;background:rgba(0,0,0,.25);color:var(--chalk);width:44px;height:44px;border-radius:999px;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .3s}
+.thm:hover{transform:rotate(25deg)}
+@keyframes gpRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes gpPop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gpFade{from{opacity:0}to{opacity:1}}
+@keyframes gpGoal{0%{transform:scale(1)}20%{transform:scale(1.45);color:#fff;background:var(--hot);border-radius:8px}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+#app.anim .card,#app.anim .pm,#app.anim .sh{animation:gpRise .45s cubic-bezier(.2,.8,.2,1) both}
+#app.anim .card:nth-child(2),#app.anim .pm:nth-child(2){animation-delay:.05s}
+#app.anim .card:nth-child(3),#app.anim .pm:nth-child(3){animation-delay:.1s}
+#app.anim .card:nth-child(4),#app.anim .pm:nth-child(4){animation-delay:.15s}
+#app.anim .card:nth-child(n+5),#app.anim .pm:nth-child(n+5){animation-delay:.2s}
+.card{transition:box-shadow .25s,transform .25s,border-color .25s}
+@media (hover:hover){.card:hover{box-shadow:0 10px 28px rgba(0,0,0,.08);border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}}
+.btn{transition:transform .12s,filter .2s,background-color .2s}
+.btn:active:not(:disabled){transform:scale(.96)}
+.up{transition:background-color .2s}
+.amod{animation:gpFade .2s ease both}
+.amod .abox{animation:gpPop .28s cubic-bezier(.2,.8,.2,1) both}
+.ls.goal{animation:gpGoal 1.2s ease 2;display:inline-block;padding:0 4px}
+#tabs a{transition:background-color .25s,color .25s}
+.meter i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pll{all:unset;cursor:pointer;font-weight:inherit;color:inherit;border-bottom:1px dashed color-mix(in srgb,currentColor 35%,transparent)}
+.pll:hover,.pll:focus-visible{color:var(--acc);border-bottom-color:var(--acc)}
+.pll:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+.plh4{font:700 18px "Barlow Condensed",sans-serif;margin:16px 0 6px}
+.pls td:first-child{white-space:normal;min-width:9em}
+.plg{align-items:center}
+.plg .fr{flex:none;margin-right:8px}
+#plm .abox{width:min(520px,100%)}
+.plg{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.plg .t{flex:1;font-weight:600}
+.plg .fr{margin:0}
+.pls th:first-child,.pls td:first-child{text-align:left}
+.pls td:nth-child(3){color:inherit;font-weight:700}
+#plm .pls td:nth-child(3){color:inherit;font-weight:700}
+.inst{position:relative;border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -263,10 +299,19 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
 <!--GP_SB-->
 <script>window.GP_SB={url:"https://czytghekpqrzdlmlqfvv.supabase.co",key:"sb_publishable_zqDcQUwnSbeEJLIdGsQMew_r3tsBMew"};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>(function(){var h=document.head,add=function(t,a){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);h.appendChild(e)};
+add('link',{rel:'manifest',href:'manifest.webmanifest'});add('link',{rel:'apple-touch-icon',href:'apple-touch-icon.png'});add('link',{rel:'icon',type:'image/png',href:'icon-192.png'});
+add('meta',{name:'theme-color',content:'#0f5a39'});add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'GoalPulse'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'black-translucent'});
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+window.GP_PWA=1})();</script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* Тема: auto / light / dark */
+let theme='';try{theme=localStorage.getItem('theme')||''}catch(e){}if(theme)document.documentElement.dataset.theme=theme;
+const applyTheme=()=>{const r=document.documentElement;if(theme)r.dataset.theme=theme;else delete r.dataset.theme;const b=document.getElementById('thm');if(b){const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?t('thLight'):t('thDark'));b.title=b.getAttribute('aria-label')}};
+const GOALT={},LASTSC={};
 /* ================= Язык / Мова / Language ================= */
 let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('ru')?'ru':(navigator.language||'').startsWith('uk')?'uk':(navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}
 const LI={ru:0,uk:1,en:2};
@@ -343,7 +388,7 @@ const T={
  fErrN:['Нужно ровно 5 игроков','Потрібно рівно 5 гравців','You need exactly 5 players'],fErrB:['Превышен бюджет','Перевищено бюджет','Over budget'],fErrC:['Не больше 2 игроков из одного клуба','Не більше 2 гравців з одного клубу','Max 2 players per club'],fErrCap:['Выбери капитана','Обери капітана','Pick a captain'],
  fLb:['Таблица фэнтези','Таблиця фентезі','Fantasy table'],fLbEmpty:['Очки появятся после первых матчей с участием игроков.','Очки з’являться після перших матчів за участю гравців.','Points appear after the first matches involving the players.'],
  fToday:['Лучшие за последний день','Найкращі за останній день','Top performers, last day'],fNoPts:['Очков пока нет.','Очок поки немає.','No points yet.'],
- fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFound:['Найдено','Знайдено','Found'],fTop10:['Топ-10. Остальных ищи по имени в поиске.','Топ-10. Решту шукай за ім’ям у пошуку.','Top 10. Find anyone else by name in the search.'],fMore:['Показать ещё','Показати ще','Show more'],fSearch:['🔍 Найти игрока: Месси, Ямаль…','🔍 Знайти гравця: Мессі, Ямаль…','🔍 Find a player: Messi, Yamal…'],fLeague:['Лига','Ліга','League'],fClub:['Клуб','Клуб','Club'],fPos:['Позиция','Позиція','Position'],fAllLg:['Все лиги','Усі ліги','All leagues'],fAllClubs:['Все клубы','Усі клуби','All clubs'],fAllPos:['Все позиции','Усі позиції','All positions'],pos_G:['Вратарь','Воротар','Goalkeeper'],pos_D:['Защитник','Захисник','Defender'],pos_M:['Полузащитник','Півзахисник','Midfielder'],pos_F:['Нападающий','Нападник','Forward'],pos_:['—','—','—'],fFull:['Состав полон','Склад повний','Squad full'],
+ fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFound:['Найдено','Знайдено','Found'],instT:['GoalPulse на телефоне','GoalPulse на телефоні','GoalPulse on your phone'],instTxt:['Поставь сайт иконкой на главный экран — откроется как отдельное приложение.','Постав сайт іконкою на головний екран — відкриватиметься як окремий застосунок.','Add the site to your home screen — it opens like a real app.'],instBtn:['Установить','Встановити','Install'],instIOS:['В Safari нажми «Поделиться» ⬆️, потом «На экран „Домой“».','У Safari натисни «Поділитися» ⬆️, потім «На екран „Додому“».','In Safari tap Share ⬆️, then “Add to Home Screen”.'],instOther:['В меню браузера (⋮) выбери «Установить приложение» или «Добавить на главный экран».','У меню браузера (⋮) вибери «Встановити застосунок» або «Додати на головний екран».','In the browser menu (⋮) choose “Install app” or “Add to Home screen”.'],plOpen:['Профиль игрока','Профіль гравця','Player profile'],plSeason:['Сезон по турнирам','Сезон за турнірами','Season by competition'],plLast:['Последние матчи','Останні матчі','Recent matches'],plNext:['Следующий матч','Наступний матч','Next match'],plFant:['Фэнтези','Фентезі','Fantasy'],plPrice:['Цена','Ціна','Price'],plPts:['Очки в фэнтези','Очки у фентезі','Fantasy points'],plPick:['Взять в фэнтези','Взяти у фентезі','Pick for fantasy'],plInSq:['Уже в твоём составе','Вже у твоєму складі','Already in your squad'],plLoading:['Загружаю статистику…','Завантажую статистику…','Loading stats…'],plNoData:['Подробная статистика доступна на сайте GoalPulse (GitHub).','Детальна статистика доступна на сайті GoalPulse (GitHub).','Detailed stats are available on the GoalPulse site (GitHub).'],plAge:['лет','років','y.o.'],plComp:['Турнир','Турнір','Competition'],plApp:['И','І','MP'],plG:['Г','Г','G'],plA:['П','П','A'],plSh:['Уд','Уд','Sh'],plYC:['ЖК','ЖК','YC'],plCountry:['Сборная/страна','Країна','Country'],thLight:['Светлая тема','Світла тема','Light theme'],thDark:['Тёмная тема','Темна тема','Dark theme'],fTop10:['Топ-10. Остальных ищи по имени в поиске.','Топ-10. Решту шукай за ім’ям у пошуку.','Top 10. Find anyone else by name in the search.'],fMore:['Показать ещё','Показати ще','Show more'],fSearch:['🔍 Найти игрока: Месси, Ямаль…','🔍 Знайти гравця: Мессі, Ямаль…','🔍 Find a player: Messi, Yamal…'],fLeague:['Лига','Ліга','League'],fClub:['Клуб','Клуб','Club'],fPos:['Позиция','Позиція','Position'],fAllLg:['Все лиги','Усі ліги','All leagues'],fAllClubs:['Все клубы','Усі клуби','All clubs'],fAllPos:['Все позиции','Усі позиції','All positions'],pos_G:['Вратарь','Воротар','Goalkeeper'],pos_D:['Защитник','Захисник','Defender'],pos_M:['Полузащитник','Півзахисник','Midfielder'],pos_F:['Нападающий','Нападник','Forward'],pos_:['—','—','—'],fFull:['Состав полон','Склад повний','Squad full'],
  fYour:['Твои очки','Твої очки','Your points'],fTeams:['Команд','Команд','Teams'],
  needLogin:['Чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве, войди в аккаунт на claude.ai.','Щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої, увійди в акаунт на claude.ai.','To play fantasy, appear on the leaderboards and see your predictions on any device, sign in at claude.ai.'],
  login:['Войти','Увійти','Sign in'],
@@ -486,7 +531,7 @@ const SC={
  epl:{src:{ru:'possible11.com, на 3 декабря',uk:'possible11.com, на 3 грудня',en:'possible11.com, as of 3 December'},rows:[['Эрлинг Холанд','Ман Сити',11],['Александер Исак','Ливерпуль',7],['Эванилсон','Борнмут',6]]},
  spl:{src:{ru:'по данным на 4 декабря',uk:'за даними на 4 грудня',en:'as of 4 December'},rows:[],extra:{ru:'Роналду забил 31 гол в 2026 году во всех турнирах, 988 в карьере.',uk:'Роналду забив 31 гол у 2026 році в усіх турнірах, 988 у кар’єрі.',en:'Ronaldo has 31 goals in 2026 across all competitions, 988 in his career.'}}};
 function scorers(k){const S=SC[k];if(!S)return'';
- return `<div class="card" style="margin-top:16px"><h3>${t('scorers')}</h3>${S.rows.length?`<div class="scroll"><table class="scr"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('club')}</th><th>${t('goals')}</th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr${r[1]===fav?' class="me"':''}><td>${i+1}</td><td>${esc(X(r[0]))}</td><td>${esc(X(r[1])||'—')}</td><td class="pts">${r[2]}</td></tr>`).join('')}</tbody></table></div>`:''}${S.extra?`<p class="note">${esc(L(S.extra))}</p>`:''}<p class="note">${t('source')}: ${esc(L(S.src))}.</p></div>`}
+ return `<div class="card" style="margin-top:16px"><h3>${t('scorers')}</h3>${S.rows.length?`<div class="scroll"><table class="scr"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('club')}</th><th>${t('goals')}</th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr${r[1]===fav?' class="me"':''}><td>${i+1}</td><td>${(()=>{const id=plFind(r[0],r[1]);return id?`<button type="button" class="pll" data-pl="${id}">${esc(X(r[0]))}</button>`:esc(X(r[0]))})()}</td><td>${esc(X(r[1])||'—')}</td><td class="pts">${r[2]}</td></tr>`).join('')}</tbody></table></div>`:''}${S.extra?`<p class="note">${esc(L(S.extra))}</p>`:''}<p class="note">${t('source')}: ${esc(L(S.src))}.</p></div>`}
 function league(k){const Lg=D[k];
  return `<section><div class="sh"><h2>${esc(t2(Lg.t))}</h2></div><p class="lead">${esc(L(Lg.lead))}</p>
  
@@ -668,7 +713,7 @@ function fPoolHTML(){const sq=curSquad(),cost=sq.p.reduce((a,id)=>a+(FPM[id]?.p|
  const list=FALL.filter(P=>(!fF.lg||P.lg.includes(fF.lg))&&(!fF.club||P.c===fF.club)&&(!fF.pos||P.pos===fF.pos)&&(!q||fNorm(P.n).includes(q)||fNorm(X(P.n)).includes(q)||fNorm(X(P.c)).includes(q)||fNorm(P.c).includes(q)||(qf.length>1&&(fFold(P.n).includes(qf)||fFold(X(P.c)).includes(qf))))).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n));
  const lim=q?fF.n:10;
  return (q?`<p class="sub" style="margin:4px 0 8px">${t('fFound')}: ${list.length}</p>`:`<p class="sub" style="margin:4px 0 8px">${t('fTop10')}</p>`)+list.slice(0,lim).map(P=>{const id=P.id,inS=sq.p.includes(id),blocked=!inS&&(full||(cnt[P.c]||0)>=2||P.p>left);
-  return `<div class="up"><span class="t">${badge(P.c)}${esc(X(P.n))}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${t('pos_'+P.pos)}</small></span><span style="display:flex;gap:8px;align-items:center"><b class="cdn" style="color:var(--ink)">${P.p}</b>${inS?`<button class="btn ghost" data-fdel="${id}">✕</button>`:`<button class="btn" data-fadd="${id}"${blocked?' disabled':''}>${t('fAdd')}</button>`}</span></div>`}).join('')+(q&&list.length>fF.n?`<button class="btn ghost" id="fmore" style="width:100%;margin-top:10px">${t('fMore')} (${list.length-fF.n})</button>`:'')}
+  return `<div class="up"><span class="t">${badge(P.c)}<button type="button" class="pll" data-pl="${id}">${esc(X(P.n))}</button><small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${t('pos_'+P.pos)}</small></span><span style="display:flex;gap:8px;align-items:center"><b class="cdn" style="color:var(--ink)">${P.p}</b>${inS?`<button class="btn ghost" data-fdel="${id}">✕</button>`:`<button class="btn" data-fadd="${id}"${blocked?' disabled':''}>${t('fAdd')}</button>`}</span></div>`}).join('')+(q&&list.length>fF.n?`<button class="btn ghost" id="fmore" style="width:100%;margin-top:10px">${t('fMore')} (${list.length-fF.n})</button>`:'')}
 function fFilters(){const clubs=[...new Set(FALL.filter(P=>!fF.lg||P.lg.includes(fF.lg)).map(P=>P.c))].sort((a,b)=>X(a).localeCompare(X(b)));
  const o=(v,n,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(n)}</option>`;
  return `<div class="ffl"><input id="fq" type="search" placeholder="${t('fSearch')}" value="${esc(fF.q)}" aria-label="${t('fSearch')}">
@@ -695,13 +740,13 @@ function fantasy(){
   <div class="card"><h3>${t('fMy')}</h3>
    <div class="meter" role="img" aria-label="${t('fBudget')} ${cost}/${BUD}"><i style="width:${Math.min(100,cost/BUD*100)}%;${left<0?'background:var(--rel)':''}"></i></div>
    <p class="sub" style="margin:0 0 8px">${t('fBudget')}: ${cost} / ${BUD} ${t('fCoins')} · ${t('fLeft')} ${left}</p>
-   ${[0,1,2,3,4].map(i=>{const id=sq.p[i],P=id&&FPM[id];return P?`<div class="up"><span class="t">${badge(P.c)}${esc(X(P.n))}${sq.c===id?` <span class="tag">C</span>`:''}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${P.p} ${t('fCoins')}</small></span><span style="display:flex;gap:6px">${sq.c===id?'':`<button class="btn ghost" data-fcap="${id}" title="${t('fMakeCap')}" aria-label="${t('fMakeCap')}">C</button>`}<button class="btn ghost" data-fdel="${id}" aria-label="${t('remove')}">✕</button></span></div>`:`<div class="up"><span class="t" style="color:var(--mute)">${i+1}. ${t('fEmpty')}</span></div>`}).join('')}
+   ${[0,1,2,3,4].map(i=>{const id=sq.p[i],P=id&&FPM[id];return P?`<div class="up"><span class="t">${badge(P.c)}<button type="button" class="pll" data-pl="${id}">${esc(X(P.n))}</button>${sq.c===id?` <span class="tag">C</span>`:''}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${P.p} ${t('fCoins')}</small></span><span style="display:flex;gap:6px">${sq.c===id?'':`<button class="btn ghost" data-fcap="${id}" title="${t('fMakeCap')}" aria-label="${t('fMakeCap')}">C</button>`}<button class="btn ghost" data-fdel="${id}" aria-label="${t('remove')}">✕</button></span></div>`:`<div class="up"><span class="t" style="color:var(--mute)">${i+1}. ${t('fEmpty')}</span></div>`}).join('')}
    <p class="sub" style="color:${err?'var(--rel)':'var(--acc)'}">${err||(draft?t('fUnsaved'):fzMine&&fzMine.h&&fzMine.h.length?t('fSaved'):'')}${fzMsg?' · '+esc(fzMsg):''}</p>
    <button class="btn" id="fsave"${err||!can||!draft?' disabled':''}>${t('fSave')}</button>
    ${fzMine&&fzMine.h&&fzMine.h.length?`<p class="sub">${t('fYour')}: <b>${fScore(fzMine.h)}</b></p>`:''}
   </div>
   <div class="card" style="margin-top:16px"><h3>${t('fLb')}</h3>${rows.length&&Object.keys(fpts).length?`<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('pts')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid?' class="me"':''}><td>${i+1}</td><td>${esc(nm(r.id))}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sub">${t('fLbEmpty')} ${t('fTeams')}: ${Object.keys(fzAll).length}.</p>`}</div>
-  <div class="card" style="margin-top:16px"><h3>${t('fToday')}${lastDay?' · '+esc(lastDay):''}</h3>${best.length?best.map(([id,v])=>`<div class="up"><span class="t">${FPM[id]?badge(FPM[id].c)+esc(X(FPM[id].n)):esc(id)}</span><span class="cdn">${v}</span></div>`).join(''):`<p class="sub">${t('fNoPts')}</p>`}</div>
+  <div class="card" style="margin-top:16px"><h3>${t('fToday')}${lastDay?' · '+esc(lastDay):''}</h3>${best.length?best.map(([id,v])=>`<div class="up"><span class="t">${FPM[id]?badge(FPM[id].c)+`<button type="button" class="pll" data-pl="${id}">${esc(X(FPM[id].n))}</button>`:esc(id)}</span><span class="cdn">${v}</span></div>`).join(''):`<p class="sub">${t('fNoPts')}</p>`}</div>
   <div class="card" style="margin-top:16px"><h3>${t('fRules')}</h3><ul style="margin:0;padding-left:18px">${t('fRulesL').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  </div>
  <div class="card"><h3>${t('fPool')}</h3>${fFilters()}<div id="fpool">${fPoolHTML()}</div></div>
@@ -729,6 +774,7 @@ function home(){
  ${liveBlock('')}
  <div class="hgrid"><div class="card"><h3>${t('upcoming')}</h3>${up.map(m=>`<a class="up" href="#predict" data-go="${m.id}" style="text-decoration:none;color:inherit"><span class="t">${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)||esc(when(m))}</span><small>${esc(lgName(m.lg))} · ${esc(when(m))}${res[m.id]?` · ${t('final')} ${res[m.id].h}:${res[m.id].a}`:''} · ${mine[m.id]?t('hasPred'):t('makePred')}</small>${m.pr?oddsBar(m.pr,m.h,m.a):''}</a>`).join('')}</div>
  <div class="side">
+  ${installCard()}
   <div class="card">${ft?`<div class="myt">${badge(ft)}<div><b>${esc(X(ft))}</b><div class="sub" style="margin:0">${t('myTeamT')}</div></div></div>
    <div class="kv">${pos.map(x=>`<div><div class="num">${x.pos}</div><p>${t('place')} · ${esc(lgName(x.k))}, ${esc(x.pts)} ${t('pts')}</p></div>`).join('')||`<div><p>${t('notInTables')}</p></div>`}</div>
    ${nx?`<p class="sub">${t('nextMatch')} <b>${esc(nx.txt)}</b> — ${esc(nx.when)}</p>${nx.id?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px" href="#predict" data-go="${nx.id}">${t('doPred')}</a>`:''}`:''}`:`<h3>${t('myTeamT')}</h3><p class="sub">${t('pickTeam')}</p>`}</div>
@@ -747,7 +793,7 @@ qi.addEventListener('keydown',e=>{if(e.key==='Escape'){qi.value='';search('')}})
 /* ---------- Шапка, меню, язык ---------- */
 const keys=['home','predict','fantasy','ucl','laliga','epl','upl','spl','mls','players','transfers','wc'];
 function chrome(){
- document.documentElement.lang=lang;
+ document.documentElement.lang=lang;applyTheme();
  document.getElementById('asof').textContent=t('asof');
  const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
  acct();
@@ -763,6 +809,8 @@ function chrome(){
  for(const b of document.querySelectorAll('#lng button'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
  tick();
 }
+document.getElementById('lng').insertAdjacentHTML('afterend','<button type="button" id="thm" class="thm"></button>');
+document.getElementById('thm').addEventListener('click',()=>{const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;theme=dark?'light':'dark';try{localStorage.setItem('theme',theme)}catch(x){}applyTheme()});
 document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(x){}chrome();render(true)});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){fF.q=e.target.value;fF.n=30;const b=document.getElementById('fpool');if(b)b.innerHTML=fPoolHTML()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='flg'){fF.lg=e.target.value;fF.club='';fF.n=40;render(true)}else if(id==='fclub'||id==='fpos'){fF[id==='fclub'?'club':'pos']=e.target.value;fF.n=40;const b=document.getElementById('fpool');if(b)b.innerHTML=fPoolHTML()}});
@@ -772,6 +820,7 @@ const app=document.getElementById('app');
 function render(keep){
  let k=location.hash.slice(1);if(!keys.includes(k))k='home';
  const y=scrollY;
+ if(!keep){app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(render._t);render._t=setTimeout(()=>app.classList.remove('anim'),900)}
  app.innerHTML=k==='home'?home():k==='predict'?predict():k==='fantasy'?fantasy():k==='players'?players():k==='wc'?wc():k==='mls'?mls():k==='transfers'?transfers():league(k);
  if(keep)scrollTo(0,y);
  for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&!keep)a.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -888,8 +937,9 @@ async function sbInit(){
 const LIVE_LG={ucl:'uefa.champions',laliga:'esp.1',epl:'eng.1',spl:'ksa.1',mls:'usa.1'};
 let LIVE=[],liveOk=false,liveTimer=null;const MINI={};const liveY={},LIVEALL=new Map();
 const ENX={};for(const[k,v]of Object.entries(NM))ENX[k]=v[1];
-const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|afc|sc|ac|ssc|as|cd|rc|ud|club|de|sk|fk)\b/g,'').replace(/[^a-z0-9]/g,'');
-function matchTeam(ru,espn){const e=norm(espn),n=norm(ENX[ru]||'');if(!n)return false;if(e.includes(n)||n.includes(e))return true;const a=norm((ENX[ru]||'').split(' ').pop());return a.length>3&&e.includes(a)}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|afc|sc|ac|ssc|as|cd|rc|ud|club|de|sk|fk)\b/g,'').replace(/[^a-z0-9]/g,'').replace(/^manchester/,'man');
+function matchTeam(ru,espn){const e=norm(espn),n=norm(ENX[ru]||'');if(!n)return false;if(e.includes(n)||n.includes(e))return true;const a=norm((ENX[ru]||'').split(' ').pop());return a.length>3&&!/^(united|city|club|real|sporting|athletic|inter|town|county|rovers|wanderers|albion|hotspur|olympique|internazionale)$/.test(a)&&e.includes(a)}
+const RTC={};function ruTeam(n){n=String(n||'');if(n in RTC)return RTC[n];const nn=norm(n);let best=null,bl=-1;for(const k of Object.keys(ENX)){const v=norm(ENX[k]);if(!v)continue;if(v===nn){best=k;break}if(matchTeam(k,n)&&v.length>bl){best=k;bl=v.length}}return RTC[n]=best}
 function findLive(h,a){return LIVE.find(ev=>matchTeam(h,ev.home)&&matchTeam(a,ev.away))}
 async function liveLoad(){
  const out=[];
@@ -906,10 +956,10 @@ async function liveLoad(){
  liveUI();
 }
 const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
-function liveRow(e){const ru=n=>{for(const[k,v]of Object.entries(ENX))if(matchTeam(k,n))return k;return null};const hr=ru(e.home),ar=ru(e.away);
+function liveRow(e){const ru=ruTeam;const hr=ru(e.home),ar=ru(e.away);
  const nmX=(r,n)=>r?X(r):n;
  const mp=e.state==='in'&&MINI[e.id];
- return (mp?'<div class="lvwrap">':'')+`<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</small><b class="ls">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`+(mp?`<div class="minip" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><svg viewBox="-1 -1 102 66" aria-hidden="true"><rect x="-1" y="-1" width="102" height="66" fill="#0f5a39"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".4"><rect x="0" y="0" width="100" height="64"/><line x1="50" y1="0" x2="50" y2="64"/><circle cx="50" cy="32" r="8"/><rect x="0" y="14" width="15" height="36"/><rect x="85" y="14" width="15" height="36"/></g><g class="mball" data-to="${(mp.x).toFixed(1)},${(mp.y*.64).toFixed(1)}" style="transform:translate(${mp.px.toFixed(1)}px,${(mp.py*.64).toFixed(1)}px)"><circle r="3" fill="#fff" stroke="#111" stroke-width=".5"/><circle r="1.2" fill="#111"/></g></svg><span>${esc(mp.min)} · <b>${t('pt_'+mp.ty)}</b>${mp.who?' · '+esc(pnm(mp.who)):''}</span></div></div>`:'')}
+ return (mp?'<div class="lvwrap">':'')+`<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</small><b class="ls${(()=>{const c=e.hs+':'+e.as;if(e.state!=='pre'&&LASTSC[e.id]!=null&&LASTSC[e.id]!==c)GOALT[e.id]=Date.now();if(e.state!=='pre')LASTSC[e.id]=c;return Date.now()-(GOALT[e.id]||0)<9000?' goal':''})()}">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`+(mp?`<div class="minip" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><svg viewBox="-1 -1 102 66" aria-hidden="true"><rect x="-1" y="-1" width="102" height="66" fill="#0f5a39"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".4"><rect x="0" y="0" width="100" height="64"/><line x1="50" y1="0" x2="50" y2="64"/><circle cx="50" cy="32" r="8"/><rect x="0" y="14" width="15" height="36"/><rect x="85" y="14" width="15" height="36"/></g><g class="mball" data-to="${(mp.x).toFixed(1)},${(mp.y*.64).toFixed(1)}" style="transform:translate(${mp.px.toFixed(1)}px,${(mp.py*.64).toFixed(1)}px)"><circle r="3" fill="#fff" stroke="#111" stroke-width=".5"/><circle r="1.2" fill="#111"/></g></svg><span>${esc(mp.min)} · <b>${t('pt_'+mp.ty)}</b>${mp.who?' · '+esc(pnm(mp.who)):''}</span></div></div>`:'')}
 function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(d));const today=kyivDay(Date.now());
  const list=LIVE.filter(e=>(!k||e.k===k)&&(e.state==='in'||kyivDay(e.date)===today));if(!list.length)return'';
  const on=list.some(e=>e.state==='in');
@@ -923,11 +973,66 @@ function liveUI(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const g of document.querySelectorAll('.mball')){const[x,y]=g.dataset.to.split(',');g.style.transition='transform 1s cubic-bezier(.3,.7,.3,1)';g.style.transform=`translate(${x}px,${y}px)`}for(const k in MINI){MINI[k].px=MINI[k].x;MINI[k].py=MINI[k].y}}));
 }
 
+/* ---------- Встановлення як застосунок ---------- */
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if((location.hash||'#home')==='#home')render(true)});
+const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installCard(){if(!window.GP_PWA||isStand())return'';let hid=false;try{hid=localStorage.getItem('instHide')==='1'}catch(e){}if(hid)return'';
+ return `<div class="card inst"><button type="button" class="ax" data-insthide aria-label="${t('aClose')}" style="position:absolute;top:8px;right:8px">✕</button><h3>📲 ${t('instT')}</h3><p class="sub" style="margin:0 0 8px">${t('instTxt')}</p>${instEvt?`<button type="button" class="btn" data-inst>${t('instBtn')}</button>`:`<p class="sub" style="margin:0">${isIOS()?t('instIOS'):t('instOther')}</p>`}</div>`}
+document.addEventListener('click',async e=>{if(e.target.closest('[data-inst]')&&instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;render(true);return}
+ if(e.target.closest('[data-insthide]')){try{localStorage.setItem('instHide','1')}catch(x){}render(true)}});
+
+/* ---------- Сторінка гравця ---------- */
+const FIDE={"f3": "354334", "f1": "231050", "f4": "268782", "f2": "362150", "f6": "310452", "f5": "231388", "f18": "229744", "f19": "265869", "f21": "337970", "f20": "262071", "f13": "257206", "f11": "303748", "f10": "235662", "f12": "328238", "f15": "203669", "f16": "238262", "f14": "258906", "f22": "272722", "f7": "253989", "f9": "273292", "f8": "283672", "f25": "186381", "f23": "335201", "f17": "142200", "f24": "269136", "f27": "284960", "f28": "102368", "f26": "22774"};
+let plState=null;
+const plIdx={};for(const P of FALL){const f=fFold(P.n);(plIdx[f]=plIdx[f]||[]).push(P.id)}
+function plFind(ru,club){const en=(NM[ru]||[])[1]||ru;const c=plIdx[fFold(en)]||plIdx[fFold(ru)];if(!c)return null;if(c.length===1)return c[0];return c.find(id=>FPM[id].c===club)||c[0]}
+async function plOpen(pid){const P=FPM[pid]||null;const espn=pid[0]==='e'?pid.slice(1):(FIDE[pid]||null);
+ plState={pid,P,espn,data:null,err:!espn,loading:!!espn};plDraw();if(!espn)return;
+ try{const r=await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/${encodeURIComponent(espn)}/overview`);if(!r.ok)throw 0;const ov=await r.json();
+  let at=null;try{const r2=await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/${encodeURIComponent(espn)}`);if(r2.ok)at=(await r2.json()).athlete||null}catch(e){}
+  if(!plState||plState.pid!==pid)return;plState.data={ov,at};plState.loading=false}catch(e){if(plState&&plState.pid===pid){plState.err=true;plState.loading=false}}
+ plDraw()}
+function plDraw(){let el=document.getElementById('plm');if(!plState){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='plm';document.body.appendChild(el)}
+ const{P,data,pid}=plState,at=data&&data.at,ov=data&&data.ov;
+ const name=P?X(P.n):(at&&at.displayName)||'—';
+ const club=P?P.c:(at&&at.team&&(ruTeam(at.team.displayName)||at.team.displayName))||'';
+ const pos=P&&P.pos?t('pos_'+P.pos):(at&&at.position&&at.position.displayName)||'';
+ const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(new Date(d));
+ const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+ const tn=n=>{const r=ruTeam(n||'');return r?X(r):(n||'')};
+ let tot=0;const days=[];for(const[k,day]of Object.entries(fpts))if(day[pid]){tot+=day[pid];days.push([k,day[pid]])}days.sort((a,b)=>b[0].localeCompare(a[0]));
+ const sq=curSquad(),inS=sq.p.includes(pid);
+ let season='',last='',next='';
+ if(ov&&ov.statistics&&ov.statistics.splits){const lb=ov.statistics.labels||[],ix=n=>lb.indexOf(n);const cols=[['plApp','STRT'],['plG','G'],['plA','A'],['plSh','SHOT'],['plYC','YC']];
+  const rows=ov.statistics.splits.filter(x=>x&&x.stats).slice(0,8);
+  if(rows.length)season=`<h4 class="plh4">${t('plSeason')}</h4><div class="scroll"><table class="scr pls"><thead><tr><th>${t('plComp')}</th>${cols.map(c=>`<th>${t(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.displayName||'')}</td>${cols.map(c=>{const i=ix(c[1]);return `<td class="pts">${i>=0?esc(x.stats[i]):'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+ const gl=ov&&ov.gameLog;if(gl&&gl.events&&gl.statistics&&gl.statistics[0]){const st=gl.statistics[0],nm=st.names||[],gi=nm.indexOf('totalGoals'),ai=nm.indexOf('goalAssists'),api=nm.indexOf('appearances');
+  const evs=(st.events||[]).map(x=>({e:gl.events[x.eventId],s:x.stats||[]})).filter(x=>x.e).slice(0,5);
+  if(evs.length)last=`<h4 class="plh4">${t('plLast')}</h4>${evs.map(({e,s})=>{const r=e.gameResult||'';const g=+s[gi]||0,a=+s[ai]||0;return `<div class="plg"><span class="fr ${r==='W'?'W':r==='L'?'L':'D'}">${esc(r==='W'?t('W_'):r==='L'?t('L_'):t('D_'))}</span><span class="t">${esc(e.atVs==='@'?'@ ':'')}${esc(tn(e.opponent&&e.opponent.displayName))}<small style="display:block;color:var(--mute);font-weight:400">${esc(dd(e.gameDate))} · ${esc(e.leagueShortName||e.leagueName||'')} · ${esc(e.score||'')}${api>=0&&s[api]&&!/^\d+$/.test(s[api])?'':''}</small></span><span class="cdn">${g?'⚽'.repeat(Math.min(g,4)):''}${a?' 🅰'+(a>1?'×'+a:''):''}${!g&&!a?'<span style="color:var(--mute)">–</span>':''}</span></div>`}).join('')}`}
+ const ng=ov&&ov.nextGame&&ov.nextGame.league&&ov.nextGame.league.events&&ov.nextGame.league.events[0];
+ if(ng)next=`<h4 class="plh4">${t('plNext')}</h4><p class="sub" style="margin:0">${esc((ng.name||'').split(' at ').reverse().map(tn).join(' — '))} · ${esc(dt(ng.date))}${ov.nextGame.league.shortName?' · '+esc(ov.nextGame.league.shortName):''}</p>`;
+ const meta=[pos,at&&at.displayJersey?at.displayJersey:'',at&&at.age?at.age+' '+t('plAge'):'',at&&at.citizenship?at.citizenship:''].filter(Boolean).join(' · ');
+ el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="abox mcbox"><button type="button" class="ax" data-plx aria-label="${t('aClose')}">✕</button>
+ <div class="myt">${club?badge(club):''}<div><b style="font-size:20px">${esc(name)}</b><div class="sub" style="margin:0">${esc(X(club))}${meta?' · '+esc(meta):''}</div></div></div>
+ ${P?`<div class="kv" style="margin-top:12px"><div><div class="num">${P.p}</div><p>${t('plPrice')}</p></div><div><div class="num">${tot}</div><p>${t('plPts')}</p></div></div>
+ ${inS?`<p class="sub">${t('plInSq')}</p>`:`<button type="button" class="btn" data-plpick="${esc(pid)}" style="margin-top:8px">${t('plPick')}</button>`}
+ ${days.length?`<p class="sub" style="margin:8px 0 0">${days.slice(0,5).map(([k,v])=>`${esc(dd(k+'T12:00:00Z'))}: <b>+${v}</b>`).join(' · ')}</p>`:''}`:''}
+ ${plState.loading?`<p class="sub">${t('plLoading')}</p>`:plState.err?`<p class="note">${t('plNoData')}</p>`:''}
+ ${season}${last}${next}
+ </div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b){e.preventDefault();e.stopPropagation();plOpen(b.dataset.pl);return}
+ if(!plState)return;
+ if(e.target.closest('[data-plx]')||e.target.classList.contains('amod')&&e.target.closest('#plm')){plState=null;plDraw();return}
+ const pk=e.target.closest('[data-plpick]');if(pk){const id=pk.dataset.plpick;plState=null;plDraw();fEdit(sq=>{if(!sq.p.includes(id)&&sq.p.length<5)sq.p=[...sq.p,id]});if(location.hash!=='#fantasy')location.hash='#fantasy';return}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plState){plState=null;plDraw()}});
+
 /* ---------- Матч-центр (ESPN) ---------- */
 let mcState=null,mcTimer=null;
 const REVN={};for(const[k,v]of Object.entries(NM))REVN[v[1]]=k;
 const pnm=n=>REVN[n]?X(REVN[n]):n;
-const ruTeam=n=>{for(const k of Object.keys(ENX))if(matchTeam(k,n))return k;return null};
+
 async function mcOpen(k,id,lgn){clubState=null;clubDraw();mcState={k,id,lgn:lgn||'',data:null,err:false,sel:null,tab:'field',flt:'all',last:false,pi:null};mcDraw();await mcLoad()}
 async function mcLoad(){if(!mcState)return;const{k,id}=mcState;clearTimeout(mcTimer);
  try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${LIVE_LG[k]||'all'}/summary?event=${encodeURIComponent(id)}`);if(!r.ok)throw 0;const j=await r.json();if(!mcState||mcState.id!==id)return;mcState.data=mcParse(j);mcState.err=false}catch(e){if(mcState)mcState.err=true}
@@ -937,7 +1042,7 @@ const SIDE=p=>{p=p||'';if(/^L/.test(p))return 0;if(/-L$/.test(p))return 1;if(/-R
 function mcParse(j){
  const comp=j.header&&j.header.competitions&&j.header.competitions[0]||{},st=comp.status||{},ty=st.type||{};
  const teams=(j.rosters||[]).map(r=>{const pl=(r.roster||[]).map(p=>{const s={};for(const x of (p.stats||[]))s[x.name]=+x.value||+x.displayValue||0;
-   return{name:String(p.athlete&&p.athlete.displayName||''),no:String(p.jersey||''),pos:String(p.position&&p.position.abbreviation||''),fp:+p.formationPlace||0,starter:!!p.starter,sin:!!p.subbedIn,sout:!!p.subbedOut,s}});
+   return{id:String(p.athlete&&p.athlete.id||''),name:String(p.athlete&&p.athlete.displayName||''),no:String(p.jersey||''),pos:String(p.position&&p.position.abbreviation||''),fp:+p.formationPlace||0,starter:!!p.starter,sin:!!p.subbedIn,sout:!!p.subbedOut,s}});
   return{name:String(r.team&&r.team.displayName||''),ha:r.homeAway,form:String(r.formation||''),pl}});
  const cs=(comp.competitors||[]);const sc=ha=>{const c=cs.find(x=>x.homeAway===ha);return c?String(c.score??''):''};
  const ev=(j.keyEvents||[]).map(e=>({type:String(e.type&&e.type.text||''),min:String(e.clock&&e.clock.displayValue||''),team:String(e.team&&e.team.displayName||''),who:(e.participants||[]).map(p=>String(p.athlete&&p.athlete.displayName||''))})).filter(e=>/Goal|Card|Substitution|Penalty/i.test(e.type));
@@ -1031,7 +1136,7 @@ function miniField(d){
 function mcPlayer(d){const s=mcState.sel;if(!s)return'';const T=[d.home,d.away].find(x=>x&&x.name===s.team);const p=T&&T.pl.find(x=>x.name===s.name);if(!p)return'';
  const S=p.s,gk=p.pos==='G';const rows=(gk?[['psConc',S.goalsConceded],['psSaves',S.shotsFaced]]:[['psGoals',S.totalGoals],['psAst',S.goalAssists],['psShots',S.totalShots],['psOn',S.shotsOnTarget],['psOff',S.offsides]]).concat([['psFc',S.foulsCommitted],['psFs',S.foulsSuffered],['psYel',S.yellowCards],['psRed',S.redCards]]);
  const fl=d.fouls.filter(f=>f.by===p.name||f.on===p.name);
- return `<div class="plc"><div class="plh"><b>${esc(p.no)} · ${esc(pnm(p.name))}</b><small>${esc(nmTg(ruTeam(T.name),T.name))} · ${esc(p.pos)}${p.sin?' · ↑ '+t('inS'):''}${p.sout?' · ↓ '+t('outS'):''}</small></div>
+ return `<div class="plc"><div class="plh"><b>${esc(p.no)} · ${esc(pnm(p.name))}</b><small>${esc(nmTg(ruTeam(T.name),T.name))} · ${esc(p.pos)}${p.sin?' · ↑ '+t('inS'):''}${p.sout?' · ↓ '+t('outS'):''}</small></div>${p.id?`<button type="button" class="btn ghost sm" data-pl="e${esc(p.id)}" style="margin:6px 0 4px">👤 ${t('plOpen')}</button>`:''}
   <div class="kv">${rows.map(([k,v])=>`<div><div class="num">${v||0}</div><p>${t(k)}</p></div>`).join('')}</div>
   ${fl.length?`<ul class="h2l" style="margin-top:8px">${fl.map(f=>`<li>${esc(f.min)} — ${esc(pnm(f.by))}${f.on?` ${t('mcFoulOn')} ${esc(pnm(f.on))}`:''}</li>`).join('')}</ul>`:''}</div>`}
 document.addEventListener('click',e=>{
