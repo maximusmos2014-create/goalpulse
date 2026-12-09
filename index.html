@@ -431,6 +431,46 @@ table tbody tr{transition:background-color .2s}
 .pf button[aria-pressed=true]{background:var(--pitch);color:var(--chalk);border-color:var(--pitch)}
 .scr td:nth-child(3){color:var(--mute);font-weight:400}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--mute)}
+/* ===== Football look: grass, chalk, floodlights ===== */
+:root{--grass1:light-dark(#dff0da,#0a2a19);--grass2:light-dark(#d3e9cd,#08241a);--chalkL:light-dark(rgba(255,255,255,.75),rgba(242,245,239,.10))}
+body{background:
+ radial-gradient(700px 380px at 12% -6%,light-dark(rgba(255,255,230,.9),rgba(255,248,200,.10)),transparent 70%),
+ radial-gradient(700px 380px at 88% -6%,light-dark(rgba(255,255,230,.9),rgba(255,248,200,.10)),transparent 70%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1800' viewBox='0 0 1200 1800'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='6'%3E%3Crect x='60' y='60' width='1080' height='1680' rx='6'/%3E%3Cline x1='60' y1='900' x2='1140' y2='900'/%3E%3Ccircle cx='600' cy='900' r='170'/%3E%3Ccircle cx='600' cy='900' r='8' fill='%23ffffff'/%3E%3Crect x='330' y='60' width='540' height='300'/%3E%3Crect x='470' y='60' width='260' height='110'/%3E%3Crect x='330' y='1440' width='540' height='300'/%3E%3Crect x='470' y='1630' width='260' height='110'/%3E%3Cpath d='M480 360 A170 170 0 0 0 720 360'/%3E%3Cpath d='M480 1440 A170 170 0 0 1 720 1440'/%3E%3C/g%3E%3C/svg%3E") center 140px/min(1200px,140vw) auto no-repeat,
+ repeating-linear-gradient(0deg,var(--grass1) 0 90px,var(--grass2) 90px 180px);
+ background-attachment:fixed}
+:root[data-theme=dark] body,:root:not([data-theme]) body{}
+/* tabs = stadium scoreboard bar */
+nav.tabs{background:linear-gradient(180deg,#0c3f28,#0a3322);border-bottom:3px solid #e8462a;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+nav.tabs a{color:rgba(242,245,239,.78);font-weight:700;letter-spacing:.01em}
+nav.tabs a.hot{color:#ffb199}
+nav.tabs a[aria-current=page]{background:#f2f5ef;color:#0c3f28;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 4px 14px rgba(0,0,0,.25)}
+.tmenu{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#f2f5ef}
+#tsheet{background:#0a3322}
+.tsg a{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#f2f5ef}
+.tsg a.hot{color:#ffb199}
+/* section titles: chalk line + ball */
+.sh h2{display:flex;align-items:center;gap:10px}
+.sh h2::before{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e9ecef 31% 100%);box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.2);
+ -webkit-mask:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='9.4' fill='%23fff' stroke='%23111' stroke-width='.9'/%3E%3Cpath d='M0-3.4 3.2-1.1 2-2.8.0 2.9-2 2.8-3.2-1.1Z' fill='%23111'/%3E%3Cpath d='M0-3.4V-9M3.2-1.1 8.6-2.9M2 2.8 5.3 7.6M-2 2.8-5.3 7.6M-3.2-1.1-8.6-2.9' stroke='%23111' stroke-width='.9'/%3E%3C/svg%3E")}
+.sh h2::after{left:36px;width:60px;height:3px;background:repeating-linear-gradient(90deg,var(--hot) 0 10px,transparent 10px 14px)}
+/* cards: grass-edge top */
+.card{border:1px solid light-dark(#cfe3c9,#1d3a2b);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#1f8a5a 0 18px,#17734a 18px 36px)}
+.card h3{position:relative;padding-bottom:6px;margin-bottom:10px;border-bottom:2px dashed light-dark(#cfe3c9,#244a36)}
+.card.live::before{background:repeating-linear-gradient(90deg,#e8462a 0 18px,#c9381f 18px 36px)}
+/* league tables like a stadium board */
+.card table thead th{background:#0c3f28;color:#f2f5ef;border-bottom:0;padding:8px 6px}
+.card table thead th:first-child{border-radius:10px 0 0 10px}
+.card table thead th:last-child{border-radius:0 10px 10px 0}
+.card table td.pts{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+/* buttons */
+.btn:not(.ghost){background:linear-gradient(180deg,#14714a,#0c4e31);border:0}
+.btn:not(.ghost):hover{filter:brightness(1.1)}
+/* footer as touchline */
+footer{background:linear-gradient(180deg,#0c3f28,#082a1b);color:rgba(242,245,239,.8);border-top:4px solid #f2f5ef;position:relative;padding-top:48px;margin-top:40px}
+footer::before{content:"";position:absolute;left:50%;top:-2px;transform:translate(-50%,-50%);width:56px;height:56px;border:4px solid #f2f5ef;border-radius:50%;background:#0c3f28;box-shadow:0 0 0 6px #0c3f28 inset}
+footer a{color:#f2f5ef}
 </style>
 <footer><div class="wrap" id="foot"></div></footer>
 
