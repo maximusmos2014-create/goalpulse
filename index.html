@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GoalPulse</title>
-<meta name="description" content="GoalPulse — личный футбольный центр: матчи, турнирные таблицы и трансферы по Лиге чемпионов, Ла Лиге, АПЛ, УПЛ, Саудовской лиге, MLS и итогам чемпионата мира 2026. Можно собрать фэнтези-состав и соревноваться с другими, голосовать за победителя, угадывать счёт и выбирать лучшего игрока матча вместе с друзьями, смотреть шансы Opta, вероятные составы и где идёт трансляция, а ещё следить за любимыми игроками и спорить в таблице лидеров. Интерфейс на украинском, английском и русском. Тёмно-зелёное табло на фоне ночного газона, похоже на спортивное приложение с прогнозами.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoalPulse">
+<meta property="og:title" content="GoalPulse — футбол наживо, прогнози і фентезі">
+<meta property="og:description" content="Рахунки наживо, таблиці ЛЧ, Ла Ліги, АПЛ, УПЛ, Саудівської ліги та MLS. Прогнози з друзями і фентезі.">
+<meta property="og:url" content="https://www.goalpulse.com.ua/">
+<meta property="og:image" content="https://www.goalpulse.com.ua/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="GoalPulse — футбол наживо: рахунки і хвилина матчу, міні-поле з м’ячем, таблиці та бомбардири Ліги чемпіонів, Ла Ліги, АПЛ, УПЛ, Саудівської ліги й MLS, трансфери. Прогнози з друзями, фентезі-склади з усіх клубів, сторінки гравців. Українською, англійською та російською.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -265,6 +275,25 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .pls td:nth-child(3){color:inherit;font-weight:700}
 #plm .pls td:nth-child(3){color:inherit;font-weight:700}
 .inst{position:relative;border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
+#toasts{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:min(420px,calc(100% - 24px));pointer-events:none}
+.toast{pointer-events:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.25);font-size:15px;animation:gpPop .3s cubic-bezier(.2,.8,.2,1) both;transition:opacity .35s,transform .35s}
+.toast.out{opacity:0;transform:translateY(10px)}
+.toast .bdg{width:20px;vertical-align:-4px;margin:0 4px}
+.toast.goal{background:linear-gradient(135deg,#0f5a39,#0b3f28);color:#fff;border-color:#1f8a5a}
+.toast.goal.fav{background:linear-gradient(135deg,#e8462a,#a52a14);border-color:#ff6a4a}
+.toast.goal b:first-child{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.shb{margin-top:8px}
+.fpitch{position:relative;aspect-ratio:3/2.4;margin:10px 0 12px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#0f5a39 0 12.5%,#0c4e31 12.5% 25%)}
+.fpl i,.fpl b,.fpl s{position:absolute;border:2px solid rgba(255,255,255,.45)}
+.fpl i{inset:6px;border-radius:6px}
+.fpl b{left:50%;top:6px;width:24%;height:16%;transform:translateX(-50%);border-top:0}
+.fpl s{left:50%;bottom:6px;width:24%;height:16%;transform:translateX(-50%);border-bottom:0}
+.fpp{all:unset;position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;cursor:pointer;color:#fff;text-align:center;max-width:30%;animation:gpRise .4s both}
+.fpp .bdg{width:30px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.fpp span{font:700 13px Inter,sans-serif;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fpp small{font:700 12px "Barlow Condensed",sans-serif;background:#ff6a4a;color:#fff;border-radius:6px;padding:0 5px}
+.fpp.cap span{background:#ffd23f;color:#111}
+.fpp:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -388,7 +417,7 @@ const T={
  fErrN:['Нужно ровно 5 игроков','Потрібно рівно 5 гравців','You need exactly 5 players'],fErrB:['Превышен бюджет','Перевищено бюджет','Over budget'],fErrC:['Не больше 2 игроков из одного клуба','Не більше 2 гравців з одного клубу','Max 2 players per club'],fErrCap:['Выбери капитана','Обери капітана','Pick a captain'],
  fLb:['Таблица фэнтези','Таблиця фентезі','Fantasy table'],fLbEmpty:['Очки появятся после первых матчей с участием игроков.','Очки з’являться після перших матчів за участю гравців.','Points appear after the first matches involving the players.'],
  fToday:['Лучшие за последний день','Найкращі за останній день','Top performers, last day'],fNoPts:['Очков пока нет.','Очок поки немає.','No points yet.'],
- fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFound:['Найдено','Знайдено','Found'],instT:['GoalPulse на телефоне','GoalPulse на телефоні','GoalPulse on your phone'],instTxt:['Поставь сайт иконкой на главный экран — откроется как отдельное приложение.','Постав сайт іконкою на головний екран — відкриватиметься як окремий застосунок.','Add the site to your home screen — it opens like a real app.'],instBtn:['Установить','Встановити','Install'],instIOS:['В Safari нажми «Поделиться» ⬆️, потом «На экран „Домой“».','У Safari натисни «Поділитися» ⬆️, потім «На екран „Додому“».','In Safari tap Share ⬆️, then “Add to Home Screen”.'],instOther:['В меню браузера (⋮) выбери «Установить приложение» или «Добавить на главный экран».','У меню браузера (⋮) вибери «Встановити застосунок» або «Додати на головний екран».','In the browser menu (⋮) choose “Install app” or “Add to Home screen”.'],plOpen:['Профиль игрока','Профіль гравця','Player profile'],plSeason:['Сезон по турнирам','Сезон за турнірами','Season by competition'],plLast:['Последние матчи','Останні матчі','Recent matches'],plNext:['Следующий матч','Наступний матч','Next match'],plFant:['Фэнтези','Фентезі','Fantasy'],plPrice:['Цена','Ціна','Price'],plPts:['Очки в фэнтези','Очки у фентезі','Fantasy points'],plPick:['Взять в фэнтези','Взяти у фентезі','Pick for fantasy'],plInSq:['Уже в твоём составе','Вже у твоєму складі','Already in your squad'],plLoading:['Загружаю статистику…','Завантажую статистику…','Loading stats…'],plNoData:['Подробная статистика доступна на сайте GoalPulse (GitHub).','Детальна статистика доступна на сайті GoalPulse (GitHub).','Detailed stats are available on the GoalPulse site (GitHub).'],plAge:['лет','років','y.o.'],plComp:['Турнир','Турнір','Competition'],plApp:['И','І','MP'],plG:['Г','Г','G'],plA:['П','П','A'],plSh:['Уд','Уд','Sh'],plYC:['ЖК','ЖК','YC'],plCountry:['Сборная/страна','Країна','Country'],thLight:['Светлая тема','Світла тема','Light theme'],thDark:['Тёмная тема','Темна тема','Dark theme'],fTop10:['Топ-10. Остальных ищи по имени в поиске.','Топ-10. Решту шукай за ім’ям у пошуку.','Top 10. Find anyone else by name in the search.'],fMore:['Показать ещё','Показати ще','Show more'],fSearch:['🔍 Найти игрока: Месси, Ямаль…','🔍 Знайти гравця: Мессі, Ямаль…','🔍 Find a player: Messi, Yamal…'],fLeague:['Лига','Ліга','League'],fClub:['Клуб','Клуб','Club'],fPos:['Позиция','Позиція','Position'],fAllLg:['Все лиги','Усі ліги','All leagues'],fAllClubs:['Все клубы','Усі клуби','All clubs'],fAllPos:['Все позиции','Усі позиції','All positions'],pos_G:['Вратарь','Воротар','Goalkeeper'],pos_D:['Защитник','Захисник','Defender'],pos_M:['Полузащитник','Півзахисник','Midfielder'],pos_F:['Нападающий','Нападник','Forward'],pos_:['—','—','—'],fFull:['Состав полон','Склад повний','Squad full'],
+ fPrice:['цена','ціна','price'],fAdd:['Взять','Взяти','Pick'],fFound:['Найдено','Знайдено','Found'],shPred:['Поделиться','Поділитися','Share'],shSquad:['Поделиться составом','Поділитися складом','Share my squad'],shSite:['Поделиться GoalPulse','Поділитися GoalPulse','Share GoalPulse'],shCopied:['Ссылка скопирована','Посилання скопійовано','Link copied'],shMyPred:['Мой прогноз','Мій прогноз','My prediction'],shYours:['А твой?','А твій?','What’s yours?'],shWho:['Кто победит?','Хто переможе?','Who wins?'],shMySq:['Мой фэнтези-состав на GoalPulse','Мій фентезі-склад на GoalPulse','My GoalPulse fantasy squad'],shBeat:['Попробуй обыграть!','Спробуй обіграти!','Try to beat it!'],shSiteTxt:['Футбол наживо, прогнозы и фэнтези','Футбол наживо, прогнози і фентезі','Live football, predictions and fantasy'],gGoal:['ГОЛ!','ГОЛ!','GOAL!'],gAlerts:['Уведомления о голах','Сповіщення про голи','Goal alerts'],fPitch:['Состав на поле','Склад на полі','Squad on the pitch'],instT:['GoalPulse на телефоне','GoalPulse на телефоні','GoalPulse on your phone'],instTxt:['Поставь сайт иконкой на главный экран — откроется как отдельное приложение.','Постав сайт іконкою на головний екран — відкриватиметься як окремий застосунок.','Add the site to your home screen — it opens like a real app.'],instBtn:['Установить','Встановити','Install'],instIOS:['В Safari нажми «Поделиться» ⬆️, потом «На экран „Домой“».','У Safari натисни «Поділитися» ⬆️, потім «На екран „Додому“».','In Safari tap Share ⬆️, then “Add to Home Screen”.'],instOther:['В меню браузера (⋮) выбери «Установить приложение» или «Добавить на главный экран».','У меню браузера (⋮) вибери «Встановити застосунок» або «Додати на головний екран».','In the browser menu (⋮) choose “Install app” or “Add to Home screen”.'],plOpen:['Профиль игрока','Профіль гравця','Player profile'],plSeason:['Сезон по турнирам','Сезон за турнірами','Season by competition'],plLast:['Последние матчи','Останні матчі','Recent matches'],plNext:['Следующий матч','Наступний матч','Next match'],plFant:['Фэнтези','Фентезі','Fantasy'],plPrice:['Цена','Ціна','Price'],plPts:['Очки в фэнтези','Очки у фентезі','Fantasy points'],plPick:['Взять в фэнтези','Взяти у фентезі','Pick for fantasy'],plInSq:['Уже в твоём составе','Вже у твоєму складі','Already in your squad'],plLoading:['Загружаю статистику…','Завантажую статистику…','Loading stats…'],plNoData:['Подробная статистика доступна на сайте GoalPulse (GitHub).','Детальна статистика доступна на сайті GoalPulse (GitHub).','Detailed stats are available on the GoalPulse site (GitHub).'],plAge:['лет','років','y.o.'],plComp:['Турнир','Турнір','Competition'],plApp:['И','І','MP'],plG:['Г','Г','G'],plA:['П','П','A'],plSh:['Уд','Уд','Sh'],plYC:['ЖК','ЖК','YC'],plCountry:['Сборная/страна','Країна','Country'],thLight:['Светлая тема','Світла тема','Light theme'],thDark:['Тёмная тема','Темна тема','Dark theme'],fTop10:['Топ-10. Остальных ищи по имени в поиске.','Топ-10. Решту шукай за ім’ям у пошуку.','Top 10. Find anyone else by name in the search.'],fMore:['Показать ещё','Показати ще','Show more'],fSearch:['🔍 Найти игрока: Месси, Ямаль…','🔍 Знайти гравця: Мессі, Ямаль…','🔍 Find a player: Messi, Yamal…'],fLeague:['Лига','Ліга','League'],fClub:['Клуб','Клуб','Club'],fPos:['Позиция','Позиція','Position'],fAllLg:['Все лиги','Усі ліги','All leagues'],fAllClubs:['Все клубы','Усі клуби','All clubs'],fAllPos:['Все позиции','Усі позиції','All positions'],pos_G:['Вратарь','Воротар','Goalkeeper'],pos_D:['Защитник','Захисник','Defender'],pos_M:['Полузащитник','Півзахисник','Midfielder'],pos_F:['Нападающий','Нападник','Forward'],pos_:['—','—','—'],fFull:['Состав полон','Склад повний','Squad full'],
  fYour:['Твои очки','Твої очки','Your points'],fTeams:['Команд','Команд','Teams'],
  needLogin:['Чтобы играть в фэнтези, попадать в таблицы лидеров и видеть свои прогнозы на любом устройстве, войди в аккаунт на claude.ai.','Щоб грати у фентезі, потрапляти в таблиці лідерів і бачити свої прогнози на будь-якому пристрої, увійди в акаунт на claude.ai.','To play fantasy, appear on the leaderboards and see your predictions on any device, sign in at claude.ai.'],
  login:['Войти','Увійти','Sign in'],
@@ -653,6 +682,7 @@ function card(m){
  <form class="potm" data-m="${m.id}"><input type="text" name="p" maxlength="40" placeholder="${t('potm')}" aria-label="${t('potm')}" value="${esc(me.p||'')}"${dis}><button class="btn ghost" type="submit"${dis}>${t('vote')}</button></form>
  ${g.po.length?`<div class="chips">${g.po.map(x=>`<span class="chip">${esc(x.n)} <b>${x.c}</b></span>`).join('')}</div>`:''}
  <p class="sub">${Lk?t('closed'):''} ${t('votes')}: ${g.n}${me.w||me.h!==undefined||me.p?' · '+t('saved'):''}</p>
+ <button type="button" class="btn ghost sm shb" data-share="pred|${m.id}">↗ ${t('shPred')}</button>
  ${(()=>{const e=liveOk&&findLive(m.h,m.a);return e?`<button type="button" class="btn mcb" data-mc="${esc(e.k)}|${esc(e.id)}">${t('mc')} →</button>`:''})()}
  ${h2hBlock(m)}
  <button type="button" class="motd${mine._motd===m.id?' on':''}" data-motd="${m.id}"${dis}>${mine._motd===m.id?t('motdMine'):t('motdBtn')} · ${motdCount()[m.id]||0}</button>
@@ -728,6 +758,11 @@ function squadAt(h,ts){let s=null;for(const e of (h||[]))if(e&&e.t<ts&&(!s||e.t>
 function fScore(h){let tot=0;for(const[k,day]of Object.entries(fpts)){const sq=squadAt(h,dayStart(k));if(!sq)continue;for(const id of sq.p||[]){const v=+day[id]||0;tot+=sq.c===id?v*2:v}}return tot}
 function curSquad(){if(draft)return draft;const h=fzMine&&fzMine.h||[];const last=h.length?h[h.length-1]:null;return last?{p:[...last.p],c:last.c}:{p:[],c:null}}
 function fCheck(sq){if(sq.p.length!==5)return t('fErrN');if(sq.p.reduce((a,id)=>a+(FPM[id]?.p||0),0)>BUD)return t('fErrB');const cl={};for(const id of sq.p){const c=FPM[id]?.c;cl[c]=(cl[c]||0)+1;if(cl[c]>2)return t('fErrC')}if(!sq.c||!sq.p.includes(sq.c))return t('fErrCap');return''}
+function fPitch(sq){if(!sq.p.length)return'';const ord={G:0,D:1,M:2,F:3,'':2};const ps=sq.p.map(id=>FPM[id]).filter(Boolean).sort((a,b)=>(ord[a.pos]??2)-(ord[b.pos]??2));
+ const rows={};for(const P of ps){const r=ord[P.pos]??2;(rows[r]=rows[r]||[]).push(P)}
+ const Y={0:88,1:66,2:42,3:18};let tot={};for(const day of Object.values(fpts))for(const P of ps)tot[P.id]=(tot[P.id]||0)+(+day[P.id]||0);
+ const short=n=>{const w=String(X(n)).split(' ');if(w.length<2)return w[0];let i=w.length-1;while(i>0&&/^(van|von|de|da|der|del|di|dos|ten|le|la|el|al|bin)$/i.test(w[i-1]))i--;return w.slice(i).join(' ')};
+ return `<div class="fpitch" role="img" aria-label="${t('fPitch')}"><div class="fpl"><i></i><b></b><s></s></div>${Object.entries(rows).map(([r,list])=>list.map((P,i)=>`<button type="button" class="fpp${sq.c===P.id?' cap':''}" data-pl="${P.id}" style="left:${(i+1)*100/(list.length+1)}%;top:${Y[r]}%">${badge(P.c)}<span>${esc(short(P.n))}${sq.c===P.id?' ©':''}</span><small>${tot[P.id]||0}</small></button>`).join('')).join('')}</div>`}
 function fantasy(){
  const sq=curSquad(),cost=sq.p.reduce((a,id)=>a+(FPM[id]?.p||0),0),left=BUD-cost,full=sq.p.length>=5;
  const can=mode==='db'&&fzReady,err=fCheck(sq);
@@ -740,9 +775,10 @@ function fantasy(){
   <div class="card"><h3>${t('fMy')}</h3>
    <div class="meter" role="img" aria-label="${t('fBudget')} ${cost}/${BUD}"><i style="width:${Math.min(100,cost/BUD*100)}%;${left<0?'background:var(--rel)':''}"></i></div>
    <p class="sub" style="margin:0 0 8px">${t('fBudget')}: ${cost} / ${BUD} ${t('fCoins')} · ${t('fLeft')} ${left}</p>
+   ${fPitch(sq)}
    ${[0,1,2,3,4].map(i=>{const id=sq.p[i],P=id&&FPM[id];return P?`<div class="up"><span class="t">${badge(P.c)}<button type="button" class="pll" data-pl="${id}">${esc(X(P.n))}</button>${sq.c===id?` <span class="tag">C</span>`:''}<small style="display:block;color:var(--mute);font-weight:400">${esc(X(P.c))} · ${P.p} ${t('fCoins')}</small></span><span style="display:flex;gap:6px">${sq.c===id?'':`<button class="btn ghost" data-fcap="${id}" title="${t('fMakeCap')}" aria-label="${t('fMakeCap')}">C</button>`}<button class="btn ghost" data-fdel="${id}" aria-label="${t('remove')}">✕</button></span></div>`:`<div class="up"><span class="t" style="color:var(--mute)">${i+1}. ${t('fEmpty')}</span></div>`}).join('')}
    <p class="sub" style="color:${err?'var(--rel)':'var(--acc)'}">${err||(draft?t('fUnsaved'):fzMine&&fzMine.h&&fzMine.h.length?t('fSaved'):'')}${fzMsg?' · '+esc(fzMsg):''}</p>
-   <button class="btn" id="fsave"${err||!can||!draft?' disabled':''}>${t('fSave')}</button>
+   <button class="btn" id="fsave"${err||!can||!draft?' disabled':''}>${t('fSave')}</button>${sq.p.length?` <button type="button" class="btn ghost shb" data-share="squad">↗ ${t('shSquad')}</button>`:''}
    ${fzMine&&fzMine.h&&fzMine.h.length?`<p class="sub">${t('fYour')}: <b>${fScore(fzMine.h)}</b></p>`:''}
   </div>
   <div class="card" style="margin-top:16px"><h3>${t('fLb')}</h3>${rows.length&&Object.keys(fpts).length?`<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('pts')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid?' class="me"':''}><td>${i+1}</td><td>${esc(nm(r.id))}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sub">${t('fLbEmpty')} ${t('fTeams')}: ${Object.keys(fzAll).length}.</p>`}</div>
@@ -769,7 +805,7 @@ function home(){
  const ft=fav||null,pos=ft?IDX.filter(x=>x.t===ft):[],nx=ft?nextFor(ft):null;
  const lbRows=Object.entries(all).map(([id,p])=>({id,...points(p)})).filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,3);
  const tp=motdTop();
- return `<section><div class="sh"><h2>${t('homeT')}</h2><a href="#predict">${t('allPred')}</a></div><p class="lead">${t('homeLead')}</p>
+ return `<section><div class="sh"><h2>${t('homeT')}</h2><span style="display:flex;gap:12px;align-items:center"><button type="button" class="btn ghost sm" data-share="site">↗ ${t('shSite')}</button><a href="#predict">${t('allPred')}</a></span></div><p class="lead">${t('homeLead')}</p>
  ${tp?`<div class="status"><b>${t('motdTop')}</b> ${badge(tp.m.h)}${esc(X(tp.m.h))} — ${esc(X(tp.m.a))}${badge(tp.m.a)} · ${tp.n}</div>`:''}
  ${liveBlock('')}
  <div class="hgrid"><div class="card"><h3>${t('upcoming')}</h3>${up.map(m=>`<a class="up" href="#predict" data-go="${m.id}" style="text-decoration:none;color:inherit"><span class="t">${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</span><span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)||esc(when(m))}</span><small>${esc(lgName(m.lg))} · ${esc(when(m))}${res[m.id]?` · ${t('final')} ${res[m.id].h}:${res[m.id].a}`:''} · ${mine[m.id]?t('hasPred'):t('makePred')}</small>${m.pr?oddsBar(m.pr,m.h,m.a):''}</a>`).join('')}</div>
@@ -953,7 +989,7 @@ async function liveLoad(){
   const home=!d.home||p.team===d.home.name;let x=p.x,y=p.y;if(p.x2!=null&&/goal|son|soff|blk/.test(p.ty)){x=p.x2;y=p.y2}if(!home){x=100-x;y=100-y}const prev=MINI[e.id];MINI[e.id]={x,y,ty:p.ty,min:p.min,team:p.team,who:p.who,px:prev?prev.x:x,py:prev?prev.y:y}}catch(x){}}));
  const anyLive=LIVE.some(e=>e.state==='in'),soon=LIVE.some(e=>e.state==='pre'&&e.date-Date.now()<3600e3);
  clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive||soon?30000:300000);
- liveUI();
+ goalCheck(LIVE);liveUI();
 }
 const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
 function liveRow(e){const ru=ruTeam;const hr=ru(e.home),ar=ru(e.away);
@@ -972,6 +1008,27 @@ function liveUI(){
  if(mcState)mcDraw();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const g of document.querySelectorAll('.mball')){const[x,y]=g.dataset.to.split(',');g.style.transition='transform 1s cubic-bezier(.3,.7,.3,1)';g.style.transform=`translate(${x}px,${y}px)`}for(const k in MINI){MINI[k].px=MINI[k].x;MINI[k].py=MINI[k].y}}));
 }
+
+/* ---------- Поділитися + сповіщення ---------- */
+const SHARE_URL='https://www.goalpulse.com.ua/';
+function toast(html,cls){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box)}
+ const el=document.createElement('div');el.className='toast'+(cls?' '+cls:'');el.innerHTML=html;box.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},cls==='goal'?7000:2600)}
+async function gpShare(text,hash){const url=SHARE_URL+(hash||'');
+ if(navigator.share){try{await navigator.share({title:'GoalPulse',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('🔗 '+t('shCopied'))}catch(e){prompt('',text+' '+url)}}
+function shareText(kind,id){
+ if(kind==='pred'){const m=PM.find(x=>x.id===id);if(!m)return'';const me=mine[id]||{};
+  const pick=me.h!==undefined&&me.a!==undefined?`${X(m.h)} ${me.h}:${me.a} ${X(m.a)}`:me.w?`${X(m.h)} — ${X(m.a)}: ${me.w==='X'?t('draw'):me.w==='1'?X(m.h):X(m.a)}`:'';
+  return pick?`⚽ ${t('shMyPred')}: ${pick}. ${t('shYours')}`:`⚽ ${X(m.h)} — ${X(m.a)}. ${t('shWho')}`}
+ if(kind==='squad'){const sq=curSquad();if(!sq.p.length)return'';return `🏆 ${t('shMySq')}: ${sq.p.map(i=>FPM[i]?X(FPM[i].n)+(sq.c===i?' (C)':''):'').filter(Boolean).join(', ')}. ${t('shBeat')}`}
+ return `⚽ GoalPulse — ${t('shSiteTxt')}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const[kind,id]=b.dataset.share.split('|');const tx=shareText(kind,id);if(tx)gpShare(tx,kind==='pred'?'#predict':kind==='squad'?'#fantasy':'')});
+let goalAlerts=true;try{goalAlerts=localStorage.getItem('gAlerts')!=='0'}catch(e){}
+const PREVG={};
+function goalCheck(list){for(const e of list){if(e.state==='pre')continue;const h=+e.hs||0,a=+e.as||0,p=PREVG[e.id];PREVG[e.id]=[h,a];
+  if(!p||e.state!=='in'||!goalAlerts)continue;if(h>p[0]||a>p[1]){const hr=ruTeam(e.home),ar=ruTeam(e.away),who=h>p[0]?(hr||e.home):(ar||e.away);const mine_=fav&&(hr===fav||ar===fav);
+   toast(`<b>⚽ ${t('gGoal')}</b> ${badge(who)}${esc(X(who))}<div>${esc(hr?X(hr):e.home)} <b>${h}:${a}</b> ${esc(ar?X(ar):e.away)} · ${esc(e.clock)}</div>`,'goal'+(mine_?' fav':''));
+   try{if(navigator.vibrate)navigator.vibrate(mine_?[300,120,300,120,500]:[200,80,200])}catch(x){}}}}
 
 /* ---------- Встановлення як застосунок ---------- */
 let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if((location.hash||'#home')==='#home')render(true)});
