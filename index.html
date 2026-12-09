@@ -1162,7 +1162,7 @@ function plDraw(){let el=document.getElementById('plm');if(!plState){if(el)el.re
  ${plState.loading?`<p class="sub">${t('plLoading')}</p>`:plState.err?`<p class="note">${t('plNoData')}</p>`:''}
  ${season}${last}${next}
  </div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b){e.preventDefault();e.stopPropagation();plOpen(b.dataset.pl);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b&&!b.dataset.pl.includes('|')){e.preventDefault();e.stopPropagation();plOpen(b.dataset.pl);return}
  if(!plState)return;
  if(e.target.closest('[data-plx]')||e.target.classList.contains('amod')&&e.target.closest('#plm')){plState=null;plDraw();return}
  const pk=e.target.closest('[data-plpick]');if(pk){const id=pk.dataset.plpick;plState=null;plDraw();fEdit(sq=>{if(!sq.p.includes(id)&&sq.p.length<5)sq.p=[...sq.p,id]});if(location.hash!=='#fantasy')location.hash='#fantasy';return}},true);
