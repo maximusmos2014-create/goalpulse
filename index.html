@@ -192,6 +192,26 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .lv .ls{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:3.2em;text-align:center}.lv.on .ls{color:var(--hot)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-right:4px;vertical-align:1px;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}
 .card.live{border-color:var(--hot)}
+.mcbox{width:min(760px,100%)}
+.mchd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:0 0 14px}
+.mchd .team{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.mchd .team .bdg{width:44px}.mchd .team b{font:700 20px/1.1 "Barlow Condensed",sans-serif}
+.mchd .clock{text-align:center}.mchd .num{font:700 38px/1 "Barlow Condensed",sans-serif;color:var(--hot);white-space:nowrap}.mchd small{font-size:13px;color:var(--mute)}
+.pitchwrap{max-width:440px;margin:0 auto}.pitch{width:100%;height:auto;display:block;border-radius:12px}.pd{cursor:pointer}.pd:focus{outline:none}.pd:focus circle{stroke:#ffd400;stroke-width:1}
+.plc{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.plh b{display:block;font-size:17px}.plh small{color:var(--mute)}
+.plc .kv{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.plc .kv div{background:var(--card)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:14px}.bench ul{list-style:none;padding:0;margin:6px 0 0}.bench li{padding:4px 0;cursor:pointer}.bench li.in{font-weight:600}.bench small{color:var(--acc)}
+.evs{display:grid;gap:2px}.evr{display:grid;grid-template-columns:3.2em 22px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.evr:first-child{border-top:0}.evr.aw{background:linear-gradient(90deg,transparent,var(--bg))}
+.evr .mn{font:700 16px "Barlow Condensed",sans-serif;color:var(--hot)}
+.ic{display:inline-grid;place-items:center;width:18px;height:18px;font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}.ic.ball{border-radius:50%;background:#fff;border:2px solid #111;width:14px;height:14px}.ic.yel::before,.ic.red::before{content:"";width:11px;height:15px;border-radius:2px;background:#f5c400}.ic.red::before{background:#d62828}.ic.sub{color:var(--acc)}
+.sts{display:grid;gap:10px}.str{display:grid;grid-template-columns:4em minmax(0,1fr) 4em;gap:6px;align-items:center;font-size:14px}.str span{font-weight:700;font-variant-numeric:tabular-nums}.str span:last-of-type{text-align:right}.str b{text-align:center;font-weight:600;color:var(--mute);font-size:13px}
+.sb{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}.sb i{background:#1f8a5a}.sb i.b{background:#2f6fb5;margin-left:auto}
+.lv{cursor:pointer}.lv:hover{background:var(--bg)}
+.mcb{margin-top:12px;width:100%}
+.mch{background:transparent;color:var(--chalk);border:1px solid rgba(242,245,239,.5);border-radius:999px;padding:10px 18px;min-height:44px;margin-left:8px;cursor:pointer;font-weight:600}
+.clb{all:unset;cursor:pointer;display:inline;font:inherit;color:inherit}.clb:hover{text-decoration:underline}.clb:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.form{display:flex;gap:6px}.fr{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:6px;font:700 14px "Barlow Condensed",sans-serif;color:#fff;background:#6b7a72}.fr.W{background:#1f8a5a}.fr.L{background:#d62828}
+.cm{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.cm[data-mc]{cursor:pointer}.cm[data-mc]:hover{background:var(--bg)}
+.cm .cd{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute)}.cm .co{font-weight:600}.cm .co .bdg{width:20px}.cm small{display:block;font-weight:400;color:var(--mute)}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -329,7 +349,16 @@ const T={
  aRemember:['Запомни пароль — восстановить его без почты нельзя.','Запам’ятай пароль — відновити його без пошти не можна.','Remember your password — it can’t be recovered without email.'],
  aNeedConfirm:['Регистрация пока требует подтверждения почты — владелец сайта должен выключить его в настройках.','Реєстрація поки вимагає підтвердження пошти — власник сайту має вимкнути його в налаштуваннях.','Sign-up still requires email confirmation — the site owner must switch it off.'],
  liveT:['Сейчас в игре','Зараз у грі','Live now'],liveToday:['Матчи сегодня','Матчі сьогодні','Today’s matches'],liveSrc:['Счёт обновляется каждые 30 секунд (ESPN).','Рахунок оновлюється кожні 30 секунд (ESPN).','Scores refresh every 30 seconds (ESPN).'],
- ht:['Перерыв','Перерва','HT'],ftS:['Финал','Кінець','FT'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
+ ht:['Перерыв','Перерва','HT'],ftS:['Финал','Кінець','FT'],
+ mc:['Матч-центр','Матч-центр','Match centre'],mcPitch:['Составы на поле','Склади на полі','Line-ups on the pitch'],mcEv:['События','Події','Events'],mcSt:['Статистика','Статистика','Stats'],mcFouls:['Фолы','Фоли','Fouls'],mcBench:['Запасные','Запасні','Bench'],
+ mcTap:['Нажми на игрока, чтобы увидеть его статистику.','Натисни на гравця, щоб побачити його статистику.','Tap a player to see their stats.'],mcNoData:['Составы появятся примерно за час до начала.','Склади з’являться приблизно за годину до початку.','Line-ups appear about an hour before kick-off.'],
+ mcLoad:['Загружаю…','Завантажую…','Loading…'],mcFail:['Не удалось загрузить данные матча.','Не вдалося завантажити дані матчу.','Couldn’t load match data.'],mcFoulOn:['сфолил на','сфолив на','fouled'],mcNoFouls:['Фолов пока нет.','Фолів поки немає.','No fouls yet.'],mcAll:['Все фолы','Усі фоли','All fouls'],
+ evGoal:['Гол','Гол','Goal'],evOwn:['Автогол','Автогол','Own goal'],evPen:['Пенальти','Пенальті','Penalty'],evYel:['Жёлтая карточка','Жовта картка','Yellow card'],evRed:['Красная карточка','Червона картка','Red card'],evSub:['Замена','Заміна','Substitution'],evMiss:['Незабитый пенальти','Незабитий пенальті','Penalty missed'],
+ psGoals:['Голы','Голи','Goals'],psAst:['Передачи','Передачі','Assists'],psShots:['Удары','Удари','Shots'],psOn:['В створ','У площину','On target'],psFc:['Фолил','Фолив','Fouls committed'],psFs:['На нём фолили','На ньому фолили','Fouls suffered'],psYel:['Жёлтые','Жовті','Yellow'],psRed:['Красные','Червоні','Red'],psOff:['Офсайды','Офсайди','Offsides'],psSaves:['Удары в створ','Удари в площину','Shots faced'],psConc:['Пропущено','Пропущено','Conceded'],
+ inS:['вышел','вийшов','on'],outS:['ушёл','пішов','off'],
+ clNext:['Ближайшие матчи','Найближчі матчі','Upcoming matches'],clPast:['Последние матчи','Останні матчі','Recent results'],clForm:['Форма','Форма','Form'],clPos:['Место в таблице','Місце в таблиці','League position'],
+ clHome:['дома','вдома','home'],clAway:['в гостях','у гостях','away'],clNone:['Нет данных о матчах.','Немає даних про матчі.','No match data.'],clLocal:['Матчи на сайте','Матчі на сайті','Matches on the site'],
+ W_:['В','В','W'],D_:['Н','Н','D'],L_:['П','П','L'],clMore:['Полный календарь','Повний календар','Full fixtures'],clFav:['Сделать моей командой','Зробити моєю командою','Make my team'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
 };
 const t=k=>{const v=T[k];return v?v[LI[lang]]:k};
 
@@ -430,7 +459,7 @@ const matches=g=>g.map(([h,list])=>`<div class="card" style="margin-bottom:14px"
 function table(Lg){
  const [a,b,c]=Lg.zones,cols=t(Lg.cols),lab=t(Lg.legend[0]);
  const body=Lg.rows.map((r,i)=>{const p=i+1;const z=p<=a?'z1':p<=b?'z2':(c&&p>=c)?'z3':'';
-  return `<tr class="${z}${r[0]===fav?' me':''}"><td>${p}</td>${r.map((v,j)=>`<td${j===r.length-1?' class="pts"':''}>${j===0?badge(v)+esc(X(v)):esc(v)}</td>`).join('')}</tr>`}).join('');
+  return `<tr class="${z}${r[0]===fav?' me':''}"><td>${p}</td>${r.map((v,j)=>`<td${j===r.length-1?' class="pts"':''}>${j===0?`<button type="button" class="clb" data-club="${esc(Lg===D.ucl?'ucl':Object.keys(D).find(x=>D[x]===Lg)||'')}|${esc(v)}">${badge(v)}${esc(X(v))}</button>`:esc(v)}</td>`).join('')}</tr>`}).join('');
  return `<div class="card"><h3>${t('table')}</h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
  ${Lg.bottom?`<p class="note">${esc(L(Lg.bottom))}</p>`:''}
  <div class="legend">${Lg.legend[1].map((v,i)=>`<span><i style="background:var(${v})"></i>${esc(lab[i])}</span>`).join('')}</div>
@@ -551,7 +580,7 @@ function card(m){
  const pct=k=>g.n?Math.round(g.w[k]/g.n*100):0;
  const btn=(k,tx)=>`<button data-w="${k}" data-m="${m.id}" aria-pressed="${me.w===k}"${dis}>${esc(tx)}<small>${pct(k)}%</small><span class="bar" style="width:${pct(k)}%"></span></button>`;
  return `<article class="card pm" id="c-${m.id}"><div class="hd"><span>${esc(lgName(m.lg))} · ${esc(when(m))}</span>${(()=>{const e=liveOk&&findLive(m.h,m.a);return e&&e.state!=='pre'?`<span class="cdn">${e.state==='in'?'● ':''}${esc(liveTxt(e))} · ${esc(e.hs)}:${esc(e.as)}</span>`:`<span class="cdn" data-cd="${m.lock||''}">${cdText(m.lock)}</span>`})()}</div>
- <h3>${badge(m.h)}${hl(m.h)} — ${hl(m.a)}${badge(m.a)}</h3>
+ <h3><button type="button" class="clb" data-club="${esc(m.lg)}|${esc(m.h)}">${badge(m.h)}${hl(m.h)}</button> — <button type="button" class="clb" data-club="${esc(m.lg)}|${esc(m.a)}">${hl(m.a)}${badge(m.a)}</button></h3>
  <p class="ven"><span class="hm">${t('home_')}: ${esc(X(m.h))}</span> · ${t('away_')}: ${esc(X(m.a))}${m.v?` · ${esc(L(m.v))}`:''}</p>
  ${res[m.id]?`<p class="final">${t('final')}: ${esc(res[m.id].h)}:${esc(res[m.id].a)}</p>`:''}
  ${m.pr?oddsBar(m.pr,m.h,m.a)+`<p class="osrc">${t('optaNote')}</p>`:`<p class="osrc">${t('optaLater')}</p>`}
@@ -564,6 +593,7 @@ function card(m){
  <form class="potm" data-m="${m.id}"><input type="text" name="p" maxlength="40" placeholder="${t('potm')}" aria-label="${t('potm')}" value="${esc(me.p||'')}"${dis}><button class="btn ghost" type="submit"${dis}>${t('vote')}</button></form>
  ${g.po.length?`<div class="chips">${g.po.map(x=>`<span class="chip">${esc(x.n)} <b>${x.c}</b></span>`).join('')}</div>`:''}
  <p class="sub">${Lk?t('closed'):''} ${t('votes')}: ${g.n}${me.w||me.h!==undefined||me.p?' · '+t('saved'):''}</p>
+ ${(()=>{const e=liveOk&&findLive(m.h,m.a);return e?`<button type="button" class="btn mcb" data-mc="${esc(e.k)}|${esc(e.id)}">${t('mc')} →</button>`:''})()}
  ${h2hBlock(m)}
  <button type="button" class="motd${mine._motd===m.id?' on':''}" data-motd="${m.id}"${dis}>${mine._motd===m.id?t('motdMine'):t('motdBtn')} · ${motdCount()[m.id]||0}</button>
  ${m.lu&&(m.lu.h.length||m.lu.a.length)?`<details class="lu"><summary>${t('lineups')}</summary><div class="lug"><div><b>${esc(X(m.h))}</b>${m.lu.h.length?`<ol>${m.lu.h.map(x=>`<li>${esc(X(x))}</li>`).join('')}</ol>`:`<p class="sub">${t('tbc')}</p>`}</div><div><b>${esc(X(m.a))}</b>${m.lu.a.length?`<ol>${m.lu.a.map(x=>`<li>${esc(X(x))}</li>`).join('')}</ol>`:`<p class="sub">${t('tbc')}</p>`}</div></div><p class="sub">${esc(L(m.lu.src))}. ${t('official')}</p></details>`:`<p class="sub">${t('luLater')}</p>`}
@@ -742,7 +772,7 @@ function goLocal(){if(mode==='db')return;mode='local';mine=lsGet(LSK,{});all={me
 /* ---------- Собственный сайт: вход и база (Supabase) ---------- */
 const SB=window.GP_SB&&window.supabase&&window.supabase.createClient?window.supabase.createClient(window.GP_SB.url,window.GP_SB.key):null;
 let sbUser=null,authMode=null,authMsg='',authBusy=false;
-const SITE=location.origin+location.pathname,LDOM='@users.example.com';
+const SITE=location.origin+location.pathname,LDOM='@maximusmos2014-create.github.io';
 const cleanH=h=>(Array.isArray(h)?h:[]).filter(e=>e&&Array.isArray(e.p)&&typeof e.t==='number').map(e=>({t:e.t,p:e.p.filter(id=>FPM[id]).slice(0,5),c:FPM[e.c]?e.c:null}));
 const cleanPl=l=>(Array.isArray(l)?l:[]).filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id||slug(p.name)),name:normName(p.name),club:normName(p.club||''),t:+p.t||0})).filter(p=>p.name).slice(0,60);
 async function sbSavePl(){const{error}=await SB.from('myplayers').upsert({user_id:uid,list:myPl,updated_at:new Date().toISOString()});if(error)throw error}
@@ -799,7 +829,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authf'||!SB)retur
  try{
   if(m==='in'){const L=f.login.value.trim().toLowerCase();const{error}=await SB.auth.signInWithPassword({email:L.includes('@')?L:L+LDOM,password:f.pass.value});if(error)authMsg=t('aBadLogin2');else authMode=null}
   else if(m==='up'){const L=f.login.value.trim().toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(L))authMsg=t('aLoginBad');else if(f.pass.value.length<8)authMsg=t('aPassHint');else{const{data,error}=await SB.auth.signUp({email:L+LDOM,password:f.pass.value,options:{data:{nick:L}}});
-   if(error)authMsg=/registered|exists/i.test(error.message||'')?t('aLoginTaken'):(error.message||t('aErr'));else if(!data.session)authMsg=t('aNeedConfirm');else authMode=null}}
+   if(error)authMsg=/registered|exists/i.test(error.message||'')?t('aLoginTaken'):/rate limit/i.test(error.message||'')?t('aNeedConfirm'):(error.message||t('aErr'));else if(!data.session)authMsg=t('aNeedConfirm');else authMode=null}}
   else if(m==='forgot'){await SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:SITE});authMsg=t('aResetSent')}
   else if(m==='reset'){const{error}=await SB.auth.updateUser({password:f.pass.value});authMsg=error?(error.message||t('aErr')):t('aPassSaved')}
   else if(m==='nick'||m==='profile'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.from('profiles').upsert({id:uid,nick});if(error)authMsg=error.code==='23505'?t('aNickTaken'):t('aErr');else{meName=nick;names[uid]=nick;authMode=null;acct();render(true)}}}
@@ -813,18 +843,20 @@ async function sbInit(){
 }
 
 /* ---------- Живой счёт (ESPN, только на собственном сайте) ---------- */
-const LIVE_LG={ucl:'uefa.champions',laliga:'esp.1',epl:'eng.1',upl:'ukr.1',spl:'ksa.1',mls:'usa.1'};
-let LIVE=[],liveOk=false,liveTimer=null;
+const LIVE_LG={ucl:'uefa.champions',laliga:'esp.1',epl:'eng.1',spl:'ksa.1',mls:'usa.1'};
+let LIVE=[],liveOk=false,liveTimer=null;const liveY={},LIVEALL=new Map();
 const ENX={};for(const[k,v]of Object.entries(NM))ENX[k]=v[1];
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|afc|sc|ac|ssc|as|cd|rc|ud|club|de|sk|fk)\b/g,'').replace(/[^a-z0-9]/g,'');
 function matchTeam(ru,espn){const e=norm(espn),n=norm(ENX[ru]||'');if(!n)return false;if(e.includes(n)||n.includes(e))return true;const a=norm((ENX[ru]||'').split(' ').pop());return a.length>3&&e.includes(a)}
 function findLive(h,a){return LIVE.find(ev=>matchTeam(h,ev.home)&&matchTeam(a,ev.away))}
 async function liveLoad(){
  const out=[];
- await Promise.all(Object.entries(LIVE_LG).map(async([k,code])=>{try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`);if(!r.ok)return;const j=await r.json();
+ const yd=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(Date.now()-864e5)).replace(/-/g,'');
+ const jobs=[];for(const[k,code]of Object.entries(LIVE_LG)){jobs.push([k,code,'']);if(!liveY[k])jobs.push([k,code,yd])}
+ await Promise.all(jobs.map(async([k,code,dt])=>{try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`+(dt?`?dates=${dt}`:''));if(!r.ok)return;const j=await r.json();if(dt)liveY[k]=1;
   for(const ev of (j.events||[])){const c=ev.competitions&&ev.competitions[0];if(!c)continue;const H=c.competitors.find(x=>x.homeAway==='home'),A=c.competitors.find(x=>x.homeAway==='away');if(!H||!A)continue;
    const st=ev.status||{},ty=st.type||{};out.push({k,id:String(ev.id),home:H.team&&H.team.displayName||'',away:A.team&&A.team.displayName||'',hs:String(H.score??''),as:String(A.score??''),state:ty.state||'pre',clock:String(st.displayClock||''),det:String(ty.shortDetail||''),date:Date.parse(ev.date)||0})}}catch(e){}}));
- if(out.length){liveOk=true;LIVE=out.sort((a,b)=>a.date-b.date)}
+ for(const e of out)LIVEALL.set(e.id,e);if(LIVEALL.size){liveOk=true;LIVE=[...LIVEALL.values()].sort((a,b)=>a.date-b.date)}
  const anyLive=LIVE.some(e=>e.state==='in'),soon=LIVE.some(e=>e.state==='pre'&&e.date-Date.now()<3600e3);
  clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive||soon?30000:300000);
  liveUI();
@@ -832,7 +864,7 @@ async function liveLoad(){
 const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
 function liveRow(e){const ru=n=>{for(const[k,v]of Object.entries(ENX))if(matchTeam(k,n))return k;return null};const hr=ru(e.home),ar=ru(e.away);
  const nmX=(r,n)=>r?X(r):n;
- return `<div class="lv${e.state==='in'?' on':''}"><span class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</span><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><b class="ls">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`}
+ return `<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</span><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><b class="ls">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`}
 function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(d));const today=kyivDay(Date.now());
  const list=LIVE.filter(e=>(!k||e.k===k)&&(e.state==='in'||kyivDay(e.date)===today));if(!list.length)return'';
  const on=list.some(e=>e.state==='in');
@@ -841,7 +873,134 @@ function liveUI(){
  const k=location.hash.slice(1)||'home',ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))&&['home','predict','ucl','laliga','epl','upl','spl','mls'].includes(k))render(true);
  const e=findLive(HERO.h,HERO.a);const cd=document.getElementById('cd'),cl=document.getElementById('cdl');
  if(e&&cd&&e.state!=='pre'){cd.textContent=`${e.hs} : ${e.as}`;cl.textContent=e.state==='in'?liveTxt(e):t('ftS')}
+ const cta=document.querySelector('#board .cta');if(cta&&e&&!cta.querySelector('[data-mc]'))cta.insertAdjacentHTML('beforeend',`<button type="button" class="mch" data-mc="${esc(e.k)}|${esc(e.id)}">${t('mc')}</button>`);
+ if(mcState)mcDraw();
 }
+
+/* ---------- Матч-центр (ESPN) ---------- */
+let mcState=null,mcTimer=null;
+const REVN={};for(const[k,v]of Object.entries(NM))REVN[v[1]]=k;
+const pnm=n=>REVN[n]?X(REVN[n]):n;
+const ruTeam=n=>{for(const k of Object.keys(ENX))if(matchTeam(k,n))return k;return null};
+async function mcOpen(k,id,lgn){clubState=null;clubDraw();mcState={k,id,lgn:lgn||'',data:null,err:false,sel:null,tab:'pitch'};mcDraw();await mcLoad()}
+async function mcLoad(){if(!mcState)return;const{k,id}=mcState;clearTimeout(mcTimer);
+ try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${LIVE_LG[k]||'all'}/summary?event=${encodeURIComponent(id)}`);if(!r.ok)throw 0;const j=await r.json();if(!mcState||mcState.id!==id)return;mcState.data=mcParse(j);mcState.err=false}catch(e){if(mcState)mcState.err=true}
+ mcDraw();if(mcState&&mcState.data&&mcState.data.state!=='post')mcTimer=setTimeout(mcLoad,30000)}
+const LINE=p=>{p=p||'';if(p==='G')return 0;if(/^(LB|RB|CD|LWB|RWB|D|SW)/.test(p))return 1;if(/^DM/.test(p))return 2;if(/^(CM|LM|RM|M)/.test(p))return 3;if(/^AM/.test(p))return 4;return 5};
+const SIDE=p=>{p=p||'';if(/^L/.test(p))return 0;if(/-L$/.test(p))return 1;if(/-R$/.test(p))return 3;if(/^R/.test(p))return 4;return 2};
+function mcParse(j){
+ const comp=j.header&&j.header.competitions&&j.header.competitions[0]||{},st=comp.status||{},ty=st.type||{};
+ const teams=(j.rosters||[]).map(r=>{const pl=(r.roster||[]).map(p=>{const s={};for(const x of (p.stats||[]))s[x.name]=+x.value||+x.displayValue||0;
+   return{name:String(p.athlete&&p.athlete.displayName||''),no:String(p.jersey||''),pos:String(p.position&&p.position.abbreviation||''),fp:+p.formationPlace||0,starter:!!p.starter,sin:!!p.subbedIn,sout:!!p.subbedOut,s}});
+  return{name:String(r.team&&r.team.displayName||''),ha:r.homeAway,form:String(r.formation||''),pl}});
+ const cs=(comp.competitors||[]);const sc=ha=>{const c=cs.find(x=>x.homeAway===ha);return c?String(c.score??''):''};
+ const ev=(j.keyEvents||[]).map(e=>({type:String(e.type&&e.type.text||''),min:String(e.clock&&e.clock.displayValue||''),team:String(e.team&&e.team.displayName||''),who:(e.participants||[]).map(p=>String(p.athlete&&p.athlete.displayName||''))})).filter(e=>/Goal|Card|Substitution|Penalty/i.test(e.type));
+ const fouls=[];const cm=j.commentary||[];for(let i=0;i<cm.length;i++){const m=/^Foul by (.+?) \((.+?)\)\./.exec(cm[i].text||'');if(!m)continue;let vic='';for(const d of[-1,1]){const o=cm[i+d];const v=o&&/^(.+?) \((.+?)\) wins a free kick/.exec(o.text||'');if(v&&v[2]!==m[2]){vic=v[1];break}}fouls.push({min:String(cm[i].time&&cm[i].time.displayValue||''),by:m[1],team:m[2],on:vic})}
+ const stats=(j.boxscore&&j.boxscore.teams||[]).map(t=>({name:String(t.team&&t.team.displayName||''),s:Object.fromEntries((t.statistics||[]).map(x=>[x.label,String(x.displayValue)]))}));
+ return{state:ty.state||'pre',clock:String(st.displayClock||''),det:String(ty.shortDetail||''),home:teams.find(t=>t.ha==='home'),away:teams.find(t=>t.ha==='away'),hs:sc('home'),as:sc('away'),ev,fouls,stats}}
+function pitchSVG(d){
+ const W=68,H=105,dots=[];
+ for(const[T,home]of[[d.home,1],[d.away,0]]){if(!T)continue;const st=T.pl.filter(p=>p.starter);const lines={};for(const p of st){const l=LINE(p.pos);(lines[l]=lines[l]||[]).push(p)}
+  const keys=Object.keys(lines).map(Number).sort((a,b)=>a-b),n=keys.length;
+  keys.forEach((l,i)=>{const row=lines[l].sort((a,b)=>SIDE(a.pos)-SIDE(b.pos)||a.fp-b.fp);const y0=home?99:6,y1=home?58:47;const y=n>1?y0+(y1-y0)*i/(n-1):y0;
+   row.forEach((p,j)=>{let x=W*(j+1)/(row.length+1);if(!home)x=W-x;dots.push({p,x,y,home,team:T.name})})})}
+ const col=n=>{const r=ruTeam(n);return r&&COL[r]?COL[r]:['#2f6fb5','#fff']};
+ const hc=d.home?col(d.home.name):['#1f8a5a','#fff'],ac=d.away?col(d.away.name):['#2f6fb5','#fff'];
+ const lab=s=>{const a=pnm(s).split(' ');return a.length>1?a.slice(1).join(' '):a[0]};
+ return `<svg class="pitch" viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="${t('mcPitch')}"><rect x="-2" y="-2" width="${W+4}" height="${H+4}" fill="#0f5a39"/>${Array.from({length:7},(_,i)=>`<rect x="0" y="${i*15}" width="${W}" height="7.5" fill="#0c4e31"/>`).join('')}
+ <g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".35"><rect x="0" y="0" width="${W}" height="${H}"/><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/><circle cx="${W/2}" cy="${H/2}" r="9.15"/><rect x="${W/2-20.16}" y="0" width="40.32" height="16.5"/><rect x="${W/2-9.16}" y="0" width="18.32" height="5.5"/><rect x="${W/2-20.16}" y="${H-16.5}" width="40.32" height="16.5"/><rect x="${W/2-9.16}" y="${H-5.5}" width="18.32" height="5.5"/></g>
+ ${dots.map(({p,x,y,home,team})=>{const c=home?hc:ac,sel=mcState.sel&&mcState.sel.name===p.name;const g=p.s.totalGoals||0,yc=p.s.yellowCards||0,rc=p.s.redCards||0;
+  return `<g class="pd" data-pl="${esc(team)}|${esc(p.name)}" tabindex="0" role="button" aria-label="${esc(pnm(p.name))}"><circle cx="${x}" cy="${y}" r="3.3" fill="${c[0]}" stroke="${sel?'#ffd400':c[1]}" stroke-width="${sel?1:.6}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="2.6" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width=".25" paint-order="stroke" font-family="Inter,sans-serif">${esc(p.no)}</text><text x="${x}" y="${y+6}" text-anchor="middle" font-size="2.3" fill="#fff" font-family="Inter,sans-serif" font-weight="600">${esc(lab(p.name))}</text>
+  ${g?`<circle cx="${x+3.4}" cy="${y-2.8}" r="1.3" fill="#fff" stroke="#111" stroke-width=".3"/>${g>1?`<text x="${x+5.4}" y="${y-2.2}" font-size="2" fill="#fff">${g}</text>`:''}`:''}${yc&&!rc?`<rect x="${x-4.6}" y="${y-4.2}" width="1.6" height="2.3" fill="#f5c400"/>`:''}${rc?`<rect x="${x-4.6}" y="${y-4.2}" width="1.6" height="2.3" fill="#d62828"/>`:''}${p.sout?`<text x="${x+3}" y="${y+3.6}" font-size="2.4" fill="#ff8c7a" font-weight="700">↓</text>`:''}</g>`}).join('')}</svg>`}
+function mcDraw(){
+ let el=document.getElementById('mcm');if(!mcState){if(el)el.remove();clearTimeout(mcTimer);return}
+ if(!el){el=document.createElement('div');el.id='mcm';document.body.appendChild(el)}
+ const d=mcState.data,e=LIVE.find(x=>x.id===mcState.id),k=mcState.k;
+ const hn=d&&d.home?d.home.name:e?e.home:'',an=d&&d.away?d.away.name:e?e.away:'',hr=ruTeam(hn),ar=ruTeam(an);
+ const nmT=(r,n)=>r?X(r):n;const state=d?d.state:e?e.state:'pre';
+ const clock=d?(state==='in'?(/half/i.test(d.det)?t('ht'):d.clock):state==='post'?t('ftS'):''):e?liveTxt(e):'';
+ const hs=d?d.hs:e?e.hs:'',as=d?d.as:e?e.as:'';
+ let body='';
+ if(!d)body=`<p class="sub">${mcState.err?t('mcFail'):t('mcLoad')}</p>`;
+ else{
+  const tabs=[['pitch',t('mcPitch')],['ev',t('mcEv')],['fouls',t('mcFouls')],['st',t('mcSt')]];
+  body=`<div class="pf" role="tablist">${tabs.map(([v,l])=>`<button type="button" data-mct="${v}" aria-pressed="${mcState.tab===v}">${esc(l)}</button>`).join('')}</div>`;
+  if(mcState.tab==='pitch'){
+   const has=d.home&&d.home.pl.some(p=>p.starter);
+   body+=has?`<div class="pitchwrap"><p class="sub" style="margin:0 0 6px">${badge(ar||an)} ${esc(nmT(ar,an))} · ${esc(d.away.form)}</p>${pitchSVG(d)}<p class="sub" style="margin:6px 0 0">${badge(hr||hn)} ${esc(nmT(hr,hn))} · ${esc(d.home.form)}</p></div>${mcPlayer(d)}<p class="note">${t('mcTap')}</p>
+    <h3 style="margin-top:14px">${t('mcBench')}</h3><div class="bench">${[d.home,d.away].filter(Boolean).map(T=>`<div><b>${esc(nmT(ruTeam(T.name),T.name))}</b><ul>${T.pl.filter(p=>!p.starter).map(p=>`<li${p.sin?' class="in"':''} data-pl="${esc(T.name)}|${esc(p.name)}" role="button" tabindex="0">${esc(p.no)} · ${esc(pnm(p.name))}${p.sin?` <small>↑ ${t('inS')}</small>`:''}</li>`).join('')}</ul></div>`).join('')}</div>`:`<p class="sub">${t('mcNoData')}</p>`}
+  else if(mcState.tab==='ev'){
+   const ty=s=>/own/i.test(s)?t('evOwn'):/miss|saved/i.test(s)&&/pen/i.test(s)?t('evMiss'):/pen/i.test(s)&&/goal/i.test(s)?t('evGoal')+' ('+t('evPen').toLowerCase()+')':/goal/i.test(s)?t('evGoal'):/red/i.test(s)?t('evRed'):/yellow/i.test(s)?t('evYel'):/sub/i.test(s)?t('evSub'):s;
+   const ic=s=>/goal/i.test(s)&&!/miss/i.test(s)?'<i class="ic ball"></i>':/red/i.test(s)?'<i class="ic red"></i>':/yellow/i.test(s)?'<i class="ic yel"></i>':/sub/i.test(s)?'<i class="ic sub">⇅</i>':'<i class="ic"></i>';
+   body+=d.ev.length?`<div class="evs">${d.ev.map(x=>{const home=d.home&&x.team===d.home.name;return `<div class="evr${home?'':' aw'}"><span class="mn">${esc(x.min)}</span>${ic(x.type)}<span><b>${esc(ty(x.type))}</b> · ${esc(nmT(ruTeam(x.team),x.team))}<br>${/sub/i.test(x.type)&&x.who.length>1?`↑ ${esc(pnm(x.who[0]))} &nbsp;↓ ${esc(pnm(x.who[1]))}`:esc(x.who.map(pnm).join(', '))}</span></div>`}).join('')}</div>`:`<p class="sub">—</p>`}
+  else if(mcState.tab==='fouls'){
+   body+=d.fouls.length?`<div class="evs">${d.fouls.slice().reverse().map(f=>{const home=d.home&&f.team.includes((d.home.name||'').split(' ')[0]);return `<div class="evr${home?'':' aw'}"><span class="mn">${esc(f.min)}</span><i class="ic">!</i><span><b>${esc(pnm(f.by))}</b>${f.on?` ${t('mcFoulOn')} <b>${esc(pnm(f.on))}</b>`:''}<br><small>${esc(nmT(ruTeam(f.team),f.team))}</small></span></div>`}).join('')}</div>`:`<p class="sub">${t('mcNoFouls')}</p>`}
+  else{
+   const L=[['Possession',['Владение мячом','Володіння м’ячем','Possession'],'%'],['SHOTS',['Удары','Удари','Shots']],['ON GOAL',['В створ','У площину','On target']],['Corner Kicks',['Угловые','Кутові','Corners']],['Fouls',['Фолы','Фоли','Fouls']],['Yellow Cards',['Жёлтые','Жовті','Yellow cards']],['Red Cards',['Красные','Червоні','Red cards']],['Offsides',['Офсайды','Офсайди','Offsides']],['Saves',['Сейвы','Сейви','Saves']],['Passes',['Передачи','Передачі','Passes']],['Accurate Passes',['Точные передачи','Точні передачі','Accurate passes']]];
+   const sh=d.stats.find(x=>d.home&&x.name===d.home.name)||d.stats[0],sa=d.stats.find(x=>d.away&&x.name===d.away.name)||d.stats[1];
+   body+=sh&&sa?`<div class="sts">${L.filter(([k])=>sh.s[k]!=null).map(([k,l,u])=>{const a=parseFloat(sh.s[k])||0,b=parseFloat(sa.s[k])||0,tt=a+b||1;return `<div class="str"><span>${esc(sh.s[k])}${u||''}</span><b>${esc(l[LI[lang]])}</b><span>${esc(sa.s[k])}${u||''}</span><div class="sb"><i style="width:${a/tt*100}%"></i><i class="b" style="width:${b/tt*100}%"></i></div></div>`}).join('')}</div>`:`<p class="sub">—</p>`}
+ }
+ el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('mc')}"><div class="abox mcbox"><button type="button" class="ax" data-mcx aria-label="${t('aClose')}">✕</button>
+  <p class="sub" style="margin:0 0 6px">${t('mc')}${LIVE_LG[k]?' · '+esc(lgName(k)):mcState.lgn?' · '+esc(mcState.lgn):''}</p>
+  <div class="mchd"><div class="team">${badge(hr||hn)}<b>${esc(nmT(hr,hn))}</b></div><div class="clock"><div class="num">${state==='pre'?'– : –':esc(hs)+' : '+esc(as)}</div><small>${state==='in'?'<i class="dot"></i>':''}${esc(clock)}</small></div><div class="team">${badge(ar||an)}<b>${esc(nmT(ar,an))}</b></div></div>
+  ${body}<p class="note">ESPN</p></div></div>`}
+const nmTg=(r,n)=>r?X(r):n;
+function mcPlayer(d){const s=mcState.sel;if(!s)return'';const T=[d.home,d.away].find(x=>x&&x.name===s.team);const p=T&&T.pl.find(x=>x.name===s.name);if(!p)return'';
+ const S=p.s,gk=p.pos==='G';const rows=(gk?[['psConc',S.goalsConceded],['psSaves',S.shotsFaced]]:[['psGoals',S.totalGoals],['psAst',S.goalAssists],['psShots',S.totalShots],['psOn',S.shotsOnTarget],['psOff',S.offsides]]).concat([['psFc',S.foulsCommitted],['psFs',S.foulsSuffered],['psYel',S.yellowCards],['psRed',S.redCards]]);
+ const fl=d.fouls.filter(f=>f.by===p.name||f.on===p.name);
+ return `<div class="plc"><div class="plh"><b>${esc(p.no)} · ${esc(pnm(p.name))}</b><small>${esc(nmTg(ruTeam(T.name),T.name))} · ${esc(p.pos)}${p.sin?' · ↑ '+t('inS'):''}${p.sout?' · ↓ '+t('outS'):''}</small></div>
+  <div class="kv">${rows.map(([k,v])=>`<div><div class="num">${v||0}</div><p>${t(k)}</p></div>`).join('')}</div>
+  ${fl.length?`<ul class="h2l" style="margin-top:8px">${fl.map(f=>`<li>${esc(f.min)} — ${esc(pnm(f.by))}${f.on?` ${t('mcFoulOn')} ${esc(pnm(f.on))}`:''}</li>`).join('')}</ul>`:''}</div>`}
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-mc]');if(m){const[k,id]=m.dataset.mc.split('|');mcOpen(k,id);return}
+ if(!mcState)return;
+ if(e.target.closest('[data-mcx]')||e.target.classList.contains('amod')&&e.target.closest('#mcm')){mcState=null;mcDraw();return}
+ const tb=e.target.closest('[data-mct]');if(tb){mcState.tab=tb.dataset.mct;mcDraw();return}
+ const pl=e.target.closest('[data-pl]');if(pl){const i=pl.dataset.pl.indexOf('|');mcState.sel={team:pl.dataset.pl.slice(0,i),name:pl.dataset.pl.slice(i+1)};mcState.tab='pitch';mcDraw();const c=document.querySelector('#mcm .plc');if(c)c.scrollIntoView({block:'nearest'})}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mcState){mcState=null;mcDraw()}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-mc],[data-pl]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ---------- Страница клуба ---------- */
+let clubState=null;const TEAMS={},SCHED={};
+async function espnTeamId(k,ru){const codes=[LIVE_LG[k],...Object.values(LIVE_LG)].filter((c,i,a)=>c&&c!=='uefa.champions'&&a.indexOf(c)===i).concat(['uefa.champions']);
+ for(const c of codes){try{if(!TEAMS[c]){const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${c}/teams`);if(!r.ok)continue;const j=await r.json();TEAMS[c]=((j.sports||[])[0]||{}).leagues?.[0]?.teams?.map(x=>({id:String(x.team.id),n:String(x.team.displayName||'')}))||[]}
+  const hit=TEAMS[c].find(x=>matchTeam(ru,x.n));if(hit)return hit.id}catch(e){}}return null}
+function parseEv(e,id){const c=e.competitions&&e.competitions[0]||{},cs=c.competitors||[];const me=cs.find(x=>String(x.team&&x.team.id)===id)||cs[0],op=cs.find(x=>x!==me)||{};
+ const sc=x=>x&&x.score!=null?(typeof x.score==='object'?x.score.displayValue:x.score):'';const ty=(c.status||e.status||{}).type||{};
+ return{id:String(e.id),date:Date.parse(e.date)||0,lg:String(e.league&&(e.league.abbreviation||e.league.name)||''),slug:String(e.league&&e.league.slug||'all'),home:me&&me.homeAway==='home',opp:String(op.team&&op.team.displayName||''),ms:String(sc(me)??''),os:String(sc(op)??''),win:me&&me.winner,state:ty.state||'pre'}}
+async function clubOpen(k,ru){mcState=null;mcDraw();clubState={k,ru,load:true,next:[],past:[]};clubDraw();
+ if(window.GP_SB&&k!=='upl'){try{const id=await espnTeamId(k,ru);if(id){if(!SCHED[id]){const[a,b]=await Promise.all([fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${id}/schedule`).then(r=>r.ok?r.json():{}),fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${id}/schedule?fixture=true`).then(r=>r.ok?r.json():{})]);
+   SCHED[id]={past:(a.events||[]).map(e=>parseEv(e,id)).filter(e=>e.state==='post').sort((x,y)=>y.date-x.date),next:(b.events||[]).map(e=>parseEv(e,id)).filter(e=>e.state!=='post').sort((x,y)=>x.date-y.date)}}
+   if(clubState&&clubState.ru===ru){clubState.next=SCHED[id].next;clubState.past=SCHED[id].past}}}catch(e){}}
+ if(clubState&&clubState.ru===ru){clubState.load=false;clubDraw()}}
+function clubDraw(){let el=document.getElementById('clm');if(!clubState){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='clm';document.body.appendChild(el)}
+ const{ru,k}=clubState,pos=IDX.filter(x=>x.t===ru);
+ const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+ const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(new Date(d));
+ const opp=n=>{const r=ruTeam(n);return r?badge(r)+esc(X(r)):esc(n)};
+ const res_=e=>{const a=+e.ms,b=+e.os;return a>b?'W':a<b?'L':'D'};
+ const form=clubState.past.slice(0,5);
+ const local=[];for(const kk of LGK)for(const[g,list]of D[kk].groups)for(const[tm,mm,n]of list)if(typeof mm==='string'&&mm.includes(ru))local.push([L(g),L(tm),mm,lgName(kk)]);
+ for(const m of PM)if((m.h===ru||m.a===ru)&&!local.some(x=>x[2].includes(m.h)&&x[2].includes(m.a)))local.push([lgName(m.lg),when(m),m.h+' — '+m.a,'']);
+ const espn=clubState.next.length||clubState.past.length;
+ el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(X(ru))}"><div class="abox mcbox"><button type="button" class="ax" data-clx aria-label="${t('aClose')}">✕</button>
+ <div class="myt">${badge(ru)}<div><b>${esc(X(ru))}</b><div class="sub" style="margin:0">${pos.map(x=>`${esc(lgName(x.k))}: ${x.pos} ${t('place')}, ${esc(x.pts)} ${t('pts')}`).join(' · ')}</div></div></div>
+ ${fav!==ru?`<button type="button" class="btn ghost sm" data-setfav="${esc(ru)}" style="margin-top:10px">★ ${t('clFav')}</button>`:''}
+ ${form.length?`<p class="sub" style="margin:14px 0 4px">${t('clForm')}</p><div class="form">${form.slice().reverse().map(e=>{const r=res_(e);return `<span class="fr ${r}" title="${esc(e.ms+':'+e.os)}">${t(r+'_')}</span>`}).join('')}</div>`:''}
+ ${clubState.load?`<p class="sub">${t('mcLoad')}</p>`:espn?`
+ <h3 style="margin-top:16px">${t('clNext')}</h3>${clubState.next.slice(0,6).map(e=>`<div class="cm" data-mc="${esc(e.slug)}|${esc(e.id)}" role="button" tabindex="0"><span class="cd">${esc(dt(e.date))}</span><span class="co">${opp(e.opp)} <small>${e.home?t('clHome'):t('clAway')} · ${esc(e.lg)}</small></span><span class="cs">—</span></div>`).join('')||`<p class="sub">${t('clNone')}</p>`}
+ <h3 style="margin-top:16px">${t('clPast')}</h3>${clubState.past.slice(0,8).map(e=>{const r=res_(e);return `<div class="cm" data-mc="${esc(e.slug)}|${esc(e.id)}" role="button" tabindex="0"><span class="cd">${esc(dd(e.date))}</span><span class="co">${opp(e.opp)} <small>${e.home?t('clHome'):t('clAway')} · ${esc(e.lg)}</small></span><span class="cs"><span class="fr ${r}">${esc(e.ms)}:${esc(e.os)}</span></span></div>`}).join('')||`<p class="sub">${t('clNone')}</p>`}
+ <p class="note">ESPN</p>`:`
+ <h3 style="margin-top:16px">${t('clLocal')}</h3>${local.length?local.map(([g,tm,mm,lg])=>`<div class="cm"><span class="cd">${esc(tm)}</span><span class="co">${hl(mm)} <small>${esc(g)}${lg?' · '+esc(lg):''}</small></span><span class="cs"></span></div>`).join(''):`<p class="sub">${t('clNone')}</p>`}`}
+ </div></div>`}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-club]');if(c){e.preventDefault();const i=c.dataset.club.indexOf('|');clubOpen(c.dataset.club.slice(0,i),c.dataset.club.slice(i+1));return}
+ if(!clubState)return;
+ const f=e.target.closest('[data-setfav]');if(f){fav=f.dataset.setfav;try{localStorage.setItem('fav',fav)}catch(x){};chrome();render(true);clubDraw();return}
+ if(e.target.closest('[data-clx]')||(e.target.classList.contains('amod')&&e.target.closest('#clm'))){clubState=null;clubDraw()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&clubState){clubState=null;clubDraw()}});
 
 chrome();render();
 if(window.GP_SB)liveLoad();
@@ -877,6 +1036,7 @@ if(window.GP_SB)liveLoad();
  }catch(e){clearTimeout(tmo);goLocal()}
 })();
 }
+
 
 </script>
 </body>
