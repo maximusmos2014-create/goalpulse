@@ -1,0 +1,27 @@
+name: Fantasy points
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Count goals and assists (ESPN)
+        run: |
+          python3 fpoints_calc.py
+          python3 embed_data.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "no changes"; exit 0; fi
+          git config user.name "GoalPulse"
+          git config user.email "maximusmos2014-create@users.noreply.github.com"
+          git commit -am "Очки фентезі (автоматично)"
+          git pull --rebase
+          git push
