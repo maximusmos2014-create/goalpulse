@@ -261,8 +261,8 @@ const T={
  sections:['Разделы','Розділи','Sections'],
  myteam:['Моя команда:','Моя команда:','My team:'],none:['— никакая —','— жодна —','— none —'],
  find:['Найти команду','Знайти команду','Find a team'],
- foot:['Снимок данных на вечер 8 декабря 2026. Таблицы, шансы и прогнозы обновляются каждый день; живой счёт — по ссылке в каждом разделе.','Знімок даних на вечір 8 грудня 2026. Таблиці, шанси й прогнози оновлюються щодня; живий рахунок — за посиланням у кожному розділі.','Data snapshot from the evening of 8 December 2026. Tables, odds and predictions update daily; live scores are linked in every section.'],
- kick:['до стартового свистка','до стартового свистка','to kick-off'],live:['матч идёт — счёт на uefa.com','матч триває — рахунок на uefa.com','match is live — score on uefa.com'],ft:['матч сыгран — счёт на uefa.com','матч зіграно — рахунок на uefa.com','full time — score on uefa.com'],
+ foot:['Снимок данных на вечер 8 декабря 2026. Таблицы, шансы и прогнозы обновляются каждый день, счета — каждый час.','Знімок даних на вечір 8 грудня 2026. Таблиці, шанси й прогнози оновлюються щодня, рахунки — щогодини.','Data snapshot from the evening of 8 December 2026. Tables, odds and predictions update daily, scores every hour.'],
+ kick:['до стартового свистка','до стартового свистка','to kick-off'],live:['матч идёт','матч триває','match is live'],ft:['матч сыгран','матч зіграно','full time'],
  opta:['Шансы на победу по суперкомпьютеру Opta','Шанси на перемогу за суперкомп’ютером Opta','Win chances from the Opta supercomputer'],
  cta:['Сделать прогноз на матч','Зробити прогноз на матч','Predict this match'],
  today:['Сегодня','Сьогодні','Today'],draw:['Ничья','Нічия','Draw'],
@@ -473,7 +473,7 @@ const SC={
 function scorers(k){const S=SC[k];if(!S)return'';
  return `<div class="card" style="margin-top:16px"><h3>${t('scorers')}</h3>${S.rows.length?`<div class="scroll"><table class="scr"><thead><tr><th>#</th><th>${t('player')}</th><th>${t('club')}</th><th>${t('goals')}</th></tr></thead><tbody>${S.rows.map((r,i)=>`<tr${r[1]===fav?' class="me"':''}><td>${i+1}</td><td>${esc(X(r[0]))}</td><td>${esc(X(r[1])||'—')}</td><td class="pts">${r[2]}</td></tr>`).join('')}</tbody></table></div>`:''}${S.extra?`<p class="note">${esc(L(S.extra))}</p>`:''}<p class="note">${t('source')}: ${esc(L(S.src))}.</p></div>`}
 function league(k){const Lg=D[k];
- return `<section><div class="sh"><h2>${esc(t2(Lg.t))}</h2><a href="${Lg.live[0]}">${t('livescore')} — ${esc(Lg.live[1])} ↗</a></div><p class="lead">${esc(L(Lg.lead))}</p>
+ return `<section><div class="sh"><h2>${esc(t2(Lg.t))}</h2></div><p class="lead">${esc(L(Lg.lead))}</p>
  ${Lg.tv?`<div class="tv"><b>${t('watch')}</b> ${esc(L(Lg.tv))} <a href="https://sport.ua/tv">${t('tvprog')} ↗</a></div>`:''}
  <div class="grid"><div>${liveBlock(k)}${matches(Lg.groups)}</div><div>${table(Lg)}${scorers(k)}</div></div></section>`}
 const t2=a=>Array.isArray(a)?a[LI[lang]]:L(a);
@@ -484,7 +484,7 @@ const MLS={
  groups:[[{ru:'Финал Восточной конференции',uk:'Фінал Східної конференції',en:'Eastern Conference final'},[[{ru:'скоро',uk:'скоро',en:'soon'},'Нью-Инглэнд — Шарлотт',{ru:'Шарлотт впервые в финале конференции',uk:'Шарлотт уперше у фіналі конференції',en:'Charlotte’s first conference final'}]]],[{ru:'Финал Западной конференции',uk:'Фінал Західної конференції',en:'Western Conference final'},[[{ru:'скоро',uk:'скоро',en:'soon'},'Ванкувер — Сент-Луис',{ru:'Ванкувер — первый посев Запада',uk:'Ванкувер — перший сіяний Заходу',en:'Vancouver are the West’s top seed'}]]],[{ru:'Финал',uk:'Фінал',en:'Final'},[[{ru:'18 дек',uk:'18 груд',en:'18 Dec'},'MLS Cup 2026',{ru:'Победители финалов конференций',uk:'Переможці фіналів конференцій',en:'Conference final winners'}]]]],
  card:{ru:['Что с Интер Майами и Месси','В 2025 году Майами выиграл свой первый MLS Cup: 3:1 против Ванкувера Томаса Мюллера, Месси отдал две голевые и стал MVP финала. В 2026-м защитить титул не вышло — вылет в первом раунде плей-офф.','Летом Месси сыграл на чемпионате мира: 8 голов и 4 передачи, финал с Испанией проигран 0:1 в дополнительное время.','Даты финалов конференций смотри на mlssoccer.com.'],uk:['Що з Інтер Маямі та Мессі','У 2025 році Маямі виграв свій перший MLS Cup: 3:1 проти Ванкувера Томаса Мюллера, Мессі віддав дві гольові й став MVP фіналу. У 2026-му захистити титул не вдалося — виліт у першому раунді плей-оф.','Влітку Мессі зіграв на чемпіонаті світу: 8 голів і 4 передачі, фінал з Іспанією програно 0:1 у додатковий час.','Дати фіналів конференцій дивись на mlssoccer.com.'],en:['What about Inter Miami and Messi','In 2025 Miami won their first MLS Cup, 3-1 against Thomas Müller’s Vancouver, with Messi setting up two and named final MVP. In 2026 they couldn’t defend it — out in the first round of the play-offs.','In the summer Messi played the World Cup: 8 goals and 4 assists, losing the final to Spain 1-0 after extra time.','Conference final dates are on mlssoccer.com.']}};
 function mls(){const c=L(MLS.card);
- return `<section><div class="sh"><h2>MLS</h2><a href="https://www.mlssoccer.com/standings/">${t('livescore')} — mlssoccer.com ↗</a></div>
+ return `<section><div class="sh"><h2>MLS</h2></div>
  <p class="lead">${esc(L(MLS.lead))}</p>
  <div class="stats">${MLS.st.map(([n,p])=>`<div class="stat"><div class="num">${esc(L(n))}</div><p>${esc(L(p))}</p></div>`).join('')}</div>
  <div class="grid"><div>${matches(MLS.groups)}</div><div class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p><p>${esc(c[2])}</p><p class="note">${esc(c[3])}</p></div></div></section>`}
