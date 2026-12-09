@@ -415,6 +415,7 @@ table tbody tr{transition:background-color .2s}
 .gvflash{animation:gvf .9s .4s ease-out}@keyframes gvf{0%{opacity:0}30%{opacity:.35}100%{opacity:0}}
 .pkp,.pball{transform-box:view-box;transition:transform .6s cubic-bezier(.2,.8,.3,1);will-change:transform}.pball{transition-duration:.5s;transition-timing-function:cubic-bezier(.3,.6,.4,1)}.pkp{transform-origin:150px 100px}
 @media (prefers-reduced-motion:reduce){.pkp,.pball{transition-duration:.01s}}
+.abox{max-height:90vh;max-height:88dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.amod.nop,.abox.nop{animation:none!important}body:has(.amod){overflow:hidden}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -563,6 +564,7 @@ add('meta',{name:'theme-color',content:'#0f5a39'});add('meta',{name:'apple-mobil
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.GP_PWA=1})();</script>
 <script>
+function gpKeep(el){const b=el&&el.querySelector('.abox');if(!b)return;const st=b.scrollTop;queueMicrotask(()=>{const n=el.querySelector('.abox');if(!n)return;n.classList.add('nop');const a=el.querySelector('.amod');if(a)a.classList.add('nop');n.scrollTop=st})}
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1297,7 +1299,7 @@ function calDraw(){let el=document.getElementById('calm');if(!calS){if(el)el.rem
  const tm=x=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(x));
  const list=(calS.data[calS.di]||[]).filter(e=>!calS.lg||e.k===calS.lg);const tn=n=>{const r=ruTeam(n);return r?X(r):n};
  const groups=[...new Set(list.map(e=>e.k))];
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('calT')}"><div class="abox mcbox"><button type="button" class="ax" data-calx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">📅 ${t('calT')}</h3>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('calT')}"><div class="abox mcbox"><button type="button" class="ax" data-calx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">📅 ${t('calT')}</h3>
  <div class="pf cald">${days.map((d,i)=>`<button type="button" data-cald="${i}" aria-pressed="${calS.di===i}">${i===0?t('today'):esc(fmtD(d))}</button>`).join('')}</div>
  <div class="pf">${['',...Object.keys(LIVE_LG)].map(k=>`<button type="button" data-call="${k}" aria-pressed="${calS.lg===k}">${k?esc(lgName(k)):t('all')}</button>`).join('')}</div>
  ${calS.loading?`<p class="sub">${t('calLoading')}</p>`:calS.err?`<p class="note">${t('calErr')}</p>`:!list.length?`<p class="sub">${t('calNone')}</p>`:groups.map(k=>`<p class="sub" style="margin:12px 0 4px;font-weight:600">${esc(lgName(k))}</p>${list.filter(e=>e.k===k).map(e=>{const hr=ruTeam(e.home),ar=ruTeam(e.away),mine=fav&&(hr===fav||ar===fav);return `<div class="lv calr${e.state==='in'?' on':''}${mine?' me':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><span class="lteam">${hr?badge(hr):''}${esc(tn(e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>'+esc(e.clock):e.state==='post'?t('ft'):esc(tm(e.date))}</small><b class="ls">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(tn(e.away))}${ar?badge(ar):''}</span></div>`}).join('')}`).join('')}
@@ -1336,7 +1338,7 @@ function gDraw(){let el=document.getElementById('gm');if(!gS){if(el)el.remove();
  const rows=gS.g.map(id=>{const P=FPM[id];if(!P)return'';const c=gCmp(P,A),win=id===A.id;const ga=GATTR[id]||[],ar=v=>`<span class="gk ${v==='='?'y':v==='?'?'n':'o'}">${v==='='?'✓':v==='↑'||v==='↓'?`<svg viewBox="0 0 10 10" width="12" height="12" aria-label="${v==='↑'?'▲':'▼'}"><path d="${v==='↑'?'M5 1L9 8H1Z':'M5 9L9 2H1Z'}" fill="#fff"/></svg>`:'?'}</span>`;return `<div class="grow${win?' win':''}">${badge(P.c)}<span class="gn">${esc(X(P.n))}<small>${esc(X(P.c))} · ${esc(cntName(ga[1]))}${ga[0]?' · '+ga[0]+' '+t('plAge'):''}</small></span>${ok(c.lg)}${ok(c.club)}${ok(c.pos)}${ok(c.cn)}${ar(c.age)}${ar(c.price)}</div>`}).join('');
  const q=fFold(gS.q||''),sug=!over&&q.length>=2?FALL.filter(P=>fFold(P.n).includes(q)||fNorm(X(P.n)).includes(fNorm(gS.q))).sort((a,b)=>b.p-a.p).slice(0,6):[];
  const grid=gS.g.map(id=>id===A.id?'🟩':'🟥').join('');
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('gT')}"><div class="abox mcbox"><button type="button" class="ax" data-gx aria-label="${t('aClose')}">✕</button>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('gT')}"><div class="abox mcbox"><button type="button" class="ax" data-gx aria-label="${t('aClose')}">✕</button>
  <h3 style="margin-top:0">🎯 ${t('gT')}</h3><p class="sub" style="margin:0 0 10px">${t('gRules')}</p>
  ${hints.length?`<div class="ghints">💡 ${hints.join(' · ')}</div>`:''}
  ${gS.g.length?`<div class="ghead"><span></span><span></span><span>${t('gLg')}</span><span>${t('club')}</span><span>${t('gPos')}</span><span>${t('gCn')}</span><span>${t('gAge')}</span><span>${t('plPrice')}</span></div>${rows}`:''}
@@ -1386,7 +1388,7 @@ function cmpDraw(){let el=document.getElementById('cmpm');if(!cmpS){if(el)el.rem
  const v=(pid,k)=>{if(!pid||!FPM[pid])return null;const P=FPM[pid],ga=GATTR[pid]||[],o=OVC[pid];if(k==='price')return P.p;if(k==='fp'){let s=0;for(const d of Object.values(fpts))s+=+d[pid]||0;return s}if(k==='age')return ga[0]??null;if(!o)return '…';if(o.err)return '—';return o.sum[k]??0};
  const rows=[['price',t('plPrice'),0],['fp',t('plPts'),1],['STRT',t('cmpApp'),1],['G',t('goals'),1],['A',t('cmpAst'),1],['SHOT',t('cmpSh'),1],['SOG',t('cmpSog'),1],['YC',t('plYC'),0],['age',t('gAge'),0]];
  const q=fFold(cmpS.q||''),sug=q.length>=2?FALL.filter(P=>fFold(P.n).includes(q)||fNorm(X(P.n)).includes(fNorm(cmpS.q))).sort((a,b)=>b.p-a.p).slice(0,6):[];
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('cmpT')}"><div class="abox mcbox"><button type="button" class="ax" data-cmpx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">⚖️ ${t('cmpT')}</h3>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('cmpT')}"><div class="abox mcbox"><button type="button" class="ax" data-cmpx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">⚖️ ${t('cmpT')}</h3>
  <div class="cmpg"><div>${cmpS.a?col(cmpS.a):`<button type="button" class="cmpsel${cmpS.side==='a'?' on':''}" data-cmpside="a">+ ${t('cmpPick')}</button>`}</div><div class="vs">VS</div><div>${cmpS.b?col(cmpS.b):`<button type="button" class="cmpsel${cmpS.side==='b'?' on':''}" data-cmpside="b">+ ${t('cmpPick')}</button>`}</div></div>
  ${cmpS.side?`<form data-cmpf class="gform"><input name="q" value="${esc(cmpS.q)}" placeholder="${t('gPh')}" autocomplete="off" aria-label="${t('gPh')}"></form>${sug.length?`<div class="gsug">${sug.map(P=>`<button type="button" data-cmpp="${P.id}">${badge(P.c)}${esc(X(P.n))}<small>${esc(X(P.c))}</small></button>`).join('')}</div>`:''}`:''}
  ${cmpS.a&&cmpS.b?`<table class="cmpt"><tbody>${rows.map(([k,l,dir])=>{const a=v(cmpS.a,k),b=v(cmpS.b,k);const na=typeof a==='number',nb=typeof b==='number';const wa=na&&nb&&dir&&(dir>0?a>b:a<b),wb=na&&nb&&dir&&(dir>0?b>a:b<a);return `<tr><td class="${wa?'win':''}">${a??'—'}</td><th>${esc(l)}</th><td class="${wb?'win':''}">${b??'—'}</td></tr>`}).join('')}</tbody></table><p class="note">${t('cmpNote')}</p>`:''}
@@ -1474,7 +1476,7 @@ function penDraw(){let el=document.getElementById('penm');if(!pS){if(el)el.remov
  const youShoot=pS.turn===0,msg=L?(L.res==='goal'?(L.who===0?t('penGoal'):t('penConc')):L.res==='save'?(L.who===0?t('penSaved'):t('penYouSave')):(L.who===0?t('penMiss'):t('penTheyMiss'))):(youShoot?t('penAimShoot'):t('penAimSave'));
  const good=L&&((L.who===0&&L.res==='goal')||(L.who===1&&L.res!=='goal'));
  const sd=c.a>5||c.b>5||(c.a===5&&c.b===5);
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('penT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-penx aria-label="${t('aClose')}">✕</button>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('penT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-penx aria-label="${t('aClose')}">✕</button>
  <h3 style="margin-top:0">🧤 ${t('penT')}</h3><p class="sub" style="margin:0 0 10px">${t('penRules')}</p>
  <div class="psb"><div class="pt">${badge(pS.me)}<b>${esc(X(pS.me))}</b><span class="pds">${dots(0)}</span><span class="pg">${c.ga}</span></div><div class="pt">${badge(pS.opp)}<b>${esc(X(pS.opp))}</b><span class="pds">${dots(1)}</span><span class="pg">${c.gb}</span></div></div>
  ${sd&&!pS.over?`<p class="pnote">⚡ ${t('penSD')}</p>`:''}
@@ -1497,7 +1499,7 @@ document.addEventListener('keydown',e=>{if(pS&&e.key==='Escape'){clearTimeout(pS
 let achS=0;function achOpen(){achS=1;achDraw()}
 function achDraw(){let el=document.getElementById('achm');if(!achS){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='achm';document.body.appendChild(el)}
  const st=achState(),n=st.filter(Boolean).length,sec=ACH.filter(a=>a[4]).length,secOk=ACH.filter((a,i)=>a[4]&&st[i]).length;
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('acT')}"><div class="abox mcbox"><button type="button" class="ax" data-achx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">🏅 ${t('acT')} · ${n}/${ACH.length}</h3>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('acT')}"><div class="abox mcbox"><button type="button" class="ax" data-achx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">🏅 ${t('acT')} · ${n}/${ACH.length}</h3>
  <div class="accbar" style="margin:0 0 6px"><i style="width:${n/ACH.length*100}%;background:linear-gradient(90deg,#ffd23f,#ff7a52)"></i></div><p class="sub" style="margin:0 0 12px">🤫 ${t('acSecret')}: ${secOk}/${sec}</p>
  <div class="achg">${ACH.map((a,i)=>{const ok=st[i],secret=a[4];return `<div class="ach${ok?' ok':''}${secret?' sec':''}"><span class="ai">${ok?a[0]:secret?'❓':'🔒'}</span><b>${secret&&!ok?t('acSecret'):esc(achName(a,i))}</b><small>${secret&&!ok?'???':esc(achDesc(a))}</small></div>`}).join('')}</div></div></div>`}
 document.addEventListener('click',e=>{const T=e.target;
@@ -1599,7 +1601,7 @@ function plDraw(){let el=document.getElementById('plm');if(!plState){if(el)el.re
  const ng=ov&&ov.nextGame&&ov.nextGame.league&&ov.nextGame.league.events&&ov.nextGame.league.events[0];
  if(ng)next=`<h4 class="plh4">${t('plNext')}</h4><p class="sub" style="margin:0">${esc((ng.name||'').split(' at ').reverse().map(tn).join(' — '))} · ${esc(dt(ng.date))}${ov.nextGame.league.shortName?' · '+esc(ov.nextGame.league.shortName):''}</p>`;
  const meta=[pos,at&&at.displayJersey?at.displayJersey:'',at&&at.age?at.age+' '+t('plAge'):'',at&&at.citizenship?at.citizenship:''].filter(Boolean).join(' · ');
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="abox mcbox"><button type="button" class="ax" data-plx aria-label="${t('aClose')}">✕</button>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="abox mcbox"><button type="button" class="ax" data-plx aria-label="${t('aClose')}">✕</button>
  <div class="myt">${club?badge(club):''}<div><b style="font-size:20px">${esc(name)}</b><div class="sub" style="margin:0">${esc(X(club))}${meta?' · '+esc(meta):''}</div></div></div>
  ${P?`<div class="kv" style="margin-top:12px"><div><div class="num">${P.p}</div><p>${t('plPrice')}</p></div><div><div class="num">${tot}</div><p>${t('plPts')}</p></div></div>
  ${inS?`<p class="sub">${t('plInSq')}</p>`:`<button type="button" class="btn" data-plpick="${esc(pid)}" style="margin-top:8px">${t('plPick')}</button>`} <button type="button" class="btn ghost" data-cmp="${esc(pid)}" style="margin-top:8px">⚖️ ${t('cmpBtn')}</button>
@@ -1689,7 +1691,7 @@ function mcDraw(){
    const sh=d.stats.find(x=>d.home&&x.name===d.home.name)||d.stats[0],sa=d.stats.find(x=>d.away&&x.name===d.away.name)||d.stats[1];
    body+=sh&&sa?`<div class="sts">${L.filter(([k])=>sh.s[k]!=null).map(([k,l,u])=>{const a=parseFloat(sh.s[k])||0,b=parseFloat(sa.s[k])||0,tt=a+b||1;return `<div class="str"><span>${esc(sh.s[k])}${u||''}</span><b>${esc(l[LI[lang]])}</b><span>${esc(sa.s[k])}${u||''}</span><div class="sb"><i style="width:${a/tt*100}%"></i><i class="b" style="width:${b/tt*100}%"></i></div></div>`}).join('')}</div>`:`<p class="sub">—</p>`}
  }
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('mc')}"><div class="abox mcbox"><button type="button" class="ax" data-mcx aria-label="${t('aClose')}">✕</button>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('mc')}"><div class="abox mcbox"><button type="button" class="ax" data-mcx aria-label="${t('aClose')}">✕</button>
   <p class="sub" style="margin:0 0 6px">${t('mc')}${LIVE_LG[k]?' · '+esc(lgName(k)):mcState.lgn?' · '+esc(mcState.lgn):''}</p>
   <div class="mchd"><div class="team">${badge(hr||hn)}<b>${esc(nmT(hr,hn))}</b></div><div class="clock"><div class="num">${state==='pre'?'– : –':esc(hs)+' : '+esc(as)}</div><small>${state==='in'?'<i class="dot"></i>':''}${esc(clock)}</small></div><div class="team">${badge(ar||an)}<b>${esc(nmT(ar,an))}</b></div></div>
   ${body}<p class="note">ESPN</p></div></div>`;
@@ -1807,7 +1809,7 @@ function clubDraw(){let el=document.getElementById('clm');if(!clubState){if(el)e
  const local=[];for(const kk of LGK)for(const[g,list]of D[kk].groups)for(const[tm,mm,n]of list)if(typeof mm==='string'&&mm.includes(ru))local.push([L(g),L(tm),mm,lgName(kk)]);
  for(const m of PM)if((m.h===ru||m.a===ru)&&!local.some(x=>x[2].includes(m.h)&&x[2].includes(m.a)))local.push([lgName(m.lg),when(m),m.h+' — '+m.a,'']);
  const espn=clubState.next.length||clubState.past.length;
- el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(X(ru))}"><div class="abox mcbox"><button type="button" class="ax" data-clx aria-label="${t('aClose')}">✕</button>
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${esc(X(ru))}"><div class="abox mcbox"><button type="button" class="ax" data-clx aria-label="${t('aClose')}">✕</button>
  <div class="myt">${badge(ru)}<div><b>${esc(X(ru))}</b><div class="sub" style="margin:0">${pos.map(x=>`${esc(lgName(x.k))}: ${x.pos} ${t('place')}, ${esc(x.pts)} ${t('pts')}`).join(' · ')}</div></div></div>
  ${fav!==ru?`<button type="button" class="btn ghost sm" data-setfav="${esc(ru)}" style="margin-top:10px">★ ${t('clFav')}</button>`:''}
  ${form.length?`<p class="sub" style="margin:14px 0 4px">${t('clForm')}</p><div class="form">${form.slice().reverse().map(e=>{const r=res_(e);return `<span class="fr ${r}" title="${esc(e.ms+':'+e.os)}">${t(r+'_')}</span>`}).join('')}</div>`:''}
