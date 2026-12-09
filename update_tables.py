@@ -148,6 +148,47 @@ for key, rh, ra, hs, as_ in finals:
             blk2 = blk.replace(old, f"'{rh} {hs}:{as_} {ra}'", 1)
             h = h[:a] + blk2 + h[b:]; changed.append(f'score {rh}-{ra}')
 
+# 4. top scorers (goals) and assists from ESPN
+kv = dt.datetime.now(ZoneInfo("Europe/Kyiv"))
+ru_m = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][kv.month-1]
+uk_m = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][kv.month-1]
+src_js = f"{{ru:'ESPN, на {kv.day} {ru_m}',uk:'ESPN, на {kv.day} {uk_m}',en:'ESPN, as of {kv.day} {kv.strftime('%B')}'}}"
+player_ru = {}
+for ru, en in nm_en.items():
+    player_ru.setdefault(nz(en), ru)
+def pname(n):
+    return player_ru.get(nz(n), n)
+for key in ('ucl', 'laliga', 'epl', 'spl'):
+    j = get(f'{B}site/v2/sports/soccer/{LG[key]}/statistics')
+    try:
+        stats = {x['name']: x['leaders'] for x in j['stats']}
+        goals = stats['goalsLeaders'][:8]
+    except Exception:
+        print('no scorers', key); continue
+    if not goals:
+        continue
+    rows = []
+    for g in goals:
+        a = g['athlete']; tm = a.get('team') or {}
+        club = ru_name([tm.get('displayName', ''), tm.get('shortDisplayName', '')]) or tm.get('displayName', '')
+        rows.append(f"[{js_str(pname(a['displayName']))},{js_str(club)},{int(g['value'])},'e{a['id']}']")
+    extra = None
+    ast = stats.get('assistsLeaders', [])[:3]
+    if ast and key != 'spl':
+        ru_l = ', '.join(f"{pname(x['athlete']['displayName'])} ({int(x['value'])})" for x in ast)
+        en_l = ', '.join(f"{x['athlete']['displayName']} ({int(x['value'])})" for x in ast)
+        extra = "{ru:" + js_str('Больше всех голевых передач: ' + ru_l + '.') + ",uk:" + js_str('Найбільше гольових передач: ' + ru_l + '.') + ",en:" + js_str('Most assists: ' + en_l + '.') + "}"
+    a0 = h.index('const SC={'); b0 = h.index('};\n', a0)
+    sc = h[a0:b0]
+    m = re.search(r'\n ' + key + r':\{src:(.*?),rows:\[(?:\[.*?\])?\](,extra:(\{.*?\}))?\}(,?)(?=\n|$)', sc, flags=re.S)
+    if not m:
+        print('SC pattern not found', key); continue
+    keep_extra = m.group(3) if key == 'spl' else None
+    new = '\n ' + key + ':{src:' + src_js + ',rows:[' + ','.join(rows) + ']' + (',extra:' + (extra or keep_extra) if (extra or keep_extra) else '') + '}' + m.group(4)
+    if new != m.group(0):
+        sc2 = sc[:m.start()] + new + sc[m.end():]
+        h = h[:a0] + sc2 + h[b0:]; changed.append('scorers ' + key)
+
 res_path = os.path.join(HERE, 'results.json')
 res = json.load(open(res_path, encoding='utf-8'))
 res.setdefault('r', {})
