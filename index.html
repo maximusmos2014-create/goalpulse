@@ -471,6 +471,43 @@ nav.tabs a[aria-current=page]{background:#f2f5ef;color:#0c3f28;box-shadow:0 0 0 
 footer{background:linear-gradient(180deg,#0c3f28,#082a1b);color:rgba(242,245,239,.8);border-top:4px solid #f2f5ef;position:relative;padding-top:48px;margin-top:40px}
 footer::before{content:"";position:absolute;left:50%;top:-2px;transform:translate(-50%,-50%);width:56px;height:56px;border:4px solid #f2f5ef;border-radius:50%;background:#0c3f28;box-shadow:0 0 0 6px #0c3f28 inset}
 footer a{color:#f2f5ef}
+/* ===== Buttons & controls v2 ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:11px 20px;min-height:46px;font:700 15px/1.1 Inter,sans-serif;letter-spacing:.01em;transition:transform .15s,box-shadow .2s,filter .2s,background-color .2s,border-color .2s}
+.btn:not(.ghost){background:linear-gradient(180deg,#1b8a5a 0%,#0f5a39 100%);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 6px 16px rgba(15,90,57,.28)}
+.btn:not(.ghost):hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 10px 22px rgba(15,90,57,.34)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.97)}
+.btn.ghost{background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--acc) 30%,var(--line));box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.btn.ghost:hover:not(:disabled){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));transform:translateY(-1px)}
+.btn.sm{min-height:38px;padding:7px 14px;font-size:13.5px}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4);box-shadow:none}
+.btn:focus-visible,.pf button:focus-visible,.frm button:focus-visible,.tsg a:focus-visible,nav.tabs a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,#ffb347 85%,transparent);outline-offset:2px}
+/* "Take" in fantasy pool = orange action */
+button[data-fadd]:not(:disabled){background:linear-gradient(180deg,#ff7a52,#e8462a)!important;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 -2px 0 rgba(0,0,0,.15) inset,0 6px 14px rgba(232,70,42,.3)!important}
+button[data-fadd]::before{content:"+";font-weight:800;font-size:17px;line-height:1}
+button[data-fdel]{min-width:44px}
+#fsave:not(:disabled){animation:gpPulse 2.2s ease-in-out infinite}
+@keyframes gpPulse{0%,100%{box-shadow:0 6px 16px rgba(15,90,57,.28)}50%{box-shadow:0 0 0 6px rgba(31,138,90,.18),0 6px 16px rgba(15,90,57,.28)}}
+/* filter chips */
+.pf button,.frm button{transition:background-color .2s,color .2s,border-color .2s,transform .12s;font-weight:600}
+.pf button:hover,.frm button:hover{border-color:var(--acc);transform:translateY(-1px)}
+.pf button[aria-pressed=true]{background:linear-gradient(180deg,#1b8a5a,#0f5a39);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(15,90,57,.25)}
+.pf button[aria-pressed=true]::before{content:"✓ ";font-weight:800}
+.cald button[aria-pressed=true]::before{content:""}
+/* inputs */
+input[type=search],input[type=text],input:not([type]),select{border-radius:14px!important;border:1.5px solid color-mix(in srgb,var(--acc) 22%,var(--line))!important;background:color-mix(in srgb,var(--card) 92%,transparent)!important;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+/* hero CTA */
+.cta a,.cta button,.cta .btn{border-radius:999px}
+/* language + theme switch */
+.thm{transition:transform .3s,background-color .2s}
+.thm:hover{background:rgba(0,0,0,.4)}
+/* small press feedback on tappable rows */
+[data-mc],.up,.calr{transition:background-color .15s,transform .12s}
+[data-mc]:active,.calr:active{transform:scale(.99)}
+.wrap.favbar{padding:14px max(4vw,16px) 0;gap:10px}
+.wrap.favbar #fav{border-radius:14px;padding:10px 12px;min-height:46px}
+.wrap.favbar .qwrap{flex:1 1 220px}
+.wrap.favbar label{font-weight:600;color:var(--ink)}
 </style>
 <footer><div class="wrap" id="foot"></div></footer>
 
