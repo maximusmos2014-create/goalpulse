@@ -294,6 +294,28 @@ details.lu summary{cursor:pointer;font-weight:600;min-height:32px}
 .fpp small{font:700 12px "Barlow Condensed",sans-serif;background:#ff6a4a;color:#fff;border-radius:6px;padding:0 5px}
 .fpp.cap span{background:#ffd23f;color:#111}
 .fpp:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+.poss{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font:700 14px "Barlow Condensed",sans-serif;margin:8px 0 0}
+.poss div{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.poss i{display:block;height:100%;transition:width .6s}
+.mfleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0}
+.mfleg span{white-space:nowrap}
+.mfield text{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none}
+.kv5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.kv5 b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.kv5 p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+@media (max-width:420px){.kv5{grid-template-columns:repeat(3,1fr)}}
+.accbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line);margin-top:10px}
+.accbar i{display:block;height:100%}
+.tmenu{display:none;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 Inter,sans-serif;padding:0 14px;border-radius:999px;min-height:44px;cursor:pointer}
+@media (max-width:700px){.tmenu{display:flex;align-items:center;gap:6px}}
+#tsheet{border-top:1px solid var(--line);background:var(--bg);animation:gpFade .2s both}
+#tsheet[hidden]{display:none}
+.tsg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:10px;padding-bottom:12px}
+.tsg a{text-decoration:none;font:600 15px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:44px;display:flex;align-items:center}
+.tsg a.hot{color:var(--hot)}
+.note.src{opacity:.8}
+.tabs .tsg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:10px;padding-bottom:12px}
+#tsheet .tsg{display:grid}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -340,7 +362,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* Тема: auto / light / dark */
 let theme='';try{theme=localStorage.getItem('theme')||''}catch(e){}if(theme)document.documentElement.dataset.theme=theme;
 const applyTheme=()=>{const r=document.documentElement;if(theme)r.dataset.theme=theme;else delete r.dataset.theme;const b=document.getElementById('thm');if(b){const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?t('thLight'):t('thDark'));b.title=b.getAttribute('aria-label')}};
-const GOALT={},LASTSC={};
+const GOALT={},LASTSC={};let LIVE_AT=0;
 /* ================= Язык / Мова / Language ================= */
 let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('ru')?'ru':(navigator.language||'').startsWith('uk')?'uk':(navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}
 const LI={ru:0,uk:1,en:2};
@@ -439,7 +461,7 @@ const T={
  aLoginTaken:['Такой логин уже занят.','Такий логін уже зайнятий.','That username is taken.'],aBadLogin2:['Неверный логин или пароль.','Невірний логін або пароль.','Wrong username or password.'],
  aRemember:['Запомни пароль — восстановить его без почты нельзя.','Запам’ятай пароль — відновити його без пошти не можна.','Remember your password — it can’t be recovered without email.'],
  aNeedConfirm:['Регистрация пока требует подтверждения почты — владелец сайта должен выключить его в настройках.','Реєстрація поки вимагає підтвердження пошти — власник сайту має вимкнути його в налаштуваннях.','Sign-up still requires email confirmation — the site owner must switch it off.'],
- liveT:['Сейчас в игре','Зараз у грі','Live now'],liveToday:['Матчи сегодня','Матчі сьогодні','Today’s matches'],liveSrc:['Счёт обновляется каждые 30 секунд (ESPN).','Рахунок оновлюється кожні 30 секунд (ESPN).','Scores refresh every 30 seconds (ESPN).'],
+ liveT:['Сейчас в игре','Зараз у грі','Live now'],liveToday:['Матчи сегодня','Матчі сьогодні','Today’s matches'],liveSrc:['Источник: ESPN','Джерело: ESPN','Source: ESPN'],
  ht:['Перерыв','Перерва','HT'],ftS:['Финал','Кінець','FT'],
  mc:['Матч-центр','Матч-центр','Match centre'],mcPitch:['Составы на поле','Склади на полі','Line-ups on the pitch'],mcEv:['События','Події','Events'],mcSt:['Статистика','Статистика','Stats'],mcFouls:['Фолы','Фоли','Fouls'],mcBench:['Запасные','Запасні','Bench'],
  mcTap:['Нажми на игрока, чтобы увидеть его статистику.','Натисни на гравця, щоб побачити його статистику.','Tap a player to see their stats.'],mcNoData:['Составы появятся примерно за час до начала.','Склади з’являться приблизно за годину до початку.','Line-ups appear about an hour before kick-off.'],
@@ -448,7 +470,7 @@ const T={
  psGoals:['Голы','Голи','Goals'],psAst:['Передачи','Передачі','Assists'],psShots:['Удары','Удари','Shots'],psOn:['В створ','У площину','On target'],psFc:['Фолил','Фолив','Fouls committed'],psFs:['На нём фолили','На ньому фолили','Fouls suffered'],psYel:['Жёлтые','Жовті','Yellow'],psRed:['Красные','Червоні','Red'],psOff:['Офсайды','Офсайди','Offsides'],psSaves:['Удары в створ','Удари в площину','Shots faced'],psConc:['Пропущено','Пропущено','Conceded'],
  inS:['вышел','вийшов','on'],outS:['ушёл','пішов','off'],
  mf:['Мини-поле','Міні-поле','Mini pitch'],mfPlay:['▶ Воспроизвести матч','▶ Відтворити матч','▶ Replay match'],mfStop:['■ Стоп','■ Стоп','■ Stop'],mfLiveNow:['Мяч сейчас здесь','М’яч зараз тут','Ball is here now'],mfHow:['Мяч перемещается к месту каждого события матча (удар, фол, угловой), данные обновляются каждые 30 секунд.','М’яч переміщується до місця кожної події матчу (удар, фол, кутовий), дані оновлюються кожні 30 секунд.','The ball moves to where each match event happened (shot, foul, corner); data refreshes every 30 seconds.'],mfAll:['Все','Усе','All'],mfShots:['Удары','Удари','Shots'],mfFouls:['Фолы','Фоли','Fouls'],mfSet:['Угловые и офсайды','Кутові й офсайди','Corners & offsides'],mfLast:['Последние 15 мин','Останні 15 хв','Last 15 min'],mfNow:['Последнее на поле','Останнє на полі','Latest on the pitch'],mfTap:['Нажми на значок на поле, чтобы узнать, что было.','Натисни на значок на полі, щоб дізнатися, що було.','Tap a marker to see what happened.'],mfNone:['Пока ничего не произошло.','Поки нічого не сталося.','Nothing has happened yet.'],mfAtt:['атакует →','атакує →','attacks →'],
- pt_son:['Удар в створ','Удар у площину','Shot on target'],pt_soff:['Удар мимо','Удар повз','Shot off target'],pt_blk:['Заблокированный удар','Заблокований удар','Blocked shot'],pt_goal:['Гол','Гол','Goal'],pt_foul:['Фол','Фол','Foul'],pt_cor:['Угловой','Кутовий','Corner'],pt_off:['Офсайд','Офсайд','Offside'],pt_yel:['Жёлтая','Жовта','Yellow card'],pt_red:['Красная','Червона','Red card'],pt_hand:['Игра рукой','Гра рукою','Handball'],
+ pt_son:['Удар в створ','Удар у площину','Shot on target'],pt_sav:['Сейв вратаря','Сейв воротаря','Goalkeeper save'],pt_poss:['Кто сейчас владеет мячом','Хто зараз володіє м’ячем','Who has the ball now'],nStart:['Матч начался!','Матч почався!','Kick-off!'],nEnd:['Финальный свисток','Фінальний свисток','Full time'],msT:['Моя статистика','Моя статистика','My stats'],msAll:['Прогнозов','Прогнозів','Predictions'],msEx:['Точный счёт','Точний рахунок','Exact score'],msOk:['Угадан исход','Вгаданий результат','Right outcome'],msBad:['Мимо','Повз','Missed'],msAcc:['Точность','Точність','Accuracy'],msPts:['Очки','Очки','Points'],msRank:['Место','Місце','Rank'],msPend:['Ждут результата','Чекають результату','Awaiting result'],mfPoss:['Владение','Володіння','Possession'],mfUpd:['Обновлено','Оновлено','Updated'],liveEvery:['обновляется каждые 20 секунд','оновлюється кожні 20 секунд','refreshes every 20 seconds'],pt_soff:['Удар мимо','Удар повз','Shot off target'],pt_blk:['Заблокированный удар','Заблокований удар','Blocked shot'],pt_goal:['Гол','Гол','Goal'],pt_foul:['Фол','Фол','Foul'],pt_cor:['Угловой','Кутовий','Corner'],pt_off:['Офсайд','Офсайд','Offside'],pt_yel:['Жёлтая','Жовта','Yellow card'],pt_red:['Красная','Червона','Red card'],pt_hand:['Игра рукой','Гра рукою','Handball'],
  clNext:['Ближайшие матчи','Найближчі матчі','Upcoming matches'],clPast:['Последние матчи','Останні матчі','Recent results'],clForm:['Форма','Форма','Form'],clPos:['Место в таблице','Місце в таблиці','League position'],
  clHome:['дома','вдома','home'],clAway:['в гостях','у гостях','away'],clNone:['Нет данных о матчах.','Немає даних про матчі.','No match data.'],clLocal:['Матчи на сайте','Матчі на сайті','Matches on the site'],
  W_:['В','В','W'],D_:['Н','Н','D'],L_:['П','П','L'],clMore:['Полный календарь','Повний календар','Full fixtures'],clFav:['Сделать моей командой','Зробити моєю командою','Make my team'],loggedAs:['Ты вошёл как','Ти увійшов як','Signed in as'],guest:['Гость','Гість','Guest']
@@ -552,7 +574,7 @@ function table(Lg){
  return `<div class="card"><h3>${t('table')}</h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
  ${Lg.bottom?`<p class="note">${esc(L(Lg.bottom))}</p>`:''}
  <div class="legend">${Lg.legend[1].map((v,i)=>`<span><i style="background:var(${v})"></i>${esc(lab[i])}</span>`).join('')}</div>
- ${Lg.note?`<p class="note">${esc(L(Lg.note))}</p>`:''}</div>`;
+ ${Lg.note?`<p class="note">${esc(L(Lg.note))}</p>`:''}${Lg.live?`<p class="note src">${t('source')}: ${esc(Lg.live[1])} · ${esc(t('asof'))}</p>`:''}</div>`;
 }
 const SC={
  ucl:{src:{ru:'uefa.com, после 5-го тура',uk:'uefa.com, після 5-го туру',en:'uefa.com, after matchday 5'},rows:[['Тасос Дувикас','Комо',6],['Килиан Мбаппе','Реал Мадрид',6],['Луис Суарес','Спортинг',6],['Эрлинг Холанд','Ман Сити',5],['Николо Тресольди','Брюгге',5],['Дониэлл Мален','',5]],extra:{ru:'Больше всех голевых передач: Арда Гюлер (Реал) и Нико Пас (Комо) — по 5.',uk:'Найбільше гольових передач: Арда Гюлер (Реал) і Ніко Пас (Комо) — по 5.',en:'Most assists: Arda Güler (Real) and Nico Paz (Como) — 5 each.'}},
@@ -646,6 +668,14 @@ function motdTop(){const c=motdCount(),e=Object.entries(c).sort((a,b)=>b[1]-a[1]
 function points(p){let pts=0,ex=0,ok=0;for(const[id,r]of Object.entries(res)){const x=p&&p[id];if(!x||!Number.isInteger(r.h)||!Number.isInteger(r.a))continue;const rw=r.h>r.a?'1':r.h<r.a?'2':'X';
  if(x.h===r.h&&x.a===r.a){pts+=3;ex++}else if(x.w===rw){pts+=1;ok++}}return{pts,ex,ok}}
 const nm=id=>id===uid||id==='me'?t('you'):(names[id]||t('fan'));
+function myStats(){const ids=Object.keys(mine||{}).filter(id=>{const x=mine[id];return x&&(x.w||x.h!==undefined)});if(!ids.length)return'';
+ let ex=0,ok=0,bad=0,pend=0;for(const id of ids){const x=mine[id],r=res[id];if(!r||!Number.isInteger(r.h)){pend++;continue}const rw=r.h>r.a?'1':r.h<r.a?'2':'X';const xw=x.w||(x.h!==undefined&&x.a!==undefined?(x.h>x.a?'1':x.h<x.a?'2':'X'):'');
+  if(x.h===r.h&&x.a===r.a)ex++;else if(xw===rw)ok++;else bad++}
+ const done=ex+ok+bad,acc=done?Math.round((ex+ok)/done*100):0,pts=ex*3+ok;
+ const ranks=Object.entries(all).map(([id,p])=>({id,...points(p)})).sort((a,b)=>b.pts-a.pts||b.ex-a.ex);const ri=ranks.findIndex(r=>r.id===uid);
+ return `<div class="card mys" style="margin-bottom:16px"><h3>📊 ${t('msT')}</h3><div class="kv5"><div><b>${ids.length}</b><p>${t('msAll')}</p></div><div><b style="color:var(--acc)">${ex}</b><p>${t('msEx')}</p></div><div><b>${ok}</b><p>${t('msOk')}</p></div><div><b style="color:var(--hot)">${bad}</b><p>${t('msBad')}</p></div><div><b>${done?acc+'%':'—'}</b><p>${t('msAcc')}</p></div></div>
+ ${done?`<div class="accbar" role="img" aria-label="${t('msAcc')} ${acc}%"><i style="width:${ex/done*100}%;background:var(--acc)"></i><i style="width:${ok/done*100}%;background:color-mix(in srgb,var(--acc) 45%,transparent)"></i><i style="width:${bad/done*100}%;background:var(--hot)"></i></div>`:''}
+ <p class="sub" style="margin:8px 0 0">${t('msPts')}: <b>${pts}</b>${ri>=0&&done?` · ${t('msRank')}: <b>${ri+1}</b> / ${ranks.length}`:''}${pend?` · ${t('msPend')}: ${pend}`:''}</p></div>`}
 function board(){
  const done=Object.keys(res).length,c=t('lbCols');
  const rows=Object.entries(all).map(([id,p])=>({id,...points(p)})).filter(r=>r.pts>0||r.id===uid).sort((a,b)=>b.pts-a.pts||b.ex-a.ex).slice(0,20);
@@ -658,7 +688,7 @@ function predict(){
  return `<section><div class="sh"><h2>${t('predict')}</h2></div><p class="lead">${t('plead')}</p>
  <div class="status" id="pst">${st}</div>
  ${tp?`<div class="status"><b>${t('motdTop')}</b> ${esc(X(tp.m.h))} — ${esc(X(tp.m.a))} (${tp.n})</div>`:''}
- ${board()}
+ ${myStats()}${board()}
  <div class="pf" role="group" aria-label="${t('filter')}">${['all',...lgs].map(l=>`<button data-pf="${l}" aria-pressed="${pf===l}">${esc(l==='all'?t('all'):lgName(l))}</button>`).join('')}</div>
  <div class="pgrid">${PM.filter(m=>pf==='all'||m.lg===pf).map(card).join('')}</div></section>`}
 const oddsBar=(pr,h,a)=>`<div class="odds" role="img" aria-label="Opta: ${esc(X(h))} ${Math.round(pr[0])}%, ${t('draw')} ${Math.round(pr[1])}%, ${esc(X(a))} ${Math.round(pr[2])}%"><span class="o1" style="width:${pr[0]}%">${Math.round(pr[0])}%</span><span class="ox" style="width:${pr[1]}%">X ${Math.round(pr[1])}%</span><span class="o2" style="width:${pr[2]}%">${Math.round(pr[2])}%</span></div>`;
@@ -833,7 +863,9 @@ const keys=['home','predict','fantasy','ucl','laliga','epl','upl','spl','mls','p
 function chrome(){
  document.documentElement.lang=lang;applyTheme();
  document.getElementById('asof').textContent=t('asof');
- const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
+ const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=`<button type="button" class="tmenu" aria-expanded="false" aria-controls="tsheet">☰ ${t('sections')}</button>`+keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
+ let sh=document.getElementById('tsheet');if(!sh){sh=document.createElement('div');sh.id='tsheet';sh.hidden=true;document.querySelector('.tabs').appendChild(sh)}
+ sh.innerHTML=`<div class="wrap tsg">${keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('')}</div>`;
  acct();
  document.getElementById('nav').setAttribute('aria-label',t('sections'));
  document.getElementById('favl').textContent=t('myteam');
@@ -990,18 +1022,18 @@ async function liveLoad(){
  await Promise.all(LIVE.filter(e=>e.state==='in').slice(0,10).map(async e=>{try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${LIVE_LG[e.k]||'all'}/summary?event=${encodeURIComponent(e.id)}`);if(!r.ok)return;const d=mcParse(await r.json());const p=d.plays[d.plays.length-1];if(!p)return;
   const home=!d.home||p.team===d.home.name;let x=p.x,y=p.y;if(p.x2!=null&&/goal|son|soff|blk/.test(p.ty)){x=p.x2;y=p.y2}if(!home){x=100-x;y=100-y}const prev=MINI[e.id];MINI[e.id]={x,y,ty:p.ty,min:p.min,team:p.team,who:p.who,px:prev?prev.x:x,py:prev?prev.y:y}}catch(x){}}));
  const anyLive=LIVE.some(e=>e.state==='in'),soon=LIVE.some(e=>e.state==='pre'&&e.date-Date.now()<3600e3);
- clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive||soon?30000:300000);
- goalCheck(LIVE);liveUI();
+ clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive?20000:soon?30000:300000);LIVE_AT=Date.now();
+ goalCheck(LIVE);stateCheck(LIVE);liveUI();
 }
 const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
 function liveRow(e){const ru=ruTeam;const hr=ru(e.home),ar=ru(e.away);
  const nmX=(r,n)=>r?X(r):n;
  const mp=e.state==='in'&&MINI[e.id];
- return (mp?'<div class="lvwrap">':'')+`<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</small><b class="ls${(()=>{const c=e.hs+':'+e.as;if(e.state!=='pre'&&LASTSC[e.id]!=null&&LASTSC[e.id]!==c)GOALT[e.id]=Date.now();if(e.state!=='pre')LASTSC[e.id]=c;return Date.now()-(GOALT[e.id]||0)<9000?' goal':''})()}">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`+(mp?`<div class="minip" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><svg viewBox="-1 -1 102 66" aria-hidden="true"><rect x="-1" y="-1" width="102" height="66" fill="#0f5a39"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".4"><rect x="0" y="0" width="100" height="64"/><line x1="50" y1="0" x2="50" y2="64"/><circle cx="50" cy="32" r="8"/><rect x="0" y="14" width="15" height="36"/><rect x="85" y="14" width="15" height="36"/></g><g class="mball" data-to="${(mp.x).toFixed(1)},${(mp.y*.64).toFixed(1)}" style="transform:translate(${mp.px.toFixed(1)}px,${(mp.py*.64).toFixed(1)}px)"><circle r="3" fill="#fff" stroke="#111" stroke-width=".5"/><circle r="1.2" fill="#111"/></g></svg><span>${esc(mp.min)} · <b>${t('pt_'+mp.ty)}</b>${mp.who?' · '+esc(pnm(mp.who)):''}</span></div></div>`:'')}
+ return (mp?'<div class="lvwrap">':'')+`<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</small><b class="ls${(()=>{const c=e.hs+':'+e.as;if(e.state!=='pre'&&LASTSC[e.id]!=null&&LASTSC[e.id]!==c)GOALT[e.id]=Date.now();if(e.state!=='pre')LASTSC[e.id]=c;return Date.now()-(GOALT[e.id]||0)<9000?' goal':''})()}">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`+(mp?`<div class="minip" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><svg viewBox="-1 -1 102 66" aria-hidden="true"><rect x="-1" y="-1" width="102" height="66" fill="#0f5a39"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".4"><rect x="0" y="0" width="100" height="64"/><line x1="50" y1="0" x2="50" y2="64"/><circle cx="50" cy="32" r="8"/><rect x="0" y="14" width="15" height="36"/><rect x="85" y="14" width="15" height="36"/></g><g class="mball" data-to="${(mp.x).toFixed(1)},${(mp.y*.64).toFixed(1)}" style="transform:translate(${mp.px.toFixed(1)}px,${(mp.py*.64).toFixed(1)}px)"><circle r="3" fill="#fff" stroke="#111" stroke-width=".5"/><circle r="1.2" fill="#111"/></g></svg><span>${esc(mp.min)} · ${MFE[mp.ty]||''} <b>${t('pt_'+mp.ty)}</b>${mp.who?' · '+esc(pnm(mp.who)):''}</span></div></div>`:'')}
 function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(d));const today=kyivDay(Date.now());
  const list=LIVE.filter(e=>(!k||e.k===k)&&(e.state==='in'||kyivDay(e.date)===today));if(!list.length)return'';
  const on=list.some(e=>e.state==='in');
- return `<div class="card live" style="margin-bottom:16px"><h3>${on?'<i class="dot"></i> '+t('liveT'):t('liveToday')}${k?'':''}</h3>${k?'':`${[...new Set(list.map(e=>e.k))].map(kk=>`<p class="sub" style="margin:10px 0 2px;font-weight:600">${esc(lgName(kk))}</p>${list.filter(e=>e.k===kk).map(liveRow).join('')}`).join('')}`}${k?list.map(liveRow).join(''):''}<p class="note">${t('liveSrc')}</p></div>`}
+ return `<div class="card live" style="margin-bottom:16px"><h3>${on?'<i class="dot"></i> '+t('liveT'):t('liveToday')}${k?'':''}</h3>${k?'':`${[...new Set(list.map(e=>e.k))].map(kk=>`<p class="sub" style="margin:10px 0 2px;font-weight:600">${esc(lgName(kk))}</p>${list.filter(e=>e.k===kk).map(liveRow).join('')}`).join('')}`}${k?list.map(liveRow).join(''):''}<p class="note">${t('liveSrc')} · ${t('mfUpd')} ${LIVE_AT?new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(LIVE_AT)):'—'}${on?' · '+t('liveEvery'):''}</p></div>`}
 function liveUI(){
  const k=location.hash.slice(1)||'home',ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))&&['home','predict','ucl','laliga','epl','upl','spl','mls'].includes(k))render(true);
  const e=findLive(HERO.h,HERO.a);const cd=document.getElementById('cd'),cl=document.getElementById('cdl');
@@ -1010,6 +1042,12 @@ function liveUI(){
  if(mcState)mcDraw();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const g of document.querySelectorAll('.mball')){const[x,y]=g.dataset.to.split(',');g.style.transition='transform 1s cubic-bezier(.3,.7,.3,1)';g.style.transform=`translate(${x}px,${y}px)`}for(const k in MINI){MINI[k].px=MINI[k].x;MINI[k].py=MINI[k].y}}));
 }
+
+/* мобільне меню розділів */
+document.addEventListener('click',e=>{const b=e.target.closest('.tmenu'),sh=document.getElementById('tsheet');if(!sh)return;
+ if(b){const open=sh.hidden;sh.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
+ if(!sh.hidden&&(e.target.closest('#tsheet a')||!e.target.closest('#tsheet'))){sh.hidden=true;const m=document.querySelector('.tmenu');if(m)m.setAttribute('aria-expanded','false')}});
+addEventListener('hashchange',()=>setTimeout(()=>{const a=document.querySelector('#tabs a[aria-current=page]');if(a)a.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},60));
 
 /* ---------- Поділитися + сповіщення ---------- */
 const SHARE_URL='https://www.goalpulse.com.ua/';
@@ -1027,6 +1065,13 @@ function shareText(kind,id){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const[kind,id]=b.dataset.share.split('|');const tx=shareText(kind,id);if(tx)gpShare(tx,kind==='pred'?'#predict':kind==='squad'?'#fantasy':'')});
 let goalAlerts=true;try{goalAlerts=localStorage.getItem('gAlerts')!=='0'}catch(e){}
 const PREVG={};
+const PREVS={};
+function stateCheck(list){for(const e of list){const p=PREVS[e.id];PREVS[e.id]=e.state;if(!p||p===e.state||!goalAlerts)continue;
+ const hr=ruTeam(e.home),ar=ruTeam(e.away),inPM=PM.some(m=>(m.h===hr&&m.a===ar)),mineT=fav&&(hr===fav||ar===fav);if(!inPM&&!mineT)continue;
+ const nmH=esc(hr?X(hr):e.home),nmA=esc(ar?X(ar):e.away);
+ if(p==='pre'&&e.state==='in')toast(`<b>🔔 ${t('nStart')}</b><div>${hr?badge(hr):''}${nmH} — ${nmA}${ar?badge(ar):''}</div>`,'goal'+(mineT?' fav':''));
+ else if(p==='in'&&e.state==='post')toast(`<b>🏁 ${t('nEnd')}</b><div>${nmH} <b>${esc(e.hs)}:${esc(e.as)}</b> ${nmA}</div>`,'goal'+(mineT?' fav':''));
+ try{if(mineT&&navigator.vibrate)navigator.vibrate([150,80,150])}catch(x){}}}
 function goalCheck(list){for(const e of list){if(e.state==='pre')continue;const h=+e.hs||0,a=+e.as||0,p=PREVG[e.id];PREVG[e.id]=[h,a];
   if(!p||e.state!=='in'||!goalAlerts)continue;if(h>p[0]||a>p[1]){const hr=ruTeam(e.home),ar=ruTeam(e.away),who=h>p[0]?(hr||e.home):(ar||e.away);const mine_=fav&&(hr===fav||ar===fav);
    toast(`<b>⚽ ${t('gGoal')}</b> ${badge(who)}${esc(X(who))}<div>${esc(hr?X(hr):e.home)} <b>${h}:${a}</b> ${esc(ar?X(ar):e.away)} · ${esc(e.clock)}</div>`,'goal'+(mine_?' fav':''));
@@ -1095,7 +1140,7 @@ const pnm=n=>REVN[n]?X(REVN[n]):n;
 async function mcOpen(k,id,lgn){clubState=null;clubDraw();mcState={k,id,lgn:lgn||'',data:null,err:false,sel:null,tab:'field',flt:'all',last:false,pi:null};mcDraw();await mcLoad()}
 async function mcLoad(){if(!mcState)return;const{k,id}=mcState;clearTimeout(mcTimer);
  try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${LIVE_LG[k]||'all'}/summary?event=${encodeURIComponent(id)}`);if(!r.ok)throw 0;const j=await r.json();if(!mcState||mcState.id!==id)return;mcState.data=mcParse(j);mcState.err=false}catch(e){if(mcState)mcState.err=true}
- mcDraw();if(mcState&&mcState.data&&mcState.data.state!=='post')mcTimer=setTimeout(mcLoad,30000)}
+ mcDraw();if(mcState&&mcState.data&&mcState.data.state!=='post')mcTimer=setTimeout(mcLoad,20000)}
 const LINE=p=>{p=p||'';if(p==='G')return 0;if(/^(LB|RB|CD|LWB|RWB|D|SW)/.test(p))return 1;if(/^DM/.test(p))return 2;if(/^(CM|LM|RM|M)/.test(p))return 3;if(/^AM/.test(p))return 4;return 5};
 const SIDE=p=>{p=p||'';if(/^L/.test(p))return 0;if(/-L$/.test(p))return 1;if(/-R$/.test(p))return 3;if(/^R/.test(p))return 4;return 2};
 function mcParse(j){
@@ -1106,7 +1151,7 @@ function mcParse(j){
  const cs=(comp.competitors||[]);const sc=ha=>{const c=cs.find(x=>x.homeAway===ha);return c?String(c.score??''):''};
  const ev=(j.keyEvents||[]).map(e=>({type:String(e.type&&e.type.text||''),min:String(e.clock&&e.clock.displayValue||''),team:String(e.team&&e.team.displayName||''),who:(e.participants||[]).map(p=>String(p.athlete&&p.athlete.displayName||''))})).filter(e=>/Goal|Card|Substitution|Penalty/i.test(e.type));
  const fouls=[];const cm=j.commentary||[];for(let i=0;i<cm.length;i++){const m=/^Foul by (.+?) \((.+?)\)\./.exec(cm[i].text||'');if(!m)continue;let vic='';for(const d of[-1,1]){const o=cm[i+d];const v=o&&/^(.+?) \((.+?)\) wins a free kick/.exec(o.text||'');if(v&&v[2]!==m[2]){vic=v[1];break}}fouls.push({min:String(cm[i].time&&cm[i].time.displayValue||''),by:m[1],team:m[2],on:vic})}
- const ptype=s=>/own goal/i.test(s)?'goal':/^goal/i.test(s)?'goal':/on target|saved/i.test(s)?'son':/off target|miss|post|bar/i.test(s)?'soff':/blocked/i.test(s)?'blk':/foul/i.test(s)?'foul':/corner/i.test(s)?'cor':/offside/i.test(s)?'off':/yellow/i.test(s)?'yel':/red card/i.test(s)?'red':/hand/i.test(s)?'hand':'';
+ const ptype=s=>/own goal/i.test(s)?'goal':/^goal/i.test(s)?'goal':/saved/i.test(s)?'sav':/on target/i.test(s)?'son':/off target|miss|post|bar/i.test(s)?'soff':/blocked/i.test(s)?'blk':/foul/i.test(s)?'foul':/corner/i.test(s)?'cor':/offside/i.test(s)?'off':/yellow/i.test(s)?'yel':/red card/i.test(s)?'red':/hand/i.test(s)?'hand':'';
  const plays=[];for(const c of cm){const pl=c.play;if(!pl||pl.fieldPositionX==null)continue;const ty=ptype(pl.type&&pl.type.text||'');if(!ty)continue;const tx=String(pl.text||c.text||'');const who=/([^().,!]+?) \(([^()]+)\)/.exec(tx.replace(/^(Goal!|Foul by|Attempt \w+\.|Corner,\s*[^.]+\.\s*Conceded by|Offside,\s*[^.]+\.)\s*/,''));
   plays.push({ty,min:String(pl.clock&&pl.clock.displayValue||c.time&&c.time.displayValue||''),sec:+(pl.clock&&pl.clock.value||0),team:String(pl.team&&pl.team.displayName||''),who:who?who[1].trim():'',x:+pl.fieldPositionX,y:+pl.fieldPositionY,x2:pl.fieldPosition2X!=null?+pl.fieldPosition2X:null,y2:pl.fieldPosition2Y!=null?+pl.fieldPosition2Y:null})}
  plays.sort((a,b)=>a.sec-b.sec);
@@ -1161,35 +1206,30 @@ function mcDraw(){
   ${body}<p class="note">ESPN</p></div></div>`;
  const b=el.querySelector('#mfball');if(b&&mcState.bnext){const[nx,ny]=mcState.bnext;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='transform .9s cubic-bezier(.3,.7,.3,1)';b.style.transform=`translate(${nx}px,${ny}px)`}));mcState.bprev=mcState.bnext}}
 const nmTg=(r,n)=>r?X(r):n;
+const MFE={goal:'⚽',son:'⚽',soff:'⚽',sav:'🧤',blk:'🛡️',cor:'🚩',yel:'🟨',red:'🟥',foul:'⚠️',hand:'⚠️',off:'🚫'};
 function miniField(d){
  const hn=d.home?d.home.name:'',an=d.away?d.away.name:'';const col=n=>{const r=ruTeam(n);return r&&COL[r]?COL[r]:null};
  let hc=(col(hn)||['#1f8a5a'])[0],ac=(col(an)||['#2f6fb5'])[0];if(/^#fff/i.test(hc))hc='#e8e8e8';if(/^#fff/i.test(ac))ac='#e8e8e8';
- const F={all:()=>true,shots:p=>/goal|son|soff|blk/.test(p.ty),fouls:p=>/foul|yel|red|hand/.test(p.ty),set:p=>/cor|off/.test(p.ty)};
+ const F={all:()=>true,shots:p=>/goal|son|soff|blk|sav/.test(p.ty),fouls:p=>/foul|yel|red|hand/.test(p.ty),set:p=>/cor|off/.test(p.ty)};
  const maxS=d.plays.length?d.plays[d.plays.length-1].sec:0;
  const list=d.plays.filter(F[mcState.flt]||F.all).filter(p=>!mcState.last||p.sec>=maxS-900);
  const W=105,H=68,pos=p=>{const home=p.team===hn;let x=p.x/100*W,y=p.y/100*H,x2=p.x2!=null?p.x2/100*W:null,y2=p.y2!=null?p.y2/100*H:null;if(!home){x=W-x;y=H-y;if(x2!=null){x2=W-x2;y2=H-y2}}return{x,y,x2,y2,home}};
  const last=list[list.length-1],pi=mcState.pi!=null&&list[mcState.pi]?mcState.pi:list.length-1,cur=list[pi];
  const mk=(p,i)=>{const{x,y,x2,y2,home}=pos(p),c=home?hc:ac,big=i===pi,r=big?2.2:1.5;let g='';
-  if(/goal|son|soff|blk/.test(p.ty)&&x2!=null)g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${p.ty==='goal'?'#ffd400':c}" stroke-width="${p.ty==='goal'?.7:.4}" stroke-dasharray="${p.ty==='soff'?'1 .8':''}" opacity=".9"/>`;
-  if(p.ty==='goal')g+=`<circle cx="${x}" cy="${y}" r="${r+.6}" fill="#fff" stroke="#111" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#111"/>`;
-  else if(p.ty==='son')g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width=".4"/>`;
-  else if(p.ty==='soff')g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width=".6"/>`;
-  else if(p.ty==='blk')g+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}" stroke="#fff" stroke-width=".3"/>`;
-  else if(p.ty==='foul'||p.ty==='hand')g+=`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}" stroke="${c}" stroke-width="${big?.9:.6}" stroke-linecap="round"/>`;
-  else if(p.ty==='yel'||p.ty==='red')g+=`<rect x="${x-1}" y="${y-1.4}" width="2" height="2.8" rx=".3" fill="${p.ty==='yel'?'#f5c400':'#d62828'}" stroke="#111" stroke-width=".2"/>`;
-  else if(p.ty==='cor')g+=`<path d="M${x} ${y-r}L${x+r} ${y+r}L${x-r} ${y+r}Z" fill="${c}" stroke="#fff" stroke-width=".3"/>`;
-  else if(p.ty==='off')g+=`<path d="M${x-.4} ${y+r}V${y-r}l${2.2} ${r*.6}l-${2.2} ${r*.6}" fill="${c}" stroke="#fff" stroke-width=".3"/>`;
+  if(/goal|son|soff|blk|sav/.test(p.ty)&&x2!=null)g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${p.ty==='goal'?'#ffd400':c}" stroke-width="${p.ty==='goal'?.7:.4}" stroke-dasharray="${p.ty==='soff'?'1 .8':''}" opacity=".9"/>`;
+  const em=MFE[p.ty]||'•',fs=big?4.6:3.4;
+  g+=`<circle cx="${x}" cy="${y}" r="${fs*.62}" fill="${c}" opacity=".9" stroke="${p.ty==='goal'?'#ffd400':'#fff'}" stroke-width="${p.ty==='goal'?.7:.3}"/><text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" dominant-baseline="central"${p.ty==='soff'?' opacity=".55"':''}>${em}</text>`;
   if(big)g+=`<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#ffd400" stroke-width=".5" class="pulse"/>`;
   return `<g class="mfp" data-pi="${i}" role="button" tabindex="0">${g}<circle cx="${x}" cy="${y}" r="3.2" fill="transparent"/></g>`};
  const cap=p=>{const{home}=pos(p);return `<span class="mn">${esc(p.min)}</span> <b>${t('pt_'+p.ty)}</b> · ${esc(nmTg(ruTeam(p.team),p.team))}${p.who?' · '+esc(pnm(p.who)):''}`};
  const chips=[['all','mfAll'],['shots','mfShots'],['fouls','mfFouls'],['set','mfSet']];
  return `<div class="pf mff">${chips.map(([v,k])=>`<button type="button" data-mff="${v}" aria-pressed="${mcState.flt===v}">${t(k)}</button>`).join('')}<button type="button" data-mfl aria-pressed="${mcState.last}">${t('mfLast')}</button><button type="button" class="btn sm" data-mfr>${mcState.rep?t('mfStop'):t('mfPlay')}</button></div>
- <div class="mfteams"><span><i style="background:${hc}"></i>${esc(nmTg(ruTeam(hn),hn))} ${t('mfAtt')}</span><span>← <i style="background:${ac}"></i>${esc(nmTg(ruTeam(an),an))}</span></div>
+ <div class="mfteams"><span><i style="background:${hc}"></i>${cur&&cur.team===hn?'🟢 ':''}${esc(nmTg(ruTeam(hn),hn))} ${t('mfAtt')}</span><span>← <i style="background:${ac}"></i>${cur&&cur.team===an?'🟢 ':''}${esc(nmTg(ruTeam(an),an))}</span></div>${(()=>{const ps=(d.stats||[]).map(x=>{const k=Object.keys(x.s).find(k=>/possession/i.test(k));return k?parseFloat(x.s[k]):null});if(ps.length<2||ps[0]==null||ps[1]==null)return'';const a=Math.round(ps[0]),b=Math.round(ps[1]);return `<div class="poss" aria-label="${t('mfPoss')} ${a}% – ${b}%"><span>${a}%</span><div><i style="width:${a}%;background:${hc}"></i><i style="width:${b}%;background:${ac}"></i></div><span>${b}%</span></div><p class="sub" style="margin:2px 0 6px;text-align:center">${t('mfPoss')}</p>`})()}
  <svg class="mfield" viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="${t('mf')}"><rect x="-2" y="-2" width="${W+4}" height="${H+4}" fill="#0f5a39"/>${Array.from({length:7},(_,i)=>`<rect x="${i*15}" y="0" width="7.5" height="${H}" fill="#0c4e31"/>`).join('')}
  <g fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".35"><rect x="0" y="0" width="${W}" height="${H}"/><line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}"/><circle cx="${W/2}" cy="${H/2}" r="9.15"/><rect x="0" y="${H/2-20.16}" width="16.5" height="40.32"/><rect x="0" y="${H/2-9.16}" width="5.5" height="18.32"/><rect x="${W-16.5}" y="${H/2-20.16}" width="16.5" height="40.32"/><rect x="${W-5.5}" y="${H/2-9.16}" width="5.5" height="18.32"/><rect x="-1.5" y="${H/2-3.66}" width="1.5" height="7.32" stroke-width=".5"/><rect x="${W}" y="${H/2-3.66}" width="1.5" height="7.32" stroke-width=".5"/></g>
- ${list.map(mk).join('')}${cur?(()=>{const q=pos(cur);const bx=q.x2!=null&&/goal|son|soff|blk/.test(cur.ty)?q.x2:q.x,by=q.x2!=null&&/goal|son|soff|blk/.test(cur.ty)?q.y2:q.y;mcState.bnext=[bx,by];return `<g id="mfball" style="transform:translate(${(mcState.bprev||[bx,by])[0]}px,${(mcState.bprev||[bx,by])[1]}px)"><circle r="2.4" fill="#fff" stroke="#111" stroke-width=".35"/><path d="M0 -1.1L1.05 -.35L.65 .9H-.65L-1.05 -.35Z" fill="#111"/><path d="M0 -1.1V-2.4M1.05 -.35L2.3 -.75M.65 .9L1.4 1.95M-.65 .9L-1.4 1.95M-1.05 -.35L-2.3 -.75" stroke="#111" stroke-width=".3"/></g>`})():''}</svg>
+ ${list.map(mk).join('')}${cur?(()=>{const q=pos(cur);const bx=q.x2!=null&&/goal|son|soff|blk|sav/.test(cur.ty)?q.x2:q.x,by=q.x2!=null&&/goal|son|soff|blk|sav/.test(cur.ty)?q.y2:q.y;mcState.bnext=[bx,by];return `<g id="mfball" style="transform:translate(${(mcState.bprev||[bx,by])[0]}px,${(mcState.bprev||[bx,by])[1]}px)"><circle r="2.4" fill="#fff" stroke="#111" stroke-width=".35"/><path d="M0 -1.1L1.05 -.35L.65 .9H-.65L-1.05 -.35Z" fill="#111"/><path d="M0 -1.1V-2.4M1.05 -.35L2.3 -.75M.65 .9L1.4 1.95M-.65 .9L-1.4 1.95M-1.05 -.35L-2.3 -.75" stroke="#111" stroke-width=".3"/></g>`})():''}</svg>
  <div class="mfcap">${cur?`<p class="sub" style="margin:0 0 2px">${cur===last?t('mfNow'):''}</p><div>${cap(cur)}</div>`:`<p class="sub">${t('mfNone')}</p>`}</div>
- <div class="mfleg"><span><svg viewBox="-3 -3 6 6"><circle r="2" fill="#fff" stroke="#111"/></svg>${t('pt_goal')}</span><span><svg viewBox="-3 -3 6 6"><circle r="2" fill="currentColor"/></svg>${t('pt_son')}</span><span><svg viewBox="-3 -3 6 6"><circle r="2" fill="none" stroke="currentColor"/></svg>${t('pt_soff')}</span><span><svg viewBox="-3 -3 6 6"><rect x="-2" y="-2" width="4" height="4" fill="currentColor"/></svg>${t('pt_blk')}</span><span><svg viewBox="-3 -3 6 6"><path d="M-2 -2L2 2M2 -2L-2 2" stroke="currentColor"/></svg>${t('pt_foul')}</span><span><svg viewBox="-3 -3 6 6"><path d="M0 -2L2 2L-2 2Z" fill="currentColor"/></svg>${t('pt_cor')}</span></div>
+ <div class="mfleg"><span>🟢 ${t('pt_poss')}</span>${['goal','son','sav','blk','cor','yel','red','foul','off'].map(k=>`<span>${MFE[k]} ${t('pt_'+k)}</span>`).join('')}</div>
  <div class="evs mflist">${list.slice(-8).reverse().map(p=>`<div class="evr${p.team===hn?'':' aw'}" data-pi="${list.indexOf(p)}" role="button" tabindex="0" style="cursor:pointer"><span class="mn">${esc(p.min)}</span><i class="ic"></i><span><b>${t('pt_'+p.ty)}</b> · ${esc(nmTg(ruTeam(p.team),p.team))}${p.who?'<br>'+esc(pnm(p.who)):''}</span></div>`).join('')}</div>
  <p class="note">${t('mfTap')} ${t('mfHow')}</p>`}
 function mcPlayer(d){const s=mcState.sel;if(!s)return'';const T=[d.home,d.away].find(x=>x&&x.name===s.team);const p=T&&T.pl.find(x=>x.name===s.name);if(!p)return'';
@@ -1288,7 +1328,6 @@ if(window.GP_SB)liveLoad();
  }catch(e){clearTimeout(tmo);goLocal()}
 })();
 }
-
 
 </script>
 </body>
