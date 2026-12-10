@@ -1287,6 +1287,7 @@ async function sbLoadPublic(){
 let VS=null;const VID=(()=>{try{let v=localStorage.getItem('gpVid');if(!/^[a-z0-9]{16,40}$/.test(v||'')){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,24);localStorage.setItem('gpVid',v)}return v}catch(e){return''}})();
 const ABC='https://abacus.jasoncameron.dev',ABN='goalpulse-com-ua';
 async function abc(op,key){try{const r=await fetch(`${ABC}/${op}/${ABN}/${key}`);if(r.status===404)return 0;if(!r.ok)return null;const j=await r.json();return Number.isFinite(+j.value)?+j.value:null}catch(e){return null}}
+(()=>{try{const r=new URLSearchParams(location.search).get('ref');if(!r||!/^[a-z0-9_-]{2,30}$/i.test(r))return;const key='gpRef_'+r.toLowerCase();if(localStorage.getItem(key))return;localStorage.setItem(key,'1');fetch('https://abacus.jasoncameron.dev/hit/goalpulse-com-ua/ref-'+r.toLowerCase()).catch(()=>{})}catch(e){}})();
 async function visitPing(){if(!SB||!VID)return;
  try{await SB.rpc('gp_visit',{p_vid:VID});const{data,error}=await SB.rpc('gp_stats');if(!error&&data&&typeof data==='object'){VS=data;vsDraw();return}}catch(e){}
  // запасний варіант без налаштувань у Supabase: лічильник abacus (один раз на пристрій) + кількість акаунтів
