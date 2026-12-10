@@ -1136,7 +1136,7 @@ function chrome(){
  qi.placeholder=t('find');qi.setAttribute('aria-label',t('find'));
  document.getElementById('foot').textContent=t('foot');
  const H=HERO,p=H.pr;
- document.getElementById('board').innerHTML=`<div class="lab"><span>${esc(L(H.lg))}</span><span>${t('today')}, ${new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(H.ko))} · ${esc(X(H.where))}</span></div>
+ document.getElementById('board').innerHTML=`<div class="lab"><span>${esc(L(H.lg))}</span><span>${(()=>{const kd=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(x)),dd=Math.round((Date.parse(kd(H.ko))-Date.parse(kd(Date.now())))/864e5);return dd===0?t('today'):dd===1?({ru:'Завтра',uk:'Завтра',en:'Tomorrow'})[lang]:dd===-1?({ru:'Вчера',uk:'Учора',en:'Yesterday'})[lang]:new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'long'}).format(new Date(H.ko))})()}, ${new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(H.ko))} · ${esc(X(H.where))}</span></div>
   <div class="vs"><div class="team">${badge(H.h)}<b>${esc(X(H.h))}</b></div><div class="clock"><small id="cdl">${t('kick')}</small><div class="num" id="cd">--:--:--</div></div><div class="team">${badge(H.a)}<b>${esc(X(H.a))}</b></div></div>
   ${p?oddsBar(p,H.h,H.a):''}<p class="osrc">${t('opta')}</p><p class="foot">${esc(L(H.foot))}</p><div class="cta"><a href="#predict">${t('cta')}</a></div>`;
  for(const b of document.querySelectorAll('#lng button'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
