@@ -1,15 +1,81 @@
 {
   "name": "GoalPulse",
   "short_name": "GoalPulse",
-  "description": "Футбол: рахунки наживо, таблиці, прогнози і фентезі",
-  "start_url": "./",
-  "scope": "./",
+  "description": "GoalPulse — футбол українською: рахунки наживо, таблиці ЛЧ, АПЛ, Ла Ліги й УПЛ, прогнози з друзями, фентезі, вікторина та ігри.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#07170f",
   "theme_color": "#0f5a39",
   "lang": "uk",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-any-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-any-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "orientation": "portrait",
+  "categories": [
+    "sports",
+    "entertainment"
+  ],
+  "shortcuts": [
+    {
+      "name": "Прогнози",
+      "url": "/#predict",
+      "icons": [
+        {
+          "src": "icon-any-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Фентезі",
+      "url": "/#fantasy",
+      "icons": [
+        {
+          "src": "icon-any-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "store/shot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Головна"
+    },
+    {
+      "src": "store/shot-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Прогнози"
+    }
   ]
 }
