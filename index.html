@@ -1221,7 +1221,17 @@ async function sbLoadPublic(){
  rer();if(location.hash==='#fantasy')render(true);
 }
 let VS=null;const VID=(()=>{try{let v=localStorage.getItem('gpVid');if(!/^[a-z0-9]{16,40}$/.test(v||'')){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,24);localStorage.setItem('gpVid',v)}return v}catch(e){return''}})();
-async function visitPing(){if(!SB||!VID)return;try{await SB.rpc('gp_visit',{p_vid:VID})}catch(e){}try{const{data,error}=await SB.rpc('gp_stats');if(!error&&data&&typeof data==='object')VS=data}catch(e){}vsDraw()}
+const ABC='https://abacus.jasoncameron.dev',ABN='goalpulse-com-ua';
+async function abc(op,key){try{const r=await fetch(`${ABC}/${op}/${ABN}/${key}`);if(r.status===404)return 0;if(!r.ok)return null;const j=await r.json();return Number.isFinite(+j.value)?+j.value:null}catch(e){return null}}
+async function visitPing(){if(!SB||!VID)return;
+ try{await SB.rpc('gp_visit',{p_vid:VID});const{data,error}=await SB.rpc('gp_stats');if(!error&&data&&typeof data==='object'){VS=data;vsDraw();return}}catch(e){}
+ // запасний варіант без налаштувань у Supabase: лічильник abacus (один раз на пристрій) + кількість акаунтів
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}},day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date());
+ const total=ls('gpVc')?await abc('get','visitors'):await abc('hit','visitors');if(total!=null)ls('gpVc','1');
+ let regdev=null;if(sbUser&&!ls('gpVr')){regdev=await abc('hit','regdev');if(regdev!=null)ls('gpVr','1')}else regdev=await abc('get','regdev');
+ const dk='d'+day.replace(/-/g,''),dayN=ls('gpVd')===day?await abc('get',dk):await abc('hit',dk);if(dayN!=null)ls('gpVd',day);
+ let reg=null;try{const r=await SB.from('profiles').select('id',{count:'exact',head:true});if(!r.error)reg=r.count}catch(e){}
+ if(total==null&&reg==null)return;VS={total:total||0,reg:reg||0,guests:Math.max(0,(total||0)-(regdev||0)),day:dayN||0};vsDraw()}
 function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=document.getElementById('vstat');if(!VS){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='vstat';el.className='wrap vstat';f.appendChild(el)}const n=v=>new Intl.NumberFormat(LOC[lang]).format(+v||0);
  el.innerHTML=`<span>👥 ${t('vsAll')}: <b>${n(VS.total)}</b></span><span>✅ ${t('vsReg')}: <b>${n(VS.reg)}</b></span><span>👤 ${t('vsGuest')}: <b>${n(VS.guests)}</b></span><span>🕐 ${t('vsDay')}: <b>${n(VS.day)}</b></span>`}
