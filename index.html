@@ -471,6 +471,7 @@ main.pgin{animation:pgin .28s ease-out}
 .ppsw{position:absolute;left:60%;width:25%;top:0;bottom:0;background:rgba(33,163,91,.25);border-left:2px dashed rgba(33,163,91,.8);border-right:2px dashed rgba(33,163,91,.8)}
 .ppow small{display:block;margin-top:6px;opacity:.7;font-size:12px;line-height:1.35}.pplast{text-align:center;margin:8px 0 0;font-size:14px}
 .pkp,.pball{transform-origin:0 0!important;transform-box:view-box}
+.qzday{font-size:13px;font-weight:600;opacity:.65;margin-left:6px}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -1653,7 +1654,7 @@ function qDraw(){let el=document.getElementById('qzm');if(!qS){if(el)el.remove()
  :`<p class="qnum">${t('qzQ')} ${i+1}/${n}</p><h4 class="qq">${esc(qText(cur))}</h4><div class="qopts">${cur.opts.map((o,k)=>`<button type="button" class="qo ${shown?(o===cur.a?'ok':k===ans?'no':''):''}" data-qa="${k}"${shown?' disabled':''}>${esc(qOpt(cur,o))}</button>`).join('')}</div>
   ${shown?`<div style="display:flex;justify-content:center;margin-top:14px"><button type="button" class="btn sm" data-qnext>${!done?t('penNext')+' ▶':t('qzRes')+' 🏁'}</button></div>`:''}`;
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('qzT')}"><div class="abox mcbox qzbox"><button type="button" class="ax" data-qzx aria-label="${t('aClose')}">✕</button>
- <h3 style="margin-top:0">🧠 ${t('qzT')}</h3><p class="sub" style="margin:0 0 10px">${t('qzRules')}</p><div class="qprog">${prog}</div>${body}</div></div>`}
+ <h3 style="margin-top:0">🧠 ${t('qzT')} <small class="qzday">${new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long',timeZone:'Europe/Kyiv'}).format(new Date(qS.day+'T12:00:00Z'))}</small></h3><p class="sub" style="margin:0 0 10px">${t('qzRules')}</p><div class="qprog">${prog}</div>${body}</div></div>`}
 document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-quiz]')){qOpen();return}if(!qS)return;
  if(T.closest('[data-qzx]')||(T.classList.contains('amod')&&T.closest('#qzm'))){qS=null;qDraw();achCheck();return}
  const a=T.closest('[data-qa]');if(a){const i=qS.a.length;if(i>=qS.qs.length)return;qS.a.push(+a.dataset.qa);qS.view=i;qSave();const ok=qS.qs[i].opts[+a.dataset.qa]===qS.qs[i].a;if(ok)bump('qzRight');if(navigator.vibrate)navigator.vibrate(ok?30:[20,40,20]);
@@ -1662,6 +1663,8 @@ document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-quiz]
  const sh=T.closest('[data-qzshare]');if(sh){e.stopPropagation();gpShare(sh.dataset.qzshare)}},true);
 document.addEventListener('keydown',e=>{if(qS&&e.key==='Escape'){qS=null;qDraw()}});
 // серія днів поспіль
+// новий день, поки сайт/додаток відкритий → перезавантажити, щоб оновилися вікторина, «Вгадай футболіста» й дані
+(()=>{const d0=gDay();const chk=()=>{if(document.visibilityState==='visible'&&gDay()!==d0)location.reload()};document.addEventListener('visibilitychange',chk);setInterval(chk,60000)})();
 var STK=(()=>{const day=gDay();let s={last:'',n:0,best:0};try{const x=JSON.parse(localStorage.getItem('gpStreak')||'null');if(x&&typeof x.n==='number')s=x}catch(e){}
  if(s.last!==day){const y=new Date(Date.parse(day+'T12:00:00Z')-864e5).toISOString().slice(0,10);s.n=s.last===y?s.n+1:1;s.last=day;s.best=Math.max(s.best||0,s.n);try{localStorage.setItem('gpStreak',JSON.stringify(s))}catch(e){}}return s})();
 let achS=0;function achOpen(){achS=1;achDraw()}
