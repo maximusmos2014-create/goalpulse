@@ -69,7 +69,7 @@ button,input,select{font:inherit}
     <g fill="none" stroke="#fff" stroke-width="4"><rect x="40" y="30" width="1120" height="440"/><line x1="600" y1="30" x2="600" y2="470"/><circle cx="600" cy="250" r="80"/><rect x="40" y="130" width="150" height="240"/><rect x="1010" y="130" width="150" height="240"/><rect x="40" y="195" width="55" height="110"/><rect x="1105" y="195" width="55" height="110"/></g>
   </svg>
   <div class="wrap">
-    <div class="top"><h1>Goal<span style="color:#ff6a4a">Pulse</span></h1><div class="lng" id="lng" role="group" aria-label="Language"><button data-lang="uk">УКР</button><button data-lang="en">ENG</button><button data-lang="ru">РУС</button></div><p id="asof"></p></div>
+    <div class="top"><h1>Goal<span style="color:#ff6a4a">Pulse</span></h1><div class="lng" id="lng" role="group" aria-label="Language"><button data-lang="uk">УКР</button><button data-lang="en">ENG</button></div><p id="asof"></p></div>
     <div class="board" aria-live="polite" id="board"></div>
   </div>
 </header>
@@ -629,7 +629,7 @@ let theme='';try{theme=localStorage.getItem('theme')||''}catch(e){}if(theme)docu
 const applyTheme=()=>{const r=document.documentElement;if(theme)r.dataset.theme=theme;else delete r.dataset.theme;const b=document.getElementById('thm');if(b){const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?t('thLight'):t('thDark'));b.title=b.getAttribute('aria-label')}};
 const GOALT={},LASTSC={};let LIVE_AT=0;
 /* ================= Язык / Мова / Language ================= */
-let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('ru')?'ru':(navigator.language||'').startsWith('uk')?'uk':(navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}
+let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}if(lang!=='uk'&&lang!=='en'){lang='uk';try{localStorage.setItem('lang','uk')}catch(e){}}
 const LI={ru:0,uk:1,en:2};
 /* L: текст в трёх языках — строка (рус) или {ru,uk,en} */
 const L=x=>x==null?'':typeof x==='object'&&!Array.isArray(x)?(x[lang]??x.ru??''):String(x);
@@ -1215,7 +1215,7 @@ function chrome(){
 }
 document.getElementById('lng').insertAdjacentHTML('afterend','<button type="button" id="thm" class="thm"></button>');
 document.getElementById('thm').addEventListener('click',()=>{const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;theme=dark?'light':'dark';try{localStorage.setItem('theme',theme)}catch(x){}applyTheme()});
-document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(x){}chrome();render(true)});
+document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(!b)return;lang=b.dataset.lang==='en'?'en':'uk';try{localStorage.setItem('lang',lang)}catch(x){}chrome();render(true)});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){fF.q=e.target.value;fF.n=30;const b=document.getElementById('fpool');if(b)b.innerHTML=fPoolHTML()}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-fcoach]')){const v=e.target.value;fEdit(sq=>{sq.co=v});return}const id=e.target.id;if(id==='flg'){fF.lg=e.target.value;fF.club='';fF.n=40;render(true)}else if(id==='fclub'||id==='fpos'){fF[id==='fclub'?'club':'pos']=e.target.value;fF.n=40;const b=document.getElementById('fpool');if(b)b.innerHTML=fPoolHTML()}});
 document.getElementById('fav').addEventListener('change',e=>{fav=e.target.value;try{localStorage.setItem('fav',fav)}catch(x){};render(true)});
