@@ -1259,7 +1259,7 @@ addEventListener('hashchange',()=>{render();if(goId)goScroll();else scrollTo({to
 
 let timer;
 function tick(){const cd=document.getElementById('cd'),cl=document.getElementById('cdl');if(!cd)return;if(typeof findLive==='function'&&liveOk){const e=findLive(HERO.h,HERO.a);if(e&&e.state!=='pre'){cd.textContent=`${e.hs} : ${e.as}`;cl.textContent=e.state==='in'?liveTxt(e):t('ftS');return}}const s=Math.floor((HERO.ko-Date.now())/1000);
- if(s>0){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;cd.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');cl.textContent=t('kick')}
+ if(s>0){const dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');cd.textContent=dd>0?`${dd}${({ru:'д',uk:'д',en:'d'})[lang]} ${p(h)}:${p(m)}:${p(x)}`:`${p(h)}:${p(m)}:${p(x)}`;cl.textContent=t('kick')}
  else if(s>-7200){cd.textContent='LIVE';cl.textContent=t('live')}else{cd.textContent='FT';cl.textContent=t('ft')}}
 timer=setInterval(tick,1000);
 
