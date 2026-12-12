@@ -1899,6 +1899,7 @@ document.addEventListener('change',e=>{if(SIM&&e.target.matches('[data-simh],[da
 document.addEventListener('keydown',e=>{if(SIM&&e.key==='Escape'){SIM=null;simDraw()}});
 
 // ===== 💎 Преміум: 3 плани (💙 Basic $5 · 💜 Pro $10 · 👑 Ultra $20) =====
+/* ПЛАН ВІДКРИТТЯ (коли Максим скаже «відкривай»): gpNew() → для всіх true (симулятор, нові ігри, «Зараз на полі», «Головне за сьогодні», новий вигляд головної, ачівки, «Рев стадіону» й «Нічний стадіон» — безкоштовно); у преміумі лишаються лише преміум-функції; фентезі — один спільний лідерборд, у ньому всім бюджет 100, а 150 монет — лише в окремому VIP-турнірі. */
 var PREM_LAUNCH=false;// false — преміум приховано, усі функції безкоштовні; true — показати плани й ціни
 var realTier=()=>+(window.GP_TIER||0);var pmShow=()=>PREM_LAUNCH||realTier()>0;var gpTier=()=>realTier();// преміум-функції лише для власників преміумуvar gpPrem=()=>gpTier()>=1;
 const TIERS=[null,{ic:'💙',n:'Basic',p:5,c:'#2f8cff'},{ic:'💜',n:'Pro',p:10,c:'#8b5cf6'},{ic:'👑',n:'Ultra',p:20,c:'#e0a800'}];
