@@ -1816,27 +1816,17 @@ document.addEventListener('keydown',e=>{if(SIM&&e.key==='Escape'){SIM=null;simDr
 
 // ===== 💎 Преміум-хаб: звуки голу, теми, теплова карта (відкриються після запуску оплати) =====
 var gpPrem=()=>window.GP_PREMIUM===true;// стане true лише після перевіреної оплати (Supabase), зараз — ніколи
-let PMC={snd:'stadium',sndOn:false,theme:''};try{Object.assign(PMC,JSON.parse(localStorage.getItem('gpPrem')||'{}'))}catch(e){}
+let PMC={snd:'roar',sndOn:false,theme:''};try{Object.assign(PMC,JSON.parse(localStorage.getItem('gpPrem')||'{}'))}catch(e){}
 const pmSave=()=>{try{localStorage.setItem('gpPrem',JSON.stringify(PMC))}catch(e){}};
 let ACX=null;const acx=()=>{try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}return ACX};
 function sNoise(c,t0,dur,f,q,peak){const n=c.sampleRate*dur,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(bp).connect(g).connect(c.destination);s.start(t0);s.stop(t0+dur)}
 function sTone(c,t0,dur,f,type,peak,f2){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+.03);g.gain.setValueAtTime(peak,t0+dur*.8);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+.05)}
-const SNDS={
- stadium:c=>{const t=c.currentTime;sNoise(c,t,3.2,700,.6,.5);sNoise(c,t+.2,3,1800,.8,.25);sNoise(c,t+.1,2.8,350,.5,.35)},
- horn:c=>{const t=c.currentTime;[0,.55,1.1].forEach((d,i)=>{sTone(c,t+d,i===2?1:.4,330,'sawtooth',.18);sTone(c,t+d,i===2?1:.4,415,'sawtooth',.12)})},
- whistle:c=>{const t=c.currentTime;[[0,.25],[.35,.25],[.75,.9]].forEach(([d,l])=>{const o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();o.frequency.value=2900;lfo.frequency.value=38;lg.gain.value=180;lfo.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.02);g.gain.setValueAtTime(.2,t+d+l-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g).connect(c.destination);o.start(t+d);lfo.start(t+d);o.stop(t+d+l);lfo.stop(t+d+l)})},
- fanfare:c=>{const t=c.currentTime;[[523,0,.18],[659,.18,.18],[784,.36,.18],[1047,.56,.9]].forEach(([f,d,l])=>{sTone(c,t+d,l,f,'square',.09);sTone(c,t+d,l,f*1.005,'sawtooth',.06)})},
- drums:c=>{const t=c.currentTime;[0,.3,.6,.75,.9,1.2,1.5,1.65,1.8].forEach(d=>{sTone(c,t+d,.22,140,'sine',.7,45);sNoise(c,t+d,.08,1200,1,.15)})},
- commGol:c=>{SNDS.stadium(c);gpSay(['¡Goooooool!','¡Gol, gol, gol, gol, gol!','¡Golazo!'],'es')},
- ankara:c=>{SNDS.stadium(c);gpSay(['Ankara Messi, Ankara Messi, Ankara Messi!','¡Gooooool! ¡Gol, gol, gol!'],'es')},
- siu:c=>{const t=c.currentTime;sNoise(c,t,1,2400,3,.25);[150,180,205,235,260,120].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),bp=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*1.25,t+.35);o.frequency.exponentialRampToValueAtTime(f,t+2.6);bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(2300,t+.35);bp.frequency.exponentialRampToValueAtTime(380,t+.75);g.gain.setValueAtTime(.0001,t+.3+i*.02);g.gain.exponentialRampToValueAtTime(.16,t+.45);g.gain.setValueAtTime(.16,t+2.3);g.gain.exponentialRampToValueAtTime(.0001,t+2.9);o.connect(bp).connect(g).connect(c.destination);o.start(t+.3);o.stop(t+3)});sNoise(c,t+.3,2.8,500,.5,.3)},
- custom:()=>{let d=null;try{d=localStorage.getItem('gpSndFile')}catch(e){}if(d){try{const a=new Audio(d);a.play().catch(()=>{})}catch(e){}}},
- goooal:c=>{const t=c.currentTime;sTone(c,t,1.6,180,'sawtooth',.12,420);sTone(c,t,1.6,182,'square',.06,424);sNoise(c,t+.4,2.6,800,.6,.45)}};
-function gpSay(parts,lg){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const vs=S.getVoices(),v=vs.find(x=>/^es[-_]/i.test(x.lang)&&/male|jorge|diego|juan|carlos|pablo/i.test(x.name))||vs.find(x=>/^es[-_]/i.test(x.lang));
- parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=i===0?.85:1.15;u.pitch=1.25;u.volume=1;S.speak(u)})}catch(e){}}
-try{speechSynthesis.getVoices()}catch(e){}
-const SNDN={stadium:['Рев стадиона','Рев стадіону','Stadium roar'],horn:['Фанатская дудка','Фанатська дудка','Fan horn'],whistle:['Свисток судьи','Свисток судді','Ref’s whistle'],fanfare:['Фанфары','Фанфари','Fanfare'],drums:['Барабаны ультрас','Барабани ультрас','Ultras drums'],goooal:['ГООООЛ!','ГООООЛ!','GOOOAL!'],commGol:['🎙️ Комментатор: гол-гол-гол!','🎙️ Коментатор: гол-гол-гол!','🎙️ Commentator: gol-gol-gol!'],ankara:['🎙️ «Ankara Messi!»','🎙️ «Ankara Messi!»','🎙️ “Ankara Messi!”'],siu:['🏟️ Трибуны: «Сиииуууу!»','🏟️ Трибуни: «Сііііуууу!»','🏟️ Crowd: “Siiiuuuu!”'],custom:['📁 Мой звук','📁 Мій звук','📁 My sound']};
-const gpPlay=k=>{const c=acx();if(c&&SNDS[k])SNDS[k](c)};
+const SNDF=['roar','gol','horn','barsa','applause'],SNDA={};
+const SNDS=Object.fromEntries(SNDF.map(k=>[k,()=>{try{const a=SNDA[k]||(SNDA[k]=new Audio('snd/'+k+'.mp3'));a.currentTime=0;a.play().catch(()=>{})}catch(e){}}]));
+SNDS.custom=()=>{let d=null;try{d=localStorage.getItem('gpSndFile')}catch(e){}if(d){try{const a=new Audio(d);a.play().catch(()=>{})}catch(e){}}};
+const SNDN={roar:['🏟️ Рев стадиона после гола','🏟️ Рев стадіону після голу','🏟️ Stadium roar after a goal'],gol:['📣 Трибуны: «ГОООЛ!»','📣 Трибуни: «ГОООЛ!»','📣 Crowd: “GOOOL!”'],horn:['📯 Сирена гола + рёв','📯 Сирена голу + рев','📯 Goal horn + roar'],barsa:['🥁 Барабаны и «Бар-са!»','🥁 Барабани й «Бар-са!»','🥁 Drums and “Bar-ça!”'],applause:['👏 Овации трибун','👏 Овації трибун','👏 Standing ovation'],custom:['📁 Мой звук','📁 Мій звук','📁 My sound']};
+if(!SNDS[PMC.snd])PMC.snd='roar';
+const gpPlay=k=>{if(SNDS[k])SNDS[k]()};
 window.gpGoalSound=mine=>{if(gpPrem()&&PMC.sndOn&&mine)gpPlay(PMC.snd)};
 const PTH={gold:['Золото чемпиона','Золото чемпіона','Champion gold','#c9a227','#1a1405'],night:['Ночной стадион','Нічний стадіон','Night stadium','#5fb8ff','#050b1a'],neon:['Неон','Неон','Neon','#ff3dbb','#12051a'],club:['Цвета моей команды','Кольори моєї команди','My club colours','','']};
 function ptApply(k){const r=document.documentElement;if(!k){delete r.dataset.ptheme;r.style.removeProperty('--pc1');r.style.removeProperty('--pc2');return}r.dataset.ptheme=k;
