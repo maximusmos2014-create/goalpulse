@@ -507,6 +507,7 @@ html[data-ptheme=gold]{--pa:#c9a227;--bg:light-dark(#fbf7ea,#14100a);--card:ligh
 html[data-ptheme=night]{--pa:#4aa8ff;--bg:light-dark(#eef4ff,#050b1a);--card:light-dark(#fff,#0b1630);--line:light-dark(#d7e3f7,#1b2b4f)}
 html[data-ptheme=neon]{--pa:#ff3dbb;--bg:light-dark(#fff0fa,#0e0414);--card:light-dark(#fff,#1a0a22);--line:light-dark(#f4cce6,#3b1748)}
 html[data-ptheme=club]{--pa:var(--pc1);--bg:light-dark(color-mix(in srgb,var(--pc2) 8%,#fff),color-mix(in srgb,var(--pc2) 22%,#05080f));--card:light-dark(#fff,color-mix(in srgb,var(--pc1) 12%,#0b0f18));--line:light-dark(color-mix(in srgb,var(--pc1) 22%,#fff),color-mix(in srgb,var(--pc1) 30%,#111))}
+.pmbadge{filter:drop-shadow(0 0 4px rgba(123,92,255,.7))}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -985,7 +986,7 @@ function motdCount(){const c={};for(const p of Object.values(all)){const v=p&&p.
 function motdTop(){const c=motdCount(),now=Date.now(),act=m=>m&&!res[m.id]&&(!m.lock||m.lock>now-2.5*36e5);const e=Object.entries(c).filter(([id])=>act(PM.find(x=>x.id===id))).sort((a,b)=>b[1]-a[1]||(PM.find(x=>x.id===a[0]).lock||0)-(PM.find(x=>x.id===b[0]).lock||0))[0];if(!e)return null;const m=PM.find(x=>x.id===e[0]);return m?{m,n:e[1]}:null}
 function points(p){let pts=0,ex=0,ok=0;for(const[id,r]of Object.entries(res)){const x=p&&p[id];if(!x||!Number.isInteger(r.h)||!Number.isInteger(r.a))continue;const rw=r.h>r.a?'1':r.h<r.a?'2':'X';
  if(x.h===r.h&&x.a===r.a){pts+=3;ex++}else if(x.w===rw){pts+=1;ok++}const wn=potmWin(id);if(wn&&x.p&&pEq(x.p,wn.n))pts+=3}return{pts,ex,ok}}
-const nm=id=>id===uid||id==='me'?t('you'):(names[id]||t('fan'));
+const nm=id=>(id===uid||id==='me'?t('you'):(names[id]||t('fan')))+((id===uid?window.GP_PREMIUM:typeof PREM_IDS!=='undefined'&&PREM_IDS.includes(id))?' 💎':'');
 let friends=[];try{friends=JSON.parse(localStorage.getItem('friends')||'[]')}catch(e){}
 let lbMode='all';try{lbMode=localStorage.getItem('lbMode')||'all'}catch(e){}
 const isFriend=id=>id===uid||id==='me'||friends.includes(String(names[id]||'').toLowerCase());
@@ -1301,7 +1302,7 @@ timer=setInterval(tick,1000);
 
 let meName='';
 function acct(){const el=document.getElementById('acct');if(!el)return;
- if(SB){el.innerHTML=sbUser?`<span class="acc">● <b>${esc(meName||(sbUser.email||'').split('@')[0])}</b></span> <button class="btn ghost sm" data-auth="profile">${t('aProfile')}</button> <button class="btn ghost sm" data-auth="out">${t('aOut')}</button>`:`<button class="btn sm" data-auth="in">${t('aBtn')}</button>`;return}
+ if(SB){el.innerHTML=sbUser?`<span class="acc">● <b>${esc(meName||(sbUser.email||'').split('@')[0])}</b>${window.GP_PREMIUM?' <span class="pmbadge" title="Premium">💎</span>':''}</span> <button class="btn ghost sm" data-auth="profile">${t('aProfile')}</button> <button class="btn ghost sm" data-auth="out">${t('aOut')}</button>`:`<button class="btn sm" data-auth="in">${t('aBtn')}</button>`;return}
  el.innerHTML=mode==='db'?`<span class="acc">● ${t('loggedAs')} <b>${esc(meName||t('you'))}</b></span>`:mode==='local'&&window.claude?`<a class="acc" href="https://claude.ai/login">${t('guest')} · ${t('login')} ↗</a>`:''}
 function goLocal(){if(mode==='db')return;mode='local';mine=lsGet(LSK,{});all={me:mine};myPl=lsGet(LSP,[]);acct();render(true)}
 /* ---------- Собственный сайт: вход и база (Supabase) ---------- */
@@ -1344,9 +1345,10 @@ function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=d
  if(!el){el=document.createElement('div');el.id='vstat';el.className='wrap vstat';f.appendChild(el)}const n=v=>new Intl.NumberFormat(LOC[lang]).format(+v||0);
  el.innerHTML=`<span>👥 ${t('vsAll')}: <b>${n(VS.total)}</b></span><span>✅ ${t('vsReg')}: <b>${n(VS.reg)}</b></span><span>👤 ${t('vsGuest')}: <b>${n(VS.guests)}</b></span><span>🕐 ${t('vsDay')}: <b>${n(VS.day)}</b></span>`}
 window.vsDraw=vsDraw;
+var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4'];// Макс, fen1x — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_PREMIUM=!!(u&&PREM_IDS.includes(u.id));try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -1832,6 +1834,7 @@ const PTH={gold:['Золото чемпиона','Золото чемпіона'
 function ptApply(k){const r=document.documentElement;if(!k){delete r.dataset.ptheme;r.style.removeProperty('--pc1');r.style.removeProperty('--pc2');return}r.dataset.ptheme=k;
  if(k==='club'){const c=(fav&&COL[fav])||['#a50044','#004d98'];r.style.setProperty('--pc1',/^#fff/i.test(c[0])?c[1]:c[0]);r.style.setProperty('--pc2',/^#fff/i.test(c[1])?c[0]:c[1])}}
 if(gpPrem()&&PMC.theme)ptApply(PMC.theme);
+window.gpPremApply=()=>{ptApply(gpPrem()&&PMC.theme?PMC.theme:'');if(document.getElementById('pmm'))pmDraw(1)};
 let ptPrevT=0;
 const PMF=[['🔊','pmF_snd'],['🎨','pmF_th'],['🔥','pmF_heat'],['📸','pmF_card'],['💎','pmF_badge'],['🚀','pmF_early']];
 function pmDraw(open){let el=document.getElementById('pmm');if(!open){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='pmm';document.body.appendChild(el)}
