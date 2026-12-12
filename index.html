@@ -1970,6 +1970,7 @@ function pmHint(){const now=Date.now(),up=PM.filter(m=>!res[m.id]&&(!m.lock||m.l
 // 🗳️ Ultra: голосування за наступну функцію
 // Голосування Ultra: щопонеділка автозавдання додає переможця попереднього тижня й ставить нові варіанти
 const VOTE_WK='w50',VOTE=['vA','vB','vC','vD'];
+try{const o=localStorage.getItem('gpVote');if(o&&!localStorage.getItem('gpVoteW')){localStorage.setItem('gpVoteW',JSON.stringify({w:'w50',k:o}));localStorage.removeItem('gpVote')}}catch(e){}// голоси, віддані до переходу на щотижневе голосування, зараховано в w50
 function pmVote(){let my='';try{const v=JSON.parse(localStorage.getItem('gpVoteW')||'{}');my=v.w===VOTE_WK?v.k:''}catch(e){}
  return `<h3 style="margin-top:0">🗳️ ${t('pmVoteT')}</h3><p class="sub">${t('vtAbout')}</p><div class="vts">${VOTE.map(k=>`<button type="button" class="vt${my===k?' on':''}" data-vt="${k}"${my?' disabled':''}><span>${t(k)}</span><b id="vt_${k}"></b></button>`).join('')}</div>${my?`<p class="sub">✅ ${t('vtDone')}</p>`:''}`}
 function vtLoad(){Promise.all(VOTE.map(k=>fetch('https://abacus.jasoncameron.dev/get/goalpulse-com-ua/vote-'+VOTE_WK+'-'+k).then(r=>r.ok?r.json():{value:0}).then(j=>+j.value||0).catch(()=>0))).then(v=>{const s=v.reduce((a,b)=>a+b,0)||1;VOTE.forEach((k,i)=>{const b=document.getElementById('vt_'+k);if(b){b.textContent=Math.round(v[i]/s*100)+'%';b.parentElement.style.setProperty('--w',v[i]/s*100+'%')}})})}
