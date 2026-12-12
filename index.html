@@ -1397,7 +1397,7 @@ function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=d
  if(!el){el=document.createElement('div');el.id='vstat';el.className='wrap vstat';f.appendChild(el)}const n=v=>new Intl.NumberFormat(LOC[lang]).format(+v||0);
  el.innerHTML=`<span>👥 ${t('vsAll')}: <b>${n(VS.total)}</b></span><span>✅ ${t('vsReg')}: <b>${n(VS.reg)}</b></span><span>👤 ${t('vsGuest')}: <b>${n(VS.guests)}</b></span><span>🕐 ${t('vsDay')}: <b>${n(VS.day)}</b></span>`}
 window.vsDraw=vsDraw;
-var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010'];// Макс, fen1x, dok, atllan — преміум назавжди
+var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3'];// Макс, fen1x, dok, atllan, 1utsak — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
  sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.gpPremApply&&gpPremApply()}catch(e){}
