@@ -1826,8 +1826,13 @@ const SNDS={
  whistle:c=>{const t=c.currentTime;[[0,.25],[.35,.25],[.75,.9]].forEach(([d,l])=>{const o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();o.frequency.value=2900;lfo.frequency.value=38;lg.gain.value=180;lfo.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.02);g.gain.setValueAtTime(.2,t+d+l-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g).connect(c.destination);o.start(t+d);lfo.start(t+d);o.stop(t+d+l);lfo.stop(t+d+l)})},
  fanfare:c=>{const t=c.currentTime;[[523,0,.18],[659,.18,.18],[784,.36,.18],[1047,.56,.9]].forEach(([f,d,l])=>{sTone(c,t+d,l,f,'square',.09);sTone(c,t+d,l,f*1.005,'sawtooth',.06)})},
  drums:c=>{const t=c.currentTime;[0,.3,.6,.75,.9,1.2,1.5,1.65,1.8].forEach(d=>{sTone(c,t+d,.22,140,'sine',.7,45);sNoise(c,t+d,.08,1200,1,.15)})},
+ commGol:c=>{SNDS.stadium(c);gpSay(['¡Goooooool!','¡Gol, gol, gol, gol, gol!','¡Golazo!'],'es')},
+ ankara:c=>{SNDS.stadium(c);gpSay(['Ankara Messi, Ankara Messi, Ankara Messi!','¡Gooooool! ¡Gol, gol, gol!'],'es')},
  goooal:c=>{const t=c.currentTime;sTone(c,t,1.6,180,'sawtooth',.12,420);sTone(c,t,1.6,182,'square',.06,424);sNoise(c,t+.4,2.6,800,.6,.45)}};
-const SNDN={stadium:['Рев стадиона','Рев стадіону','Stadium roar'],horn:['Фанатская дудка','Фанатська дудка','Fan horn'],whistle:['Свисток судьи','Свисток судді','Ref’s whistle'],fanfare:['Фанфары','Фанфари','Fanfare'],drums:['Барабаны ультрас','Барабани ультрас','Ultras drums'],goooal:['ГООООЛ!','ГООООЛ!','GOOOAL!']};
+function gpSay(parts,lg){try{const S=window.speechSynthesis;if(!S)return;S.cancel();const vs=S.getVoices(),v=vs.find(x=>/^es[-_]/i.test(x.lang)&&/male|jorge|diego|juan|carlos|pablo/i.test(x.name))||vs.find(x=>/^es[-_]/i.test(x.lang));
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=i===0?.85:1.15;u.pitch=1.25;u.volume=1;S.speak(u)})}catch(e){}}
+try{speechSynthesis.getVoices()}catch(e){}
+const SNDN={stadium:['Рев стадиона','Рев стадіону','Stadium roar'],horn:['Фанатская дудка','Фанатська дудка','Fan horn'],whistle:['Свисток судьи','Свисток судді','Ref’s whistle'],fanfare:['Фанфары','Фанфари','Fanfare'],drums:['Барабаны ультрас','Барабани ультрас','Ultras drums'],goooal:['ГООООЛ!','ГООООЛ!','GOOOAL!'],commGol:['🎙️ Комментатор: гол-гол-гол!','🎙️ Коментатор: гол-гол-гол!','🎙️ Commentator: gol-gol-gol!'],ankara:['🎙️ «Ankara Messi!»','🎙️ «Ankara Messi!»','🎙️ “Ankara Messi!”']};
 const gpPlay=k=>{const c=acx();if(c&&SNDS[k])SNDS[k](c)};
 window.gpGoalSound=mine=>{if(gpPrem()&&PMC.sndOn&&mine)gpPlay(PMC.snd)};
 const PTH={gold:['Золото чемпиона','Золото чемпіона','Champion gold','#c9a227','#1a1405'],night:['Ночной стадион','Нічний стадіон','Night stadium','#5fb8ff','#050b1a'],neon:['Неон','Неон','Neon','#ff3dbb','#12051a'],club:['Цвета моей команды','Кольори моєї команди','My club colours','','']};
