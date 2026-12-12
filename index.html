@@ -1274,7 +1274,7 @@ let bsOpen=null;
 function bsDraw(){let s=document.getElementById('bsheet');if(!bsOpen){if(s)s.remove();bbar();return}
  if(!s){s=document.createElement('div');s.id='bsheet';document.body.appendChild(s)}
  const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];
- const body=bsOpen==='games'?`<div class="bsg">${[['data-fgo="menu"','🎁',t('fgT')],['data-sim','🎮',t('simBtn')],['data-game','🎯',t('gBtn')],['data-quiz','🧠',t('qzBtn')],['data-pen','🧤',t('penBtn')],['data-ach','🏆',t('bbAch')]].map(([a,ic,l])=>`<button type="button" ${a} data-bsx><span>${ic}</span>${esc(l)}</button>`).join('')}</div>`
+ const body=bsOpen==='games'?`<div class="bsg">${[...(gpNew()?[['data-fgo="menu"','🎁',t('fgT')],['data-sim','🎮',t('simBtn')]]:[]),['data-game','🎯',t('gBtn')],['data-quiz','🧠',t('qzBtn')],['data-pen','🧤',t('penBtn')],['data-ach','🏆',t('bbAch')]].map(([a,ic,l])=>`<button type="button" ${a} data-bsx><span>${ic}</span>${esc(l)}</button>`).join('')}</div>`
   :`<button type="button" class="bsnt" data-notif data-bsx>🔔 ${t('ntT')} · <b>${nOn()?t('ntOnS'):t('ntOffS')}</b></button><div class="bsl">${keys.map(k=>`<a href="#${k}" data-bsx>${esc(lab(k))}</a>`).join('')}</div>`;
  s.innerHTML=`<div class="bsbg" data-bsx></div><div class="bsp" role="dialog" aria-modal="true" aria-label="${esc(bsOpen==='games'?t('bbGames'):t('bbMore'))}"><i class="bsh"></i><h4>${bsOpen==='games'?'🎮 '+t('bbGames'):'☰ '+t('bbMore')}</h4>${body}</div>`;bbar()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(b){bsOpen=bsOpen===b.dataset.bb?null:b.dataset.bb;bsDraw();return}
@@ -1398,10 +1398,11 @@ function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=d
  if(!el){el=document.createElement('div');el.id='vstat';el.className='wrap vstat';f.appendChild(el)}const n=v=>new Intl.NumberFormat(LOC[lang]).format(+v||0);
  el.innerHTML=`<span>👥 ${t('vsAll')}: <b>${n(VS.total)}</b></span><span>✅ ${t('vsReg')}: <b>${n(VS.reg)}</b></span><span>👤 ${t('vsGuest')}: <b>${n(VS.guests)}</b></span><span>🕐 ${t('vsDay')}: <b>${n(VS.day)}</b></span>`}
 window.vsDraw=vsDraw;
+var gpNew=()=>(+window.GP_TIER||0)>0;// нові функції (симулятор, ігри, живе поле, «Головне за сьогодні») — поки лише для преміум-акаунтів
 var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3'];// Макс, fen1x, dok, atllan, 1utsak — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.gpPremApply&&gpPremApply()}catch(e){}
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){};try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -1573,7 +1574,7 @@ async function newsLoad(key){if(NEWS[key])return;NEWS[key]={load:true,list:[]};
 const nTitle=h=>typeof h==='string'?h:(h&&(h[lang]||h.en))||'';
 const nTr=h=>typeof h==='object'&&h&&lang!=='en'&&h[lang];
 const ago=d=>{const m=Math.max(1,Math.round((Date.now()-d)/6e4));return m<60?m+' '+t('gM'):m<1440?Math.round(m/60)+' '+t('gH'):Math.round(m/1440)+' '+t('nDays')};
-function digest(){const ymd=d=>kyivYMD(new Date(d)),td=gDay(),yd=kyivYMD(new Date(Date.now()-864e5));
+function digest(){if(!gpNew())return'';const ymd=d=>kyivYMD(new Date(d)),td=gDay(),yd=kyivYMD(new Date(Date.now()-864e5));
  const nm=n=>{const r=ruTeam(n);return r?X(r):n},big=e=>{const h=ruTeam(e.home),a=ruTeam(e.away);return (fav&&(h===fav||a===fav)?100:0)+(PM.some(m=>m.h===h&&m.a===a)?50:0)+(+e.hs||0)+(+e.as||0)};
  let day=td,fin=LIVE.filter(e=>e.state==='post'&&ymd(e.date)===td);if(!fin.length){fin=LIVE.filter(e=>e.state==='post'&&ymd(e.date)===yd);day=yd}
  const live=LIVE.filter(e=>e.state==='in');fin=fin.slice().sort((a,b)=>big(b)-big(a));
@@ -1590,7 +1591,7 @@ function digest(){const ymd=d=>kyivYMD(new Date(d)),td=gDay(),yd=kyivYMD(new Dat
  return `<div class="card dg"><h3>⚡ ${day===td?t('dgT'):t('dgTY')}</h3>${live.length?`<p class="dglive"><i class="dot"></i> ${t('dgLive')}: <b>${live.length}</b> — ${live.slice(0,3).map(e=>`${esc(nm(e.home))} ${esc(e.hs)}:${esc(e.as)} ${esc(nm(e.away))}`).join(' · ')}</p>`:''}
  ${facts.length?`<ul class="dgf">${facts.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}${fin.slice(0,6).map(row).join('')}${fin.length>6?`<p class="sub" style="margin:6px 0 0">+${fin.length-6} ${t('dgMore')}</p>`:''}</div>`}
 function featGroups(){const b=(a,ic,l,cls)=>`<button type="button" class="btn ${cls||'ghost'} sm" ${a}>${ic} ${l}</button>`;const P=typeof gpTier==='function'?gpTier():0;
- return `<div class="fgrp"><div class="card fgc"><h3>${typeof pmShow==='function'&&pmShow()?'🆓 '+t('grFree'):'🎮 '+t('grAll')}</h3><div class="fgb">${b('data-fgo="menu"','🎁',t('fgT'),'fghot')}${b('data-sim','🎮',t('simBtn'),'simhot')}${b('data-game','🎯',t('gBtn'))}${b('data-quiz','🧠',t('qzBtn'))}${b('data-pen','🧤',t('penBtn'))}${b('data-ach','🏅',t('acBtn'))}${b('data-cmp=""','⚖️',t('cmpBtn'))}${b('data-cal','📅',t('calBtn'))}${b('data-notif','🔔',t('ntBtn'))}${b('data-ref','👥',t('rfBtn'))}${window.GP_SB?b('data-story','📸',t('scBtn')):''}${b('data-share="site"','↗',t('shSite'))}</div></div>
+ return `<div class="fgrp"><div class="card fgc"><h3>${typeof pmShow==='function'&&pmShow()?'🆓 '+t('grFree'):'🎮 '+t('grAll')}</h3><div class="fgb">${gpNew()?b('data-fgo="menu"','🎁',t('fgT'),'fghot')+b('data-sim','🎮',t('simBtn'),'simhot'):''}${b('data-game','🎯',t('gBtn'))}${b('data-quiz','🧠',t('qzBtn'))}${b('data-pen','🧤',t('penBtn'))}${b('data-ach','🏅',t('acBtn'))}${b('data-cmp=""','⚖️',t('cmpBtn'))}${b('data-cal','📅',t('calBtn'))}${b('data-notif','🔔',t('ntBtn'))}${b('data-ref','👥',t('rfBtn'))}${window.GP_SB?b('data-story','📸',t('scBtn')):''}${b('data-share="site"','↗',t('shSite'))}</div></div>
  ${!(typeof pmShow==='function'&&pmShow())?'':`<div class="card fgc prem"><h3>💎 ${t('grPrem')}${P?` <span class="ttag t${P}">${['','💙 Basic','💜 Pro','👑 Ultra'][P]}</span>`:''}</h3><p class="sub" style="margin:0 0 8px">${P?t('grPremOn'):t('grPremD')}</p><div class="fgb">${b('data-pm','💎',P?t('grOpen'):t('pmBtn'),'pmhot')}${b('data-pm','🔊',t('pf_snd'))}${b('data-pm','🎨',t('pmThT'))}${b('data-pm','📈',t('pmStatsT'))}${b('data-pm','🧠',t('pmHintT'))}${b('data-pm','🎉',t('pmFxT'))}`}</div></div></div>`}
 function newsCard(key){if(!window.GP_SB&&!(EMB_N&&EMB_N.items&&EMB_N.items.length))return'';if(!NEWS[key])setTimeout(()=>newsLoad(key),0);return `<div class="card news" data-news="${key}" style="margin-top:16px"><h3>📰 ${t('nT')}</h3><div class="nl">${newsHTML(key)}</div></div>`}
 function newsHTML(key){const N=NEWS[key];if(!N||N.load)return `<p class="sub">${t('nLoad')}</p>`;if(!N.list.length)return `<p class="sub">${t('nNone')}</p>`;
@@ -1668,6 +1669,7 @@ const ACH=[
  ['🏅','potm',c=>c.potm>=1,1],['🎖️','potm',c=>c.potm>=3,3],['🗳️','potmPost',()=>cnt('potmPost')>=1,0],
  ['🧠','qzDone',()=>cnt('qzDone')>=1,1],['📚','qzDone',()=>cnt('qzDone')>=7,7],['🎓','qzPerfect',()=>cnt('qzPerfect')>=1,0],['🔥','stk',()=>((STK&&STK.best)||0)>=3,3],['🔥','stk',()=>((STK&&STK.best)||0)>=7,7],['☄️','stk',()=>((STK&&STK.best)||0)>=30,30],['🔔','notifOn',()=>cnt('notifOn')>=1,0],
  ['📣','refShare',()=>cnt('refShare')>=1,0],['🤝','refN',()=>(GST.refN||0)>=1,1],['👑','refN',()=>(GST.refN||0)>=5,5],['📸','story',()=>cnt('story')>=1,0],['📺','sim',()=>cnt('sim')>=1,1],['🎬','sim',()=>cnt('sim')>=10,10],['🔮','simPred',()=>cnt('simPred')>=1,0],['💎','pmWant',()=>cnt('pmWant')>=1,0],['🎧','pmTry',()=>cnt('pmTry')>=3,0],['👑','ultra',()=>(+window.GP_TIER||0)>=3,0,1],['🛠️','pmUse',()=>cnt('pmUse')>=5,0,1],['🎁','fgPlay',()=>cnt('fgPlay')>=10,10],['🔼','hl10',()=>fgRec('hl')>=10,0],['🕵️','odd8',()=>fgRec('odd')>=8,0],['📊','tbl7',()=>fgRec('tbl')>=7,0],['🎲','spin',()=>cnt('spin')>=5,0],['🃏','cardShare',()=>cnt('cardShare')>=1,0],['🔤','anaOk',()=>cnt('anaOk')>=5,0],['⏱️','q60',()=>fgRec('q60')>=15,0],['🗳️','poll',()=>cnt('poll')>=3,0]];
+const ACH_ALL=ACH.slice(),ACH_NEW0=ACH.findIndex(a=>a[1]==='sim');function achSync(){const n=gpNew()?ACH_ALL.length:ACH_NEW0;ACH.length=0;ACH.push(...ACH_ALL.slice(0,n))}achSync();window.achSync=achSync;
 function achState(){const c=achCtx(),was=achDone||[];let n=0;const out=ACH.map((a,i)=>{const ok=!a[4]&&(was.includes(i)||!!a[2](c));if(ok)n++;return ok});ACH.forEach((a,i)=>{if(a[4])out[i]=was.includes(i)||!!a[2](c,n)});return out}
 const achName=(a,i)=>t('ac_'+a[1])+(a[3]&&ACH.filter(x=>x[1]===a[1]).length>1?' '+['I','II','III','IV','V'][ACH.filter(x=>x[1]===a[1]).indexOf(a)]:'');
 const achDesc=a=>t('acd_'+a[1]).replace('{n}',a[3]);
@@ -1880,7 +1882,7 @@ function simLoop(now){const S=SIM;if(!S||!document.getElementById('simcv'))retur
 function simEnd(){const S=SIM,el=document.getElementById('simend');S.log.push({m:90,s:(lang==='en'?'🏁 Full time: ':'🏁 Фінальний свисток: ')+`${X(S.h)} ${S.sc[0]}:${S.sc[1]} ${X(S.a)}`,g:1});simLog();if(S.sc[0]!==S.sc[1])gpConfetti(120);
  const m=S.id&&PM.find(x=>x.id===S.id),can=m&&!locked(m)&&canWrite();
  if(el)el.innerHTML=`<span class="simst">📊 ${t('simPoss')} ${Math.round(S.poss*100)}%–${100-Math.round(S.poss*100)}% · ${t('simShots')} ${S.shots[0]}–${S.shots[1]}</span>${can?`<button type="button" class="btn sm" data-simpred>🎯 ${t('simPred')} ${S.sc[0]}:${S.sc[1]}</button>`:''}`;setTimeout(achCheck,400)}
-document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-sim]')){simOpen();return}if(!SIM)return;
+document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-sim]')){if(gpNew())simOpen();return}if(!SIM)return;
  if(T.closest('[data-simx]')||(T.classList.contains('amod')&&T.closest('#simm'))){SIM=null;simDraw();return}
  if(T.closest('[data-simspd]')){SIM.spd=SIM.spd===1?2:SIM.spd===2?4:SIM.spd===4&&gpTier()>=3?8:1;const s=document.getElementById('simspd');if(s)s.textContent=SIM.spd;return}
  const sty=T.closest('[data-simsty]');if(sty){window.SIMSTY=sty.dataset.simsty;const{h,a,id}=SIM;simOpen(h,a,id);return}
@@ -2063,7 +2065,7 @@ function fgDraw(){let el=document.getElementById('fgm');if(!FG.k){if(el)el.remov
  const k=FG.k,L=FGL.find(x=>x[0]===k);const body=k==='menu'?`<div class="fgmenu">${FGL.map(([id,ic,lb])=>`<button type="button" data-fgo="${id}"><span>${ic}</span>${t(lb)}</button>`).join('')}</div>`:k==='hl'?hlView():k==='odd'?oddView():k==='tbl'?tblView():k==='top'?topView():k==='spin'?spinView():k==='ana'?anaView():k==='q60'?q60View():k==='poll'?pollView():k==='ch'?chView():cardView();
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true"><div class="abox mcbox fgbox"><button type="button" class="ax" data-fgx aria-label="${t('aClose')}">✕</button>${k!=='menu'?`<button type="button" class="lnk" data-fgo="menu">← ${t('fgAll')}</button>`:''}<h3 style="margin-top:4px">${k==='menu'?'🎁 '+t('fgT'):L[1]+' '+t(L[2])}</h3>${body}</div></div>`;if(k==='card')cardDraw();if(k==='poll')pollLoad();if(k==='ana'){const i=document.querySelector('[data-ani]');if(i)i.focus()}}
 function fgOpen(k){FG.k=k;if(k==='hl'){FG.hl=null;FG.hl=hlNew()}if(k==='odd'){FG.odd=null;FG.odd=oddNew()}if(k==='tbl'){FG.tbl=null;FG.tbl=tblNew()}if(k==='ana'){FG.ana=null;FG.ana=anaNew()}if(k==='q60'){if(FG.q60&&FG.q60.iv)clearInterval(FG.q60.iv);FG.q60=null}if(k!=='menu')bump('fg_'+k),bump('fgPlay');fgDraw();setTimeout(achCheck,300)}
-document.addEventListener('click',e=>{const T=e.target;const o=T.closest('[data-fgo]');if(o){fgOpen(o.dataset.fgo);return}if(!FG.k)return;
+document.addEventListener('click',e=>{const T=e.target;const o=T.closest('[data-fgo]');if(o){if(gpNew())fgOpen(o.dataset.fgo);return}if(!FG.k)return;
  if(T.closest('[data-fgx]')||(T.classList.contains('amod')&&T.closest('#fgm'))){FG.k=null;fgDraw();return}
  const h=T.closest('[data-hl]');if(h){const H=FG.hl,v=h.dataset.hl;if(v==='next'){if(!H.ans)H.st=0;FG.hl=hlNew();if(!H.ans)FG.hl.st=0;else FG.hl.st=H.st}else{H.ans=(v==='hi')===(H.b.g>H.a.g);if(H.ans){H.st++;fgRec('hl',H.st);if(H.st===10)gpConfetti(120)}}fgDraw();return}
  const od=T.closest('[data-odd]');if(od){const O=FG.odd,v=od.dataset.odd;if(v==='restart'){FG.odd=null;FG.odd=oddNew()}else if(v==='next'){const n=oddNew();n.r=O.r+1;n.sc=O.sc;FG.odd=n}else{O.pick=+v;if(O.opts[+v]===O.odd)O.sc++;if(O.r>=10){fgRec('odd',O.sc);if(O.sc>=8)gpConfetti(140);bump('oddDone')}}fgDraw();setTimeout(achCheck,300);return}
@@ -2418,6 +2420,7 @@ function lvTick(now,c){const d=mcState.data;if(!d)return;const hn=d.home?d.home.
  if(live){const r=1.8+((now/600)%1)*3;x.beginPath();x.arc(B.x,B.y,r,0,7);x.strokeStyle=`rgba(255,212,0,${1-(r-1.8)/3})`;x.lineWidth=.35;x.stroke()}
  const fl=document.getElementById('lvfl');if(fl){const on=LV.flash&&now-LV.flT<2600;fl.textContent=on?LV.flash:'';fl.classList.toggle('on',!!on)}}
 function miniField(d){
+ if(!gpNew()){mcState.mode='all';return miniField0(d)}
  if(!mcState.mode)mcState.mode=d.state==='in'?'now':'all';
  const MS=`<div class="pf lvmode" role="tablist"><button type="button" data-lvm="now" aria-pressed="${mcState.mode==='now'}">🔴 ${t('lvNow')}</button><button type="button" data-lvm="all" aria-pressed="${mcState.mode==='all'}">📋 ${t('lvAll')}</button></div>`;
  if(mcState.mode==='now'){setTimeout(lvStart,0);return MS+lvField(d)}
