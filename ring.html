@@ -59,13 +59,13 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4p
 const $=id=>document.getElementById(id);
 const CB=[[1],[1,2],[1,1,2],[1,2,3],[2,3,2],[1,2,3,2],[3,2],[1,6,3],[5,2],[1,2,5,2],[3,4],[1,1],[2,1,2],[6,3,2]];
 const NM={1:'джеб',2:'крос',3:'лівий хук',4:'правий хук',5:'лівий аперкот',6:'правий аперкот'};
-const SAY={1:'джеб',2:'крос',3:'хук',4:'правий хук',5:'аперкот',6:'правий аперкот'};
+const SAY={1:'jab',2:'cross',3:'hook',4:'right hook',5:'uppercut',6:'right uppercut'};
 let landmarker,stream,running=false,round=0,left=180,rest=false,tm,ac;
 let expect=null,got=[],deadline=0,nextCall=0,punches=0,clean=0,tries=0,fastest=Infinity,callT=0;
 const tone=(f,d,v=.4,t='sine')=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}};
 const bell=n=>{for(let i=0;i<n;i++)setTimeout(()=>{tone(880,1.4,.5);tone(1320,1,.25)},i*350)};
-let voice=null;const pickV=()=>{const v=speechSynthesis.getVoices();voice=v.find(x=>/^uk/i.test(x.lang))||v.find(x=>/^ru/i.test(x.lang))||null};try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
-const speak=t=>{if($('vc').value!=='1')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='uk-UA';u.rate=1.25;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};
+let voice=null;const pickV=()=>{const v=speechSynthesis.getVoices();voice=v.find(x=>/^en/i.test(x.lang)&&/male/i.test(x.name)&&!/female/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null};try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+const speak=t=>{if($('vc').value!=='1')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=1.15;u.pitch=.85;speechSynthesis.speak(u)}catch(e){}};
 const flash=c=>{const f=$('flash');f.style.background=c;f.style.opacity=.35;setTimeout(()=>f.style.opacity=0,180)};
 const fmt=s=>Math.floor(s/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
 const upd=()=>{$('sR').textContent=`${round}/${$('rn').value}`;$('sP').textContent=punches;$('sC').textContent=clean;$('sA').textContent=tries?Math.round(clean/tries*100)+'%':'—';$('sF').textContent=fastest<Infinity?fastest+' мс':'—';$('clk').textContent=fmt(left);$('ph').textContent=!running?(round?'Пауза':'Готовий?'):rest?'Відпочинок':'Бий!'};
@@ -117,10 +117,10 @@ function loop(){const v=$('cam'),t=performance.now();if(landmarker&&v.readyState
  requestAnimationFrame(loop)}
 
 // ---- раунди ----
-const startRound=()=>{round++;rest=false;left=+$('rl').value;bell(1);speak('Раунд '+round+'! Бокс!');nextCall=performance.now()+1500;expect=null;upd()};
+const startRound=()=>{round++;rest=false;left=+$('rl').value;bell(1);speak('Round '+round+'. Box!');nextCall=performance.now()+1500;expect=null;upd()};
 const sec=()=>{left--;if(left===10&&!rest){tone(600,.15);setTimeout(()=>tone(600,.15),200)}
- if(left<=0){if(rest)startRound();else if(round>=+$('rn').value){bell(3);stop();$('ph').textContent='Бій завершено! 🏆';$('cmb').textContent=clean+' чистих';$('nm').textContent=`Ударів: ${punches} · точність ${tries?Math.round(clean/tries*100):0}%`;speak('Бій завершено! Чудова робота!');return}
-  else{bell(2);rest=true;left=60;expect=null;$('cmb').textContent='';$('nm').textContent='Відпочинок. Дихай.';$('fb').textContent='';speak('Відпочинок')}}upd()};
+ if(left<=0){if(rest)startRound();else if(round>=+$('rn').value){bell(3);stop();$('ph').textContent='Бій завершено! 🏆';$('cmb').textContent=clean+' чистих';$('nm').textContent=`Ударів: ${punches} · точність ${tries?Math.round(clean/tries*100):0}%`;speak('Fight over. Great work, champ!');return}
+  else{bell(2);rest=true;left=60;expect=null;$('cmb').textContent='';$('nm').textContent='Відпочинок. Дихай.';$('fb').textContent='';speak('Rest')}}upd()};
 const stop=()=>{running=false;clearInterval(tm);$('go').textContent='Гонг!';upd()};
 $('go').onclick=()=>{if(running){stop();return}if(!round||left<=0)startRound();running=true;$('go').textContent='Пауза';tm=setInterval(sec,1000);upd()};
 $('rst').onclick=()=>{stop();round=0;rest=false;punches=clean=tries=0;fastest=Infinity;left=+$('rl').value;expect=null;$('cmb').textContent='';$('nm').textContent='';$('fb').textContent='';$('seen').innerHTML='';upd()};
