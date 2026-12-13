@@ -1434,7 +1434,7 @@ var gpNew=()=>(+window.GP_TIER||0)>0;// нові функції (симулят�
 var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3'];// Макс, fen1x, dok, atllan, 1utsak — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){}if(window.GP_TIER>0)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -1954,7 +1954,8 @@ function ptApply(k){const r=document.documentElement;if(!k){delete r.dataset.pth
 const ptOk=k=>!k||(PTH[k]&&gpTier()>=PTH[k][5]);
 if(ptOk(PMC.theme)&&PMC.theme)ptApply(PMC.theme);
 // ===== 👑 VIP-інтро: «ГОООЛ!» щоразу при відкритті сайту (лише для VIP) =====
-window.gpIntro=function(){if(window.__gpIntroShown||!(+window.GP_TIER>0))return;window.__gpIntroShown=1;
+window.gpIntro=function(){if(window.__gpIntroShown||!window.GP_OWNER)return;// лише для власника (Макс)
+window.__gpIntroShown=1;
  const ft=fav||'Барселона',pos=(typeof IDX!=='undefined'?IDX.filter(x=>x.t===ft&&x.k!=='ucl'):[])[0];
  const nick=(typeof meName!=='undefined'&&meName)||'';
  const line=pos?`${X(ft)} — ${lang==='en'?'#'+pos.pos:pos.pos+'-е місце'} · ${lgName(pos.k)} · ${pos.pts} ${lang==='en'?'pts':'очок'}`:X(ft);
