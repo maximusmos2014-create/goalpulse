@@ -564,6 +564,26 @@ html[data-ptheme=diamond] body{background:linear-gradient(120deg,rgba(125,249,25
 .fgrp>.fgc:only-child{grid-column:1/-1}
 .drteam{display:grid;gap:4px;margin:0 0 10px}.drteam span{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(127,127,127,.07);font-weight:600;font-size:13.5px}.drteam svg{width:20px;height:23px}.drteam small{font-weight:800}
 .vipc{background:linear-gradient(160deg,rgba(224,168,0,.12),transparent 60%)}
+#gpintro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#004d98 0%,#0b1430 55%,#000 100%);color:#fff;overflow:hidden;cursor:pointer;transition:opacity .4s}#gpintro.out{opacity:0}
+.gic{font:900 30vmin/1 system-ui;text-shadow:0 0 40px #ffd400;animation:gip .8s ease-out}
+.giw{display:grid;place-items:center;gap:2vmin;padding:0 4vw}.gig{font:900 22vmin/1 system-ui;background:linear-gradient(90deg,#a50044,#ffd400,#004d98,#ffd400,#a50044);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gip .6s ease-out,gish 2s linear infinite}
+.git{font:800 clamp(18px,5vmin,44px)/1.3 system-ui;text-align:center;opacity:0;animation:gif 1s .5s forwards}.git span{font-size:.7em;opacity:.85}
+.gis{display:flex;flex-wrap:wrap;justify-content:center;gap:3vmin;margin-top:2vmin;opacity:0;animation:gif 1s 1.1s forwards}.gis div{background:rgba(255,255,255,.1);border:2px solid rgba(255,212,0,.6);border-radius:14px;padding:12px 18px;text-align:center;font:700 clamp(12px,2.5vmin,20px) system-ui}.gis b{display:block;font:900 clamp(26px,6vmin,52px) system-ui;color:#ffd400}
+.git2{font:600 13px system-ui;opacity:0;animation:gif 1s 2s forwards}
+.gibl{position:absolute;font-size:12vmin;animation:gifl 2.2s cubic-bezier(.3,.7,.4,1) forwards}
+.gib{position:absolute;inset:auto 0 0 0;height:8px;background:linear-gradient(90deg,#a50044 50%,#004d98 50%);background-size:60px 100%;animation:gimv 1s linear infinite}
+@keyframes gip{from{transform:scale(.2) rotate(-10deg);opacity:0}}@keyframes gish{to{background-position:300%}}@keyframes gif{to{opacity:1}}
+@keyframes gifl{from{left:-15vmin;top:80vh;transform:rotate(0)}to{left:50vw;top:42vh;transform:rotate(1080deg) scale(.2);opacity:0}}@keyframes gimv{to{background-position:60px 0}}
+#gpintro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#004d98 0%,#0b1430 55%,#000 100%);color:#fff;overflow:hidden;cursor:pointer;transition:opacity .4s}#gpintro.out{opacity:0}
+.gic{font:900 30vmin/1 system-ui;text-shadow:0 0 40px #ffd400;animation:gip .8s ease-out}
+.giw{display:grid;place-items:center;gap:2vmin;padding:0 4vw}.gig{font:900 22vmin/1 system-ui;background:linear-gradient(90deg,#a50044,#ffd400,#004d98,#ffd400,#a50044);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gip .6s ease-out,gish 2s linear infinite}
+.git{font:800 clamp(18px,5vmin,44px)/1.3 system-ui;text-align:center;opacity:0;animation:gif 1s .5s forwards}.git span{font-size:.7em;opacity:.85}
+.gis{display:flex;flex-wrap:wrap;justify-content:center;gap:3vmin;margin-top:2vmin;opacity:0;animation:gif 1s 1.1s forwards}.gis div{background:rgba(255,255,255,.1);border:2px solid rgba(255,212,0,.6);border-radius:14px;padding:12px 18px;text-align:center;font:700 clamp(12px,2.5vmin,20px) system-ui}.gis b{display:block;font:900 clamp(26px,6vmin,52px) system-ui;color:#ffd400}
+.git2{font:600 13px system-ui;opacity:0;animation:gif 1s 2s forwards}
+.gibl{position:absolute;font-size:12vmin;animation:gifl 2.2s cubic-bezier(.3,.7,.4,1) forwards}
+.gib{position:absolute;inset:auto 0 0 0;height:8px;background:linear-gradient(90deg,#a50044 50%,#004d98 50%);background-size:60px 100%;animation:gimv 1s linear infinite}
+@keyframes gip{from{transform:scale(.2) rotate(-10deg);opacity:0}}@keyframes gish{to{background-position:300%}}@keyframes gif{to{opacity:1}}
+@keyframes gifl{from{left:-15vmin;top:80vh;transform:rotate(0)}to{left:50vw;top:42vh;transform:rotate(1080deg) scale(.2);opacity:0}}@keyframes gimv{to{background-position:60px 0}}
 .acc{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}.acc b{color:var(--ink)}a.acc{color:var(--cl)}
 .btn:disabled{opacity:.45;cursor:default}
 .qwrap{position:relative;flex:1 1 220px;max-width:360px}
@@ -1414,7 +1434,7 @@ var gpNew=()=>(+window.GP_TIER||0)>0;// нові функції (симулят�
 var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3'];// Макс, fen1x, dok, atllan, 1utsak — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){};try{window.gpPremApply&&gpPremApply()}catch(e){}
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){}if(window.GP_TIER>0)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -1933,6 +1953,19 @@ function ptApply(k){const r=document.documentElement;if(!k){delete r.dataset.pth
  if(k==='club'){const c=(fav&&COL[fav])||['#a50044','#004d98'];r.style.setProperty('--pc1',/^#fff/i.test(c[0])?c[1]:c[0]);r.style.setProperty('--pc2',/^#fff/i.test(c[1])?c[0]:c[1])}}
 const ptOk=k=>!k||(PTH[k]&&gpTier()>=PTH[k][5]);
 if(ptOk(PMC.theme)&&PMC.theme)ptApply(PMC.theme);
+// ===== 👑 VIP-інтро: «ГОООЛ!» щоразу при відкритті сайту (лише для VIP) =====
+window.gpIntro=function(){if(window.__gpIntroShown||!(+window.GP_TIER>0))return;window.__gpIntroShown=1;
+ const ft=fav||'Барселона',pos=(typeof IDX!=='undefined'?IDX.filter(x=>x.t===ft&&x.k!=='ucl'):[])[0];
+ const nick=(typeof meName!=='undefined'&&meName)||'';
+ const line=pos?`${X(ft)} — ${lang==='en'?'#'+pos.pos:pos.pos+'-е місце'} · ${lgName(pos.k)} · ${pos.pts} ${lang==='en'?'pts':'очок'}`:X(ft);
+ const el=document.createElement('div');el.id='gpintro';const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)};
+ let n=3;const tick=()=>{if(!el.isConnected)return;if(n>0){el.innerHTML=`<div class="gic">${n}</div><div class="gib"></div>`;n--;setTimeout(tick,800);return}
+  el.innerHTML=`<div class="gibl">⚽</div><div class="giw"><div class="gig">${lang==='en'?'GOOOAL!':'ГОООЛ!'}</div><div class="git">${esc(nick?nick+', ':'')}${lang==='en'?'this is your GoalPulse':'це твій GoalPulse'} 👑<br><span>${esc(line)}</span></div>
+  <div class="gis"><div><b id="gi_ref">…</b>${lang==='en'?'visits from Yehor':'переходів від Єгора'}</div><div><b>${(typeof ACH_ALL!=='undefined'?ACH_ALL:ACH).length}</b>${lang==='en'?'achievements':'ачівки на сайті'}</div><div><b>${PREM_IDS.length}</b>VIP 👑</div></div><div class="git2">${lang==='en'?'tap to close':'натисни, щоб закрити'}</div></div><div class="gib"></div>`;
+  fetch('https://abacus.jasoncameron.dev/get/goalpulse-com-ua/ref-dyrda').then(r=>r.json()).then(j=>{const b=document.getElementById('gi_ref');if(b)b.textContent=j.value||0}).catch(()=>{const b=document.getElementById('gi_ref');if(b)b.textContent='—'});
+  try{const a=new Audio('snd/gol.mp3');a.play().catch(()=>{})}catch(e){}
+  let k=0;const cf=setInterval(()=>{try{gpConfetti(150)}catch(e){}if(++k>3)clearInterval(cf)},700);setTimeout(close,9000)};
+ el.onclick=close;document.body.appendChild(el);tick()};
 window.gpPremApply=()=>{ptApply(ptOk(PMC.theme)?PMC.theme:'');if(document.getElementById('pmm'))pmDraw(1);try{acct()}catch(e){}};
 let ptPrevT=0;
 // що входить у кожен план
