@@ -1468,7 +1468,7 @@ let LIVE=[],liveOk=false,liveTimer=null;const MINI={};const liveY={},LIVEALL=new
 const ENX={};for(const[k,v]of Object.entries(NM))ENX[k]=v[1];
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|afc|sc|ac|ssc|as|cd|rc|ud|club|de|sk|fk)\b/g,'').replace(/[^a-z0-9]/g,'').replace(/^manchester/,'man');
 function matchTeam(ru,espn){const e=norm(espn),n=norm(ENX[ru]||'');if(!n)return false;if(e.includes(n)||n.includes(e))return true;const a=norm((ENX[ru]||'').split(' ').pop());return a.length>3&&!/^(united|city|club|real|sporting|athletic|inter|town|county|rovers|wanderers|albion|hotspur|olympique|internazionale)$/.test(a)&&e.includes(a)}
-const RTC={};function ruTeam(n){n=String(n||'');if(n in RTC)return RTC[n];const nn=norm(n);let best=null,bl=-1;for(const k of Object.keys(ENX)){const v=norm(ENX[k]);if(!v)continue;if(v===nn){best=k;break}if(matchTeam(k,n)&&v.length>bl){best=k;bl=v.length}}return RTC[n]=best}
+const RTC={};function ruTeam(n){n=String(n||'');if(n in RTC)return RTC[n];const nn=norm(n);let best=null,bl=-1;for(const k of Object.keys(ENX)){const v=norm(ENX[k]);if(!v)continue;if(v===nn){best=k;break}if(matchTeam(k,n)){const sc=(nn.includes(v)||v.includes(nn)?1000:0)+v.length;if(sc>bl){best=k;bl=sc}}}return RTC[n]=best}
 function findLive(h,a){return LIVE.find(ev=>matchTeam(h,ev.home)&&matchTeam(a,ev.away))}
 async function liveLoad(){
  const out=[];
@@ -1586,6 +1586,7 @@ async function newsLoad(key){if(NEWS[key])return;NEWS[key]={load:true,list:[]};
 const nTitle=h=>typeof h==='string'?h:(h&&(h[lang]||h.en))||'';
 const nTr=h=>typeof h==='object'&&h&&lang!=='en'&&h[lang];
 const ago=d=>{const m=Math.max(1,Math.round((Date.now()-d)/6e4));return m<60?m+' '+t('gM'):m<1440?Math.round(m/60)+' '+t('gH'):Math.round(m/1440)+' '+t('nDays')};
+function plUk(n,def,a,b,c){if(lang!=='uk')return def;const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function digest(){if(!gpNew())return'';const ymd=d=>kyivYMD(new Date(d)),td=gDay(),yd=kyivYMD(new Date(Date.now()-864e5));
  const nm=n=>{const r=ruTeam(n);return r?X(r):n},big=e=>{const h=ruTeam(e.home),a=ruTeam(e.away);return (fav&&(h===fav||a===fav)?100:0)+(PM.some(m=>m.h===h&&m.a===a)?50:0)+(+e.hs||0)+(+e.as||0)};
  let day=td,fin=LIVE.filter(e=>e.state==='post'&&ymd(e.date)===td);if(!fin.length){fin=LIVE.filter(e=>e.state==='post'&&ymd(e.date)===yd);day=yd}
@@ -1596,7 +1597,7 @@ function digest(){if(!gpNew())return'';const ymd=d=>kyivYMD(new Date(d)),td=gDay
  Object.entries(sc).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([k,n])=>{const[w,tm]=k.split('|');facts.push(`${n>=3?'🎩':'✌️'} <b>${esc(pnm(w))}</b> (${esc(nm(tm))}) — ${n>=3?t('dgHat'):t('dgDbl')}${n>3?' ×'+n:''}`)});
  const fp=(fpts&&fpts[day])||{};const tops=Object.entries(fp).filter(([id])=>FPM[id]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  if(tops.length)facts.push(`⭐ ${t('dgStars')}: ${tops.map(([id,p])=>`<b>${esc(X(FPM[id].n))}</b> ${p}`).join(' · ')}`);
- const tg=fin.reduce((s,e)=>s+(+e.hs||0)+(+e.as||0),0);if(fin.length)facts.unshift(`📊 ${fin.length} ${t('dgMatches')} · ${tg} ${t('dgGoals')}`);
+ const tg=fin.reduce((s,e)=>s+(+e.hs||0)+(+e.as||0),0);if(fin.length)facts.unshift(`📊 ${fin.length} ${plUk(fin.length,t('dgMatches'),'матч','матчі','матчів')} · ${tg} ${plUk(tg,t('dgGoals'),'гол','голи','голів')}`);
  const row=e=>{const g=(e.goals||[]);const gs=g.length?`<small>${g.map(x=>`⚽ ${esc(pnm(x.who)||'?')} ${esc(x.min)}${x.pen?' ('+t('dgPen')+')':''}${x.og?' ('+t('dgOg')+')':''}`).join(' · ')}</small>`:'';
   return `<div class="dgr" data-mc="${e.k}|${e.id}" role="button" tabindex="0"><div class="dgs">${badge(ruTeam(e.home)||e.home)}<span>${esc(nm(e.home))}</span><b>${esc(e.hs)}:${esc(e.as)}</b><span>${esc(nm(e.away))}</span>${badge(ruTeam(e.away)||e.away)}</div>${gs}</div>`};
  if(!fin.length&&!live.length)return liveOk?`<div class="card dg"><h3>⚡ ${t('dgT')}</h3><p class="sub">${t('dgNone')}</p></div>`:'';
