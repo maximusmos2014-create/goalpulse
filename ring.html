@@ -39,7 +39,7 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4p
 <div id="stats"><div>Раунд<b id="sR">0/4</b></div><div>Ударів<b id="sP">0</b></div><div>Чистих комбінацій<b id="sC">0</b></div><div>Точність<b id="sA">—</b></div><div>Найшвидший<b id="sF">—</b></div></div></header>
 <section id="stage">
 <video id="cam" playsinline muted></video><canvas id="ov"></canvas><div id="flash"></div>
-<div id="hud"><div id="top"><div><div id="ph">Готовий?</div><div id="clk">3:00</div></div><div id="ph2" style="font:600 14px Inter;color:var(--mute);text-align:right"></div></div>
+<div id="hud"><div id="top"><div><div id="ph">Готовий?</div><div id="clk">3:00</div></div><div style="text-align:right"><div id="ph2" style="font:600 14px Inter;color:var(--mute)"></div><div id="dbg" style="font:700 16px Oswald;color:#ffc929;text-shadow:0 2px 8px #000"></div></div></div>
 <div id="mid"><div><div id="cmb"></div><div id="nm"></div><div id="fb"></div><div id="seen"></div></div></div><div></div></div>
 <div id="intro"><div><div style="font-size:56px">🥊</div><h2 style="font:700 clamp(28px,5vw,48px) Oswald;margin:6px 0">Тренер бачить тебе через камеру</h2>
 <p>Стань у стійку за 2–2,5 м від камери, трохи боком, щоб у кадрі були голова, плечі й руки. Тренер називатиме комбінації, а камера рахуватиме твої удари.</p>
@@ -51,6 +51,7 @@ label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4p
 <label>Раундів<select id="rn"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
 <label>Раунд<select id="rl"><option value="60">1 хв</option><option value="120">2 хв</option><option value="180" selected>3 хв</option></select></label>
 <label>Рівень<select id="lvl"><option value="1">Новачок</option><option value="2" selected>Боєць</option><option value="3">Чемпіон</option></select></label>
+<label>Чутливість<input type="range" id="sn" min="1" max="10" value="6" style="accent-color:#ffc929;width:120px;min-height:44px"></label>
 <label>Голос<select id="vc"><option value="1" selected>Увімкнений</option><option value="0">Вимкнений</option></select></label>
 <button class="go" id="go" disabled>Гонг!</button><button class="ghost" id="rst">Скинути</button>
 </footer>
@@ -82,18 +83,23 @@ $('cbtn').onclick=async()=>{$('err').textContent='Завантажую…';try{
 }catch(e){$('err').textContent='Не вдалося: '+(e&&e.name==='NotAllowedError'?'дозволь доступ до камери в Chrome (значок 🎥 в адресному рядку).':e.message||e)}};
 
 // ---- розпізнавання ударів ----
-const A={L:{s:11,e:13,w:15,st:'guard',cool:0,hist:[]},R:{s:12,e:14,w:16,st:'guard',cool:0,hist:[]}};
-const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)+1e-6);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI};
+const A={L:{s:11,e:13,w:15},R:{s:12,e:14,w:16}};for(const k in A)Object.assign(A[k],{hist:[],burst:null,cool:0});
+const sens=()=>+($('sn')?$('sn').value:5);
 const code=(side,type)=>{const lead=$('stn').value==='o'?'L':'R';if(type==='s')return side===lead?1:2;if(type==='h')return side==='L'?3:4;return side==='L'?5:6};
-function detect(lm,t){const sw=Math.hypot(lm[11].x-lm[12].x,lm[11].y-lm[12].y)||.2;
- for(const side of ['L','R']){const a=A[side],S=lm[a.s],E=lm[a.e],W=lm[a.w];if((W.visibility??1)<.4)continue;
-  const ext=Math.hypot(W.x-S.x,W.y-S.y)/sw+Math.max(0,(S.z-W.z))/sw*.8,el=ang(S,E,W);
-  a.hist.push({t,x:W.x/sw,y:W.y/sw});while(a.hist.length&&t-a.hist[0].t>140)a.hist.shift();
-  const h0=a.hist[0],dt=(t-h0.t)/1000||1,vx=(W.x/sw-h0.x)/dt,vy=(W.y/sw-h0.y)/dt;
-  if(a.st==='guard'){if(t<a.cool)continue;let type=null;
-   if(ext>1.55&&el>140)type='s';else if(el>55&&el<135&&Math.abs(vx)>4&&Math.abs(W.y-S.y)/sw<.9)type='h';else if(vy<-4&&el<125&&W.y>S.y-.1*sw)type='u';
-   if(type){a.st='out';a.cool=t+280;onPunch(code(side,type),t)}}
-  else if(ext<1.25&&el<120)a.st='guard'}}
+// Удар = різкий рух зап'ястя ВІД себе. Тип — за напрямком у момент найбільшої швидкості: вгору — аперкот, вбік — хук, вперед — прямий.
+// Замах униз і повернення руки назад не рахуються.
+function classify(v,inw){const up=-v.vy,dn=v.vy,hor=Math.abs(v.vx),fwd=Math.max(-v.vz,0)+Math.max(v.r,0)*.5,back=Math.max(v.vz,0);
+ if(back>Math.max(up,hor,fwd)||dn>Math.max(up,hor,fwd)*1.1&&fwd<dn*.6)return null;if(up>hor*.9&&up>fwd*.9)return'u';if(hor>up&&hor>fwd*.8)return inw?'h':null;return's'}
+function detect(lm,t){const sw=Math.hypot(lm[11].x-lm[12].x,lm[11].y-lm[12].y)||.2,k=sens(),T=3.4-k*.22,D=.55-k*.035;
+ for(const side of ['L','R']){const a=A[side],S=lm[a.s],W=lm[a.w];if((W.visibility??1)<.3)continue;
+  const p={t,x:(W.x-S.x)/sw,y:(W.y-S.y)/sw,z:(W.z-S.z)/sw};a.hist.push(p);while(a.hist.length>2&&t-a.hist[0].t>100)a.hist.shift();
+  const h0=a.hist[0],dt=Math.max(.03,(t-h0.t)/1000),v={vx:(p.x-h0.x)/dt,vy:(p.y-h0.y)/dt,vz:(p.z-h0.z)/dt*.6,r:(Math.hypot(p.x,p.y)-Math.hypot(h0.x,h0.y))/dt},sp=Math.hypot(v.vx,v.vy,v.vz);
+  const b=a.burst;
+  if(b){const rev=(v.vx*b.v0.vx+v.vy*b.v0.vy+v.vz*b.v0.vz)<0;
+   if(!rev&&sp>=T*.45&&t-b.t0<450){if(sp>b.maxSp){b.maxSp=sp;b.pv=v}b.last=p;continue}
+   a.burst=null;const ex=b.last.x-b.st.x,ey=b.last.y-b.st.y,ez=b.last.z-b.st.z,type=classify(b.pv,side==='L'?b.pv.vx<0:b.pv.vx>0);
+   if(type&&Math.hypot(ex,ey,ez*.6)>=D&&t>a.cool){a.cool=t+220;$('dbg').textContent=`${side==='L'?'ліва':'права'}: ${{s:'прямий',h:'хук',u:'аперкот'}[type]} · сила ${b.maxSp.toFixed(1)}`;onPunch(code(side,type),t)}}
+  if(!a.burst&&sp>T)a.burst={st:h0,last:p,t0:t,maxSp:sp,pv:v,v0:v}}}
 function onPunch(c,t){punches++;const s=document.createElement('span');s.textContent=c;
  if(expect&&running&&!rest){const i=got.length;got.push(c);if(i===0){const r=Math.round(t-callT);if(r>80&&r<fastest)fastest=r}
   s.className=expect[i]===c?'ok':'bad';$('seen').appendChild(s);
