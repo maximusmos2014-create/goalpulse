@@ -746,7 +746,7 @@ let theme='';try{theme=localStorage.getItem('theme')||''}catch(e){}if(theme)docu
 const applyTheme=()=>{const r=document.documentElement;if(theme)r.dataset.theme=theme;else delete r.dataset.theme;const b=document.getElementById('thm');if(b){const dark=theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?t('thLight'):t('thDark'));b.title=b.getAttribute('aria-label')}};
 const GOALT={},LASTSC={};let LIVE_AT=0;
 /* ================= Язык / Мова / Language ================= */
-let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('en')?'en':'uk')}catch(e){}if(lang!=='uk'&&lang!=='en'){lang='uk';try{localStorage.setItem('lang','uk')}catch(e){}}
+let lang='uk';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('en')&&!/bot|crawl|spider|lighthouse|google|bing|yandex|headless/i.test(navigator.userAgent||'')?'en':'uk')}catch(e){}if(lang!=='uk'&&lang!=='en'){lang='uk';try{localStorage.setItem('lang','uk')}catch(e){}}
 const LI={ru:0,uk:1,en:2};
 /* L: текст в трёх языках — строка (рус) или {ru,uk,en} */
 const L=x=>x==null?'':typeof x==='object'&&!Array.isArray(x)?(x[lang]??x.ru??''):String(x);
