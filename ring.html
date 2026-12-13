@@ -97,11 +97,11 @@ function detect(lm,t){const sw=Math.hypot(lm[11].x-lm[12].x,lm[11].y-lm[12].y)||
 function onPunch(c,t){punches++;const s=document.createElement('span');s.textContent=c;
  if(expect&&running&&!rest){const i=got.length;got.push(c);if(i===0){const r=Math.round(t-callT);if(r>80&&r<fastest)fastest=r}
   s.className=expect[i]===c?'ok':'bad';$('seen').appendChild(s);
-  if(expect[i]!==c){tries++;$('fb').textContent='✗ Не той удар';say(['bad']);$('fb').style.color='#ff6b6b';flash('#e0262e');tone(140,.25,.4,'square');expect=null;nextCall=t+1100}
+  if(expect[i]!==c){tries++;$('fb').textContent='✗ Не той удар — ще раз';say(['bad']);$('fb').style.color='#ff6b6b';flash('#e0262e');tone(140,.25,.4,'square');got=[];setTimeout(()=>{$('seen').innerHTML=''},700);deadline=t+7000}
   else if(got.length===expect.length){tries++;clean++;$('fb').textContent=['ЧИСТО!','ТОЧНО!','ЄСТЬ!','КРАСА!'][clean%4];say(['ok'+(clean%3+1)]);$('fb').style.color='#3ddc84';flash('#3ddc84');tone(880,.12,.3);setTimeout(()=>tone(1320,.15,.25),90);expect=null;nextCall=t+900}}
  else{s.className='ok';$('seen').appendChild(s);while($('seen').children.length>6)$('seen').firstChild.remove()}upd()}
 function call(t){const lv=+$('lvl').value,pool=CB.filter(c=>c.length<=lv+1);const c=pool[Math.floor(Math.random()*pool.length)];expect=c;got=[];callT=t;
- deadline=t+900+c.length*(lv===3?450:lv===2?600:800);$('cmb').textContent=c.join(' · ');$('nm').textContent=c.map(x=>NM[x]).join(' — ');$('fb').textContent='';$('seen').innerHTML='';say(c.map(x=>'p'+x))}
+ deadline=t+7000;$('cmb').textContent=c.join(' · ');$('nm').textContent=c.map(x=>NM[x]).join(' — ');$('fb').textContent='';$('seen').innerHTML='';say(c.map(x=>'p'+x))}
 
 // ---- малювання ----
 const cv=$('ov'),cx=cv.getContext('2d'),BN=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
@@ -113,7 +113,7 @@ function draw(lm){cv.width=cv.clientWidth;cv.height=cv.clientHeight;cx.clearRect
 let lastT=-1,seenBody=0;
 function loop(){const v=$('cam'),t=performance.now();if(landmarker&&v.readyState>=2&&v.currentTime!==lastT){lastT=v.currentTime;const r=landmarker.detectForVideo(v,t),lm=r.landmarks&&r.landmarks[0];
  draw(lm);if(lm){seenBody=t;detect(lm,t)}$('ph2').textContent=t-seenBody>1500?'⚠️ Не бачу тебе — відійди трохи далі':'👁️ Бачу тебе'}
- if(running&&!rest){if(expect&&t>deadline){tries++;$('fb').textContent='Повільно!';say(['slow']);$('fb').style.color='#ffc929';tone(300,.2,.3,'square');expect=null;nextCall=t+900;upd()}
+ if(running&&!rest){if(expect&&t>deadline&&!got.length){deadline=t+7000;say(expect.map(x=>'p'+x))}
   if(!expect&&t>nextCall)call(t)}
  requestAnimationFrame(loop)}
 
