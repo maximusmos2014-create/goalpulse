@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ринг — тренер з боксу з камерою</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c0c;--ink:#f6efe9;--red:#e0262e;--gold:#ffc929;--green:#3ddc84;--mute:#b9a9a1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 16px Inter,system-ui;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 20px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{font:16px Inter;min-height:44px;border-radius:10px;background:#2a1b1b;color:var(--ink);border:1px solid #5a3a3a;padding:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(180deg,#2a1010,#120c0c)}
+h1{font:700 clamp(24px,4vw,38px)/1.05 Oswald,sans-serif;margin:0}
+#stats{display:flex;gap:16px;flex-wrap:wrap}#stats div{font-size:12px;color:var(--mute)}#stats b{display:block;font:700 24px Oswald;color:var(--ink)}
+#stage{position:relative;max-width:1100px;margin:0 auto;aspect-ratio:16/9;background:#000;border-top:5px solid var(--red);border-bottom:5px solid var(--red);overflow:hidden}
+#cam,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#hud{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;pointer-events:none;padding:14px 18px}
+#top{display:flex;justify-content:space-between;align-items:start}
+#ph{font:700 20px Oswald;color:var(--gold);text-shadow:0 2px 8px #000}
+#clk{font:700 clamp(36px,7vw,70px)/1 Oswald;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
+#mid{display:grid;place-items:center;text-align:center}
+#cmb{font:700 clamp(48px,11vw,130px)/1 Oswald;color:var(--gold);text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#nm{font:700 clamp(18px,3vw,30px) Oswald;text-shadow:0 2px 10px #000}
+#fb{font:700 clamp(28px,6vw,64px)/1 Oswald;min-height:1em;text-shadow:0 3px 16px #000}
+#seen{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#seen span{background:rgba(0,0,0,.6);border:2px solid var(--gold);border-radius:10px;padding:4px 12px;font:700 20px Oswald}
+#seen span.bad{border-color:var(--red)}#seen span.ok{border-color:var(--green)}
+#intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#3a1414,#0b0707 75%);padding:20px}
+#intro p{max-width:560px;color:var(--mute);margin:8px auto}
+.go{background:var(--red);color:#fff;font-size:18px;min-width:170px}.ghost{background:rgba(255,255,255,.1);color:var(--ink)}
+footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:end;padding:14px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+#key{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 16px;margin:0}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+</style></head><body>
+<header><h1>Ринг · тренер з камерою</h1>
+<div id="stats"><div>Раунд<b id="sR">0/4</b></div><div>Ударів<b id="sP">0</b></div><div>Чистих комбінацій<b id="sC">0</b></div><div>Точність<b id="sA">—</b></div><div>Найшвидший<b id="sF">—</b></div></div></header>
+<section id="stage">
+<video id="cam" playsinline muted></video><canvas id="ov"></canvas><div id="flash"></div>
+<div id="hud"><div id="top"><div><div id="ph">Готовий?</div><div id="clk">3:00</div></div><div id="ph2" style="font:600 14px Inter;color:var(--mute);text-align:right"></div></div>
+<div id="mid"><div><div id="cmb"></div><div id="nm"></div><div id="fb"></div><div id="seen"></div></div></div><div></div></div>
+<div id="intro"><div><div style="font-size:56px">🥊</div><h2 style="font:700 clamp(28px,5vw,48px) Oswald;margin:6px 0">Тренер бачить тебе через камеру</h2>
+<p>Стань у стійку за 2–2,5 м від камери, трохи боком, щоб у кадрі були голова, плечі й руки. Тренер називатиме комбінації, а камера рахуватиме твої удари.</p>
+<p style="font-size:13px">Відео обробляється тільки на цьому комп'ютері й нікуди не надсилається.</p>
+<button class="go" id="cbtn" style="pointer-events:auto">Увімкнути камеру</button><p id="err" style="color:#ff8080"></p></div></div>
+</section>
+<footer>
+<label>Стійка<select id="stn"><option value="o">Правша (лівий — джеб)</option><option value="s">Шульга (правий — джеб)</option></select></label>
+<label>Раундів<select id="rn"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
+<label>Раунд<select id="rl"><option value="60">1 хв</option><option value="120">2 хв</option><option value="180" selected>3 хв</option></select></label>
+<label>Рівень<select id="lvl"><option value="1">Новачок</option><option value="2" selected>Боєць</option><option value="3">Чемпіон</option></select></label>
+<label>Голос<select id="vc"><option value="1" selected>Увімкнений</option><option value="0">Вимкнений</option></select></label>
+<button class="go" id="go" disabled>Гонг!</button><button class="ghost" id="rst">Скинути</button>
+</footer>
+<p id="key">1 — джеб · 2 — прямий (крос) · 3 — лівий хук · 4 — правий хук · 5 — лівий аперкот · 6 — правий аперкот. Пробіл — старт/пауза.</p>
+<script type="module">
+const $=id=>document.getElementById(id);
+const CB=[[1],[1,2],[1,1,2],[1,2,3],[2,3,2],[1,2,3,2],[3,2],[1,6,3],[5,2],[1,2,5,2],[3,4],[1,1],[2,1,2],[6,3,2]];
+const NM={1:'джеб',2:'крос',3:'лівий хук',4:'правий хук',5:'лівий аперкот',6:'правий аперкот'};
+const SAY={1:'джеб',2:'крос',3:'хук',4:'правий хук',5:'аперкот',6:'правий аперкот'};
+let landmarker,stream,running=false,round=0,left=180,rest=false,tm,ac;
+let expect=null,got=[],deadline=0,nextCall=0,punches=0,clean=0,tries=0,fastest=Infinity,callT=0;
+const tone=(f,d,v=.4,t='sine')=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}};
+const bell=n=>{for(let i=0;i<n;i++)setTimeout(()=>{tone(880,1.4,.5);tone(1320,1,.25)},i*350)};
+let voice=null;const pickV=()=>{const v=speechSynthesis.getVoices();voice=v.find(x=>/^uk/i.test(x.lang))||v.find(x=>/^ru/i.test(x.lang))||null};try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+const speak=t=>{if($('vc').value!=='1')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='uk-UA';u.rate=1.25;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}};
+const flash=c=>{const f=$('flash');f.style.background=c;f.style.opacity=.35;setTimeout(()=>f.style.opacity=0,180)};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
+const upd=()=>{$('sR').textContent=`${round}/${$('rn').value}`;$('sP').textContent=punches;$('sC').textContent=clean;$('sA').textContent=tries?Math.round(clean/tries*100)+'%':'—';$('sF').textContent=fastest<Infinity?fastest+' мс':'—';$('clk').textContent=fmt(left);$('ph').textContent=!running?(round?'Пауза':'Готовий?'):rest?'Відпочинок':'Бий!'};
+
+// ---- камера і модель ----
+$('cbtn').onclick=async()=>{$('err').textContent='Завантажую…';try{
+ stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720,facingMode:'user'},audio:false});
+ const v=$('cam');v.srcObject=stream;await v.play();
+ const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+ const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ landmarker=await PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+ $('intro').remove();$('go').disabled=false;$('nm').textContent='Стань у стійку — я тебе бачу. Тисни «Гонг!»';loop();
+}catch(e){$('err').textContent='Не вдалося: '+(e&&e.name==='NotAllowedError'?'дозволь доступ до камери в Chrome (значок 🎥 в адресному рядку).':e.message||e)}};
+
+// ---- розпізнавання ударів ----
+const A={L:{s:11,e:13,w:15,st:'guard',cool:0,hist:[]},R:{s:12,e:14,w:16,st:'guard',cool:0,hist:[]}};
+const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)+1e-6);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI};
+const code=(side,type)=>{const lead=$('stn').value==='o'?'L':'R';if(type==='s')return side===lead?1:2;if(type==='h')return side==='L'?3:4;return side==='L'?5:6};
+function detect(lm,t){const sw=Math.hypot(lm[11].x-lm[12].x,lm[11].y-lm[12].y)||.2;
+ for(const side of ['L','R']){const a=A[side],S=lm[a.s],E=lm[a.e],W=lm[a.w];if((W.visibility??1)<.4)continue;
+  const ext=Math.hypot(W.x-S.x,W.y-S.y)/sw+Math.max(0,(S.z-W.z))/sw*.8,el=ang(S,E,W);
+  a.hist.push({t,x:W.x/sw,y:W.y/sw});while(a.hist.length&&t-a.hist[0].t>140)a.hist.shift();
+  const h0=a.hist[0],dt=(t-h0.t)/1000||1,vx=(W.x/sw-h0.x)/dt,vy=(W.y/sw-h0.y)/dt;
+  if(a.st==='guard'){if(t<a.cool)continue;let type=null;
+   if(ext>1.55&&el>140)type='s';else if(el>55&&el<135&&Math.abs(vx)>4&&Math.abs(W.y-S.y)/sw<.9)type='h';else if(vy<-4&&el<125&&W.y>S.y-.1*sw)type='u';
+   if(type){a.st='out';a.cool=t+280;onPunch(code(side,type),t)}}
+  else if(ext<1.25&&el<120)a.st='guard'}}
+function onPunch(c,t){punches++;const s=document.createElement('span');s.textContent=c;
+ if(expect&&running&&!rest){const i=got.length;got.push(c);if(i===0){const r=Math.round(t-callT);if(r>80&&r<fastest)fastest=r}
+  s.className=expect[i]===c?'ok':'bad';$('seen').appendChild(s);
+  if(expect[i]!==c){tries++;$('fb').textContent='✗ Не той удар';$('fb').style.color='#ff6b6b';flash('#e0262e');tone(140,.25,.4,'square');expect=null;nextCall=t+1100}
+  else if(got.length===expect.length){tries++;clean++;$('fb').textContent=['ЧИСТО!','ТОЧНО!','ЄСТЬ!','КРАСА!'][clean%4];$('fb').style.color='#3ddc84';flash('#3ddc84');tone(880,.12,.3);setTimeout(()=>tone(1320,.15,.25),90);expect=null;nextCall=t+900}}
+ else{s.className='ok';$('seen').appendChild(s);while($('seen').children.length>6)$('seen').firstChild.remove()}upd()}
+function call(t){const lv=+$('lvl').value,pool=CB.filter(c=>c.length<=lv+1);const c=pool[Math.floor(Math.random()*pool.length)];expect=c;got=[];callT=t;
+ deadline=t+900+c.length*(lv===3?450:lv===2?600:800);$('cmb').textContent=c.join(' · ');$('nm').textContent=c.map(x=>NM[x]).join(' — ');$('fb').textContent='';$('seen').innerHTML='';speak(c.map(x=>SAY[x]).join(', '))}
+
+// ---- малювання ----
+const cv=$('ov'),cx=cv.getContext('2d'),BN=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
+function draw(lm){cv.width=cv.clientWidth;cv.height=cv.clientHeight;cx.clearRect(0,0,cv.width,cv.height);if(!lm)return;const W=cv.width,H=cv.height,v=$('cam');
+ const vr=v.videoWidth/v.videoHeight,cr=W/H;let sx=W,sy=H,ox=0,oy=0;if(vr>cr){sx=H*vr;ox=(W-sx)/2}else{sy=W/vr;oy=(H-sy)/2}
+ const P=p=>[ox+p.x*sx,oy+p.y*sy];cx.lineWidth=6;cx.lineCap='round';
+ for(const[a,b]of BN){cx.strokeStyle=[13,15,11].includes(a)&&[13,15,11].includes(b)?'#ffc929':[12,14,16].includes(a)&&[12,14,16].includes(b)?'#e0262e':'rgba(255,255,255,.5)';const[x1,y1]=P(lm[a]),[x2,y2]=P(lm[b]);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+ for(const i of [15,16]){const[x,y]=P(lm[i]);cx.fillStyle=i===15?'#ffc929':'#e0262e';cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
+let lastT=-1,seenBody=0;
+function loop(){const v=$('cam'),t=performance.now();if(landmarker&&v.readyState>=2&&v.currentTime!==lastT){lastT=v.currentTime;const r=landmarker.detectForVideo(v,t),lm=r.landmarks&&r.landmarks[0];
+ draw(lm);if(lm){seenBody=t;detect(lm,t)}$('ph2').textContent=t-seenBody>1500?'⚠️ Не бачу тебе — відійди трохи далі':'👁️ Бачу тебе'}
+ if(running&&!rest){if(expect&&t>deadline){tries++;$('fb').textContent='Повільно!';$('fb').style.color='#ffc929';tone(300,.2,.3,'square');expect=null;nextCall=t+900;upd()}
+  if(!expect&&t>nextCall)call(t)}
+ requestAnimationFrame(loop)}
+
+// ---- раунди ----
+const startRound=()=>{round++;rest=false;left=+$('rl').value;bell(1);speak('Раунд '+round+'! Бокс!');nextCall=performance.now()+1500;expect=null;upd()};
+const sec=()=>{left--;if(left===10&&!rest){tone(600,.15);setTimeout(()=>tone(600,.15),200)}
+ if(left<=0){if(rest)startRound();else if(round>=+$('rn').value){bell(3);stop();$('ph').textContent='Бій завершено! 🏆';$('cmb').textContent=clean+' чистих';$('nm').textContent=`Ударів: ${punches} · точність ${tries?Math.round(clean/tries*100):0}%`;speak('Бій завершено! Чудова робота!');return}
+  else{bell(2);rest=true;left=60;expect=null;$('cmb').textContent='';$('nm').textContent='Відпочинок. Дихай.';$('fb').textContent='';speak('Відпочинок')}}upd()};
+const stop=()=>{running=false;clearInterval(tm);$('go').textContent='Гонг!';upd()};
+$('go').onclick=()=>{if(running){stop();return}if(!round||left<=0)startRound();running=true;$('go').textContent='Пауза';tm=setInterval(sec,1000);upd()};
+$('rst').onclick=()=>{stop();round=0;rest=false;punches=clean=tries=0;fastest=Infinity;left=+$('rl').value;expect=null;$('cmb').textContent='';$('nm').textContent='';$('fb').textContent='';$('seen').innerHTML='';upd()};
+$('rl').onchange=()=>{if(!running&&!round){left=+$('rl').value;upd()}};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('go').disabled){e.preventDefault();$('go').click()}});
+left=+$('rl').value;upd();
+</script>
+</body></html>
