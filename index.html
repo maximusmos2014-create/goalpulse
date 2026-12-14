@@ -2028,20 +2028,28 @@ function ptApply(k){const r=document.documentElement;if(!k){delete r.dataset.pth
  if(k==='club'){const c=(fav&&COL[fav])||['#a50044','#004d98'];r.style.setProperty('--pc1',/^#fff/i.test(c[0])?c[1]:c[0]);r.style.setProperty('--pc2',/^#fff/i.test(c[1])?c[0]:c[1])}}
 const ptOk=k=>!k||(PTH[k]&&gpTier()>=PTH[k][5]);
 if(ptOk(PMC.theme)&&PMC.theme)ptApply(PMC.theme);
-// ===== 👑 VIP-інтро: «ГОООЛ!» щоразу при відкритті сайту (лише для VIP) =====
-window.gpIntro=function(){if(window.__gpIntroShown||!window.GP_OWNER)return;// лише для власника (Макс)
-window.__gpIntroShown=1;
- const ft=fav||'Барселона',pos=(typeof IDX!=='undefined'?IDX.filter(x=>x.t===ft&&x.k!=='ucl'):[])[0];
- const nick=(typeof meName!=='undefined'&&meName)||'';
- const line=pos?`${X(ft)} — ${lang==='en'?'#'+pos.pos:pos.pos+'-е місце'} · ${lgName(pos.k)} · ${pos.pts} ${lang==='en'?'pts':'очок'}`:X(ft);
- const el=document.createElement('div');el.id='gpintro';const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)};
- let n=3;const tick=()=>{if(!el.isConnected)return;if(n>0){el.innerHTML=`<div class="gic">${n}</div><div class="gib"></div>`;n--;setTimeout(tick,800);return}
-  el.innerHTML=`<div class="gibl">⚽</div><div class="giw"><div class="gig">${lang==='en'?'GOOOAL!':'ГОООЛ!'}</div><div class="git">${esc(nick?nick+', ':'')}${lang==='en'?'this is your GoalPulse':'це твій GoalPulse'} 👑<br><span>${esc(line)}</span></div>
-  <div class="gis"><div><b id="gi_ref">…</b>${lang==='en'?'visits from Yehor':'переходів від Єгора'}</div><div><b>${(typeof ACH_ALL!=='undefined'?ACH_ALL:ACH).length}</b>${lang==='en'?'achievements':'ачівки на сайті'}</div><div><b>${PREM_IDS.length}</b>VIP 👑</div></div><div class="git2">${lang==='en'?'tap to close':'натисни, щоб закрити'}</div></div><div class="gib"></div>`;
-  fetch('https://abacus.jasoncameron.dev/get/goalpulse-com-ua/ref-dyrda').then(r=>r.json()).then(j=>{const b=document.getElementById('gi_ref');if(b)b.textContent=j.value||0}).catch(()=>{const b=document.getElementById('gi_ref');if(b)b.textContent='—'});
-  try{const a=new Audio('snd/gol.mp3');a.play().catch(()=>{})}catch(e){}
-  let k=0;const cf=setInterval(()=>{try{gpConfetti(150)}catch(e){}if(++k>3)clearInterval(cf)},700);setTimeout(close,9000)};
- el.onclick=close;document.body.appendChild(el);tick()};
+// ===== 📊 Панель статистики для власника (Макс) при відкритті сайту — без анімації =====
+window.gpIntro=function(){if(window.__gpIntroShown||!window.GP_OWNER)return;window.__gpIntroShown=1;
+ const U=lang!=='en',A='https://abacus.jasoncameron.dev/get/goalpulse-com-ua/',get=k=>fetch(A+k).then(r=>r.ok?r.json():null).then(j=>j&&Number.isFinite(+j.value)?+j.value:0).catch(()=>null);
+ const kd=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(new Date()),P=o=>(kd.find(x=>x.type===o)||{}).value,day=P('year')+P('month')+P('day'),hr=+P('hour');
+ const css=document.createElement('style');css.textContent=`#gpstat{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(4,10,8,.72);padding:12px}#gpstat .bx{width:min(460px,100%);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#0f3d2a,#0a1a14);color:#f2f5ef;border:1px solid rgba(255,106,74,.5);border-radius:20px;padding:18px 16px;position:relative;font:15px/1.4 Inter,system-ui,sans-serif}#gpstat h3{margin:0 40px 2px 0;font:700 24px/1.1 'Barlow Condensed',Inter,sans-serif}#gpstat .gsub{opacity:.7;font-size:13px;margin:0 0 12px}#gpstat .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gpstat .c{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}#gpstat .c b{display:block;font:700 28px/1.1 'Barlow Condensed',Inter,sans-serif}#gpstat .c small{opacity:.75;font-size:12.5px}#gpstat .c i{font-style:normal;color:#7dffa8;font-size:12.5px}#gpstat .w{grid-column:1/-1}#gpstat .x{position:absolute;top:6px;right:6px;width:44px;height:44px;background:none;border:0;color:inherit;font-size:24px;cursor:pointer}#gpstat .bar{height:8px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden;margin-top:6px}#gpstat .bar span{display:block;height:100%;background:linear-gradient(90deg,#ffc94d,#ff6a4a)}`;document.head.appendChild(css);
+ const el=document.createElement('div');el.id='gpstat';el.setAttribute('role','dialog');el.setAttribute('aria-label',U?'Статистика сайту':'Site stats');
+ const close=()=>{el.remove();css.remove();document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc_);
+ const c=(id,lab,wide)=>`<div class="c${wide?' w':''}"><b id="${id}">…</b><small>${lab}</small></div>`;
+ el.innerHTML=`<div class="bx"><button class="x" aria-label="${U?'Закрити':'Close'}">×</button><h3>📊 ${U?'Статистика GoalPulse':'GoalPulse stats'}</h3><p class="gsub">${U?'Бачиш лише ти':'Only you see this'} · ${new Date().toLocaleString(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</p><div class="gr">
+ ${c('gs_vis',U?'відвідувачів усього':'visitors total')}${c('gs_day',U?'відвідувачів сьогодні':'visitors today')}
+ ${c('gs_ref',U?'переходів від Єгора':'visits from Yehor')}${c('gs_reft',U?'від Єгора сьогодні':'from Yehor today')}
+ ${c('gs_acc',U?'акаунтів на сайті':'accounts')}${c('gs_acct',U?'нових акаунтів сьогодні':'new accounts today')}
+ ${c('gs_wel',U?'бачили вітання від Єгора — що обрали':'saw the welcome — what they chose',1)}
+ <div class="c w"><small>🎁 ${U?'Розіграш':'Giveaway'}</small><b id="gs_gv" style="font-size:22px">…</b><div class="bar"><span id="gs_gvb" style="width:2%"></span></div></div></div></div>`;
+ el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.x'))close()});document.body.appendChild(el);
+ const set=(id,v)=>{const b=document.getElementById(id);if(b)b.innerHTML=v==null?'—':v};
+ get('visitors').then(v=>set('gs_vis',v));get('d'+day).then(v=>set('gs_day',v));get('ref-dyrda').then(v=>set('gs_ref',v));
+ Promise.all(['show','quiz','predict','fantasy','reg'].map(k=>get('wel-dyrda-'+k))).then(([s,q,p,f,r])=>set('gs_wel',`${s||0} <i>🧠 ${q||0} · 🎯 ${p||0} · ⭐ ${f||0} · ✍️ ${r||0}</i>`)).then(async()=>{let s=0;for(let h=hr;h>=0;h--){s+=(await get('ref-dyrda-'+day+String(h).padStart(2,'0')))||0;set('gs_reft',h?s+' <i>…</i>':s)}});
+ if(SB){const k0=new Date(Date.UTC(+P('year'),+P('month')-1,+P('day'))-2*3600e3).toISOString();
+  SB.from('profiles').select('id',{count:'exact',head:true}).then(r=>{const n=r.error?null:r.count;set('gs_acc',n);if(n!=null){set('gs_gv',`${n} / ${GV_GOAL}`);const b=document.getElementById('gs_gvb');if(b)b.style.width=Math.max(2,Math.round(Math.min(n,GV_GOAL)/GV_GOAL*100))+'%'}});
+  SB.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',k0).then(r=>set('gs_acct',r.error?null:r.count))}
+};
 window.gpPremApply=()=>{ptApply(ptOk(PMC.theme)?PMC.theme:'');if(document.getElementById('pmm'))pmDraw(1);try{acct()}catch(e){}};
 let ptPrevT=0;
 // що входить у кожен план
