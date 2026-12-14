@@ -1496,7 +1496,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 setTimeout(()=>{document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));hit('show')},1400)}catch(e){}})();
 
 var gpNew=()=>(+window.GP_TIER||0)>0;// нові функції (симулятор, ігри, живе поле, «Головне за сьогодні») — поки лише для преміум-акаунтів
-var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3'];// Макс, fen1x, dok, atllan, 1utsak — преміум назавжди
+var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3','289e4d32-85b8-40b2-8096-467345ff9754'];// Макс, fen1x, dok, atllan, 1utsak, utkin88 — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
  sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
