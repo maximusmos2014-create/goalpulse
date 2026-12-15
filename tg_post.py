@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GoalPulse → Telegram-канал. Ранок: матч дня + опитування. Вечір: рахунки дня.
 Токен береться з секрету TG_BOT_TOKEN (GitHub Actions); без нього — лише показує текст (dry run)."""
-import json, os, re, sys, urllib.request, datetime
+import json, os, re, sys, urllib.request, urllib.error, datetime
 from zoneinfo import ZoneInfo
 
 KYIV = ZoneInfo('Europe/Kyiv')
@@ -94,5 +94,47 @@ def news():
     txt = "📰 <b>Головні футбольні новини</b>\n\n" + '\n\n'.join(rows) + f"\n\nУсі новини й рахунки 👉 {SITE}"
     api('sendMessage', {'chat_id': CHAT, 'text': txt, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
 
+
+def api_r(method, payload):
+    if not TOKEN:
+        print('[dry run]', method, json.dumps(payload, ensure_ascii=False)); return {'message_id': 0}
+    req = urllib.request.Request(f'https://api.telegram.org/bot{TOKEN}/{method}', data=json.dumps(payload).encode(),
+                                 headers={'Content-Type': 'application/json'})
+    try:
+        r = json.load(urllib.request.urlopen(req, timeout=30))
+    except urllib.error.HTTPError as e:
+        r = json.load(e)
+    return r
+
+def giveaway():
+    """Закріплений пост про розіграш із живим лічильником: створює раз, далі щогодини оновлює."""
+    n = acc_count()
+    if n is None: print('no count'); return
+    k = min(n, 500); filled = round(k / 500 * 10)
+    bar = '🟩' * filled + '⬜' * (10 - filled)
+    upd = datetime.datetime.now(KYIV).strftime('%d.%m о %H:%M')
+    txt = (f"🎁 <b>РОЗІГРАШ GOALPULSE</b>\n\n{PRIZES}\n\n"
+           f"📊 <b>Онлайн-лічильник:</b>\n{bar}\n<b>{k} / 500</b> акаунтів — до розіграшу лишилося <b>{max(0, 500 - n)}</b>\n"
+           f"<i>оновлено {upd}</i>\n\n"
+           "✅ Як узяти участь: зареєструйся на сайті — і ти вже в розіграші. Безкоштовно, нічого купувати не треба. Одна людина — один акаунт.\n"
+           "🎲 Щойно буде 500 акаунтів — оберемо трьох переможців випадково.\n\n"
+           f"👉 {SITE}")
+    st_path = 'tg_state.json'
+    st = json.load(open(st_path)) if os.path.exists(st_path) else {}
+    mid = st.get('giveaway_id')
+    if mid:
+        if st.get('giveaway_n') == n: print('count unchanged'); return
+        r = api_r('editMessageText', {'chat_id': CHAT, 'message_id': mid, 'text': txt, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+        if r and (r.get('ok') or 'not modified' in str(r.get('description', ''))):
+            st['giveaway_n'] = n; json.dump(st, open(st_path, 'w')); return
+        print('edit failed, reposting:', r)
+    r = api_r('sendMessage', {'chat_id': CHAT, 'text': txt, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+    if not TOKEN: return
+    if not r.get('ok'): sys.exit(f'Telegram error: {r}')
+    mid = r['result']['message_id']
+    p = api_r('pinChatMessage', {'chat_id': CHAT, 'message_id': mid, 'disable_notification': True})
+    if not p.get('ok'): print('pin failed:', p)
+    st.update(giveaway_id=mid, giveaway_n=n); json.dump(st, open(st_path, 'w'))
+
 mode = sys.argv[1] if len(sys.argv) > 1 else ('morning' if datetime.datetime.now(KYIV).hour < 15 else 'evening')
-{'morning': morning, 'promo': promo, 'news': news, 'evening': evening}[mode]()
+{'morning': morning, 'promo': promo, 'news': news, 'evening': evening, 'giveaway': giveaway}[mode]()

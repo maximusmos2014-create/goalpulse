@@ -1,0 +1,31 @@
+name: Telegram giveaway counter
+on:
+  schedule:
+    - cron: '35 * * * *'   # щогодини оновлює закріплений пост про розіграш
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tg-giveaway
+jobs:
+  counter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Create or update pinned giveaway post
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHANNEL: '@Goalpulse_ua'
+        run: python3 tg_post.py giveaway
+      - name: Save message id
+        run: |
+          git add -N tg_state.json 2>/dev/null || true
+          if git diff --quiet -- tg_state.json; then echo "no changes"; exit 0; fi
+          git config user.name "GoalPulse"
+          git config user.email "maximusmos2014-create@users.noreply.github.com"
+          git add tg_state.json
+          git commit -m "Telegram: лічильник розіграшу (автоматично)"
+          git pull --rebase
+          git push
