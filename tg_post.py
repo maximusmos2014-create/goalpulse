@@ -136,5 +136,25 @@ def giveaway():
     if not p.get('ok'): print('pin failed:', p)
     st.update(giveaway_id=mid, giveaway_n=n); json.dump(st, open(st_path, 'w'))
 
+
+VID = [
+ ('top5.mp4', '⚽ <b>Топ-5 бомбардирів АПЛ</b> — вгадав, хто №1?\n\n🥇 Голанд — 13\n🥈 Джексон — 9\n🥉 Калверт-Льюїн, Баррі, Ісак — по 7\n\nПовна таблиця бомбардирів усіх ліг 👉 <a href="{S}">goalpulse.com.ua</a>'),
+ ('vgaday.mp4', '🔮 <b>Вгадай рахунок вихідних!</b>\n\nЛіверпуль — Тоттенгем\nМан Сіті — Галл\nАрсенал — Ман Юнайтед\n\nПиши прогнози в коментарях 👇 А на сайті за точний рахунок +3 очки 👉 <a href="{S}">зробити прогноз</a>'),
+ ('quiz.mp4', '🧠 <b>Скільки ти знаєш про футбол?</b>\n\nЩодня нова вікторина на 5 питань 👉 <a href="{S}">пройти вікторину</a>'),
+ ('fantasy.mp4', '🧤 <b>Фентезі GoalPulse</b> — збери команду з реальних гравців і обганяй друзів!\n\nБезкоштовно 👉 <a href="{S}">зібрати склад</a>'),
+ ('team.mp4', '❤️ <b>За кого ти вболіваєш?</b> Пиши в коментарях 👇\n\nОбери свою команду на сайті — і всі її матчі, таблиця й новини під рукою 👉 <a href="{S}">goalpulse.com.ua</a>'),
+ ('all.mp4', '🔥 <b>Знаєш футбол краще за друзів?</b>\n\n📊 Таблиці всіх топ-ліг\n🎯 Прогнози\n🧤 Фентезі\n🧠 Вікторина\n\nВсе українською і безкоштовно 👉 <a href="{S}">goalpulse.com.ua</a>'),
+ ('prizes.mp4', '🎁 <b>Розіграш GoalPulse!</b>\n\n🥇 Бутси або сороконіжки до 6 000 ₴\n🥈 Рукавички або форма до 4 000 ₴\n🥉 GTA 6 або FIFA 27\n\nРеєструйся — участь безкоштовна 👉 <a href="{S}">goalpulse.com.ua</a>'),
+]
+def videos():
+    import time
+    base = 'https://www.goalpulse.com.ua/promo/tg/'
+    for k, (f, cap) in enumerate(VID):
+        p = {'chat_id': CHAT, 'video': base + f, 'caption': cap.replace('{S}', SITE), 'parse_mode': 'HTML',
+             'supports_streaming': True, 'disable_notification': k > 0}
+        r = api_r('sendVideo', p)
+        print(f, r.get('ok'), r.get('description', ''))
+        if k < len(VID) - 1: time.sleep(45)
+
 mode = sys.argv[1] if len(sys.argv) > 1 else ('morning' if datetime.datetime.now(KYIV).hour < 15 else 'evening')
-{'morning': morning, 'promo': promo, 'news': news, 'evening': evening, 'giveaway': giveaway}[mode]()
+{'morning': morning, 'promo': promo, 'news': news, 'evening': evening, 'giveaway': giveaway, 'videos': videos}[mode]()

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'morning, promo, news або evening'
+        description: 'morning, promo, news, evening або videos'
         default: 'morning'
 jobs:
   post:
