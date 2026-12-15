@@ -1,0 +1,27 @@
+name: Telegram channel posts
+on:
+  schedule:
+    - cron: '5 8 * * *'    # 10:05 за Києвом — матч дня + опитування
+    - cron: '40 21 * * *'  # 23:40 за Києвом — рахунки дня
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'morning або evening'
+        default: 'morning'
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Post to @Goalpulse_ua
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHANNEL: '@Goalpulse_ua'
+        run: |
+          if [ -z "$TG_BOT_TOKEN" ]; then echo "Немає секрету TG_BOT_TOKEN"; exit 1; fi
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then if [ "$(date -u +%H)" -lt 13 ]; then MODE=morning; else MODE=evening; fi; fi
+          python3 tg_post.py "$MODE"
