@@ -58,5 +58,41 @@ def evening():
     txt = "📊 <b>Рахунки дня</b>\n\n" + '\n'.join(rows) + f"\n\nХто вгадав рахунок — дивись таблицю лідерів 👉 {SITE}"
     api('sendMessage', {'chat_id': CHAT, 'text': txt, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
 
+
+def acc_count():
+    m = re.search(r'GP_SB=\{url:"([^"]+)",key:"([^"]+)"', g)
+    if not m: return None
+    try:
+        req = urllib.request.Request(m.group(1) + '/rest/v1/profiles?select=id', method='HEAD',
+              headers={'apikey': m.group(2), 'Authorization': 'Bearer ' + m.group(2), 'Prefer': 'count=exact'})
+        cr = urllib.request.urlopen(req, timeout=20).headers.get('Content-Range', '')
+        return int(cr.split('/')[-1])
+    except Exception:
+        return None
+
+PRIZES = ("🥇 бутси або сороконіжки до 6 000 ₴\n🥈 воротарські рукавички або форма до 4 000 ₴\n🥉 GTA 6 або FIFA 27")
+
+def promo():
+    n = acc_count()
+    left = f"Зараз нас <b>{n}</b> — до розіграшу лишилося <b>{max(0, 500 - n)}</b> акаунтів!" if n else "Розіграш — щойно на сайті буде 500 акаунтів!"
+    wd = datetime.datetime.now(KYIV).weekday()
+    posts = [
+        f"🎁 <b>Розіграш GoalPulse</b>\n\n{PRIZES}\n\nЩоб узяти участь — просто зареєструйся на сайті. Безкоштовно, нічого купувати не треба.\n{left}\n\n👉 {SITE}",
+        f"🧠 <b>Вікторина дня</b>\n\n5 питань про футбол — скільки вгадаєш ти? Скинь свій результат у коментарі 👇\n\n👉 {SITE}",
+        f"⭐ <b>Фентезі-ліга GoalPulse</b>\n\nЗбери команду мрії з гравців топ-ліг — вони отримують очки за справжні матчі. Обжени друзів у таблиці!\n\n👉 {SITE}",
+        f"🎁 <b>Нагадування про розіграш</b>\n\n{left}\nПоклич друзів — тоді розіграш буде швидше 🔥\n\n{PRIZES}\n\n👉 {SITE}",
+        f"🎯 <b>Вгадай рахунок</b>\n\nТочний рахунок — 3 очки, вгаданий результат — 1. Без ставок і грошей, просто азарт і таблиця лідерів 🏆\n\n👉 {SITE}",
+        f"🎁 <b>Хочеш бутси до 6 000 ₴?</b>\n\nРеєструйся на GoalPulse — і ти вже в розіграші. {left}\n\n👉 {SITE}",
+        f"📱 <b>GoalPulse на телефоні</b>\n\nДодай сайт на головний екран — відкриватиметься як застосунок: рахунки, прогнози, фентезі й ігри завжди під рукою.\n\n👉 {SITE}",
+    ]
+    api('sendMessage', {'chat_id': CHAT, 'text': posts[wd], 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+
+def news():
+    items = json.load(open('news.json', encoding='utf-8')).get('items', [])[:4]
+    if not items: print('no news'); return
+    rows = [f"• {esc(i['h'].get('uk') or i['h'].get('en',''))} ({LG.get(i.get('k',''), i.get('k','').upper())})" for i in items]
+    txt = "📰 <b>Головні футбольні новини</b>\n\n" + '\n\n'.join(rows) + f"\n\nУсі новини й рахунки 👉 {SITE}"
+    api('sendMessage', {'chat_id': CHAT, 'text': txt, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+
 mode = sys.argv[1] if len(sys.argv) > 1 else ('morning' if datetime.datetime.now(KYIV).hour < 15 else 'evening')
-morning() if mode == 'morning' else evening()
+{'morning': morning, 'promo': promo, 'news': news, 'evening': evening}[mode]()

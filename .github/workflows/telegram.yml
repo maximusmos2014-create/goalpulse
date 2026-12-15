@@ -1,12 +1,14 @@
 name: Telegram channel posts
 on:
   schedule:
-    - cron: '5 8 * * *'    # 10:05 за Києвом — матч дня + опитування
-    - cron: '40 21 * * *'  # 23:40 за Києвом — рахунки дня
+    - cron: '5 7 * * *'    # 09:05 за Києвом — матч дня + опитування
+    - cron: '5 11 * * *'   # 13:05 — розіграш / вікторина / фентезі (за днем тижня)
+    - cron: '5 16 * * *'   # 18:05 — головні новини
+    - cron: '40 21 * * *'  # 23:40 — рахунки дня
   workflow_dispatch:
     inputs:
       mode:
-        description: 'morning або evening'
+        description: 'morning, promo, news або evening'
         default: 'morning'
 jobs:
   post:
@@ -23,5 +25,8 @@ jobs:
         run: |
           if [ -z "$TG_BOT_TOKEN" ]; then echo "Немає секрету TG_BOT_TOKEN"; exit 1; fi
           MODE="${{ github.event.inputs.mode }}"
-          if [ -z "$MODE" ]; then if [ "$(date -u +%H)" -lt 13 ]; then MODE=morning; else MODE=evening; fi; fi
+          if [ -z "$MODE" ]; then
+            H=$(date -u +%H)
+            if [ "$H" -lt 9 ]; then MODE=morning; elif [ "$H" -lt 14 ]; then MODE=promo; elif [ "$H" -lt 19 ]; then MODE=news; else MODE=evening; fi
+          fi
           python3 tg_post.py "$MODE"
