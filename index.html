@@ -1237,7 +1237,7 @@ function fFilters(){const clubs=[...new Set(FALL.filter(P=>!fF.lg||P.lg.includes
  <select id="flg" aria-label="${t('fLeague')}">${o('',t('fAllLg'),fF.lg)}${['ucl','laliga','epl','spl','mls'].map(k=>o(k,lgName(k),fF.lg)).join('')}</select>
  <select id="fclub" aria-label="${t('fClub')}">${o('',t('fAllClubs'),fF.club)}${clubs.map(c=>o(c,X(c),fF.club)).join('')}</select>
  <select id="fpos" aria-label="${t('fPos')}">${o('',t('fAllPos'),fF.pos)}${['G','D','M','F'].map(k=>o(k,t('pos_'+k),fF.pos)).join('')}</select></div>`}
-const BENCH=4,MAXC=3;var fBud=()=>(typeof gpNew==='function'&&gpNew())?150:100;// 👑 VIP — 150 монет
+const BENCH=4,MAXC=3;var fBud=()=>(typeof gpTier==='function'&&gpTier()>0)?150:100;// усім 100; 👑 VIP — 150 монет в окремому VIP-турнірі (очки VIP не йдуть у загальну таблицю)
 const FORMS={'4-3-3':[4,3,3],'4-4-2':[4,4,2],'3-5-2':[3,5,2],'3-4-3':[3,4,3],'4-5-1':[4,5,1],'5-3-2':[5,3,2]};
 const slotsOf=f=>{const[d,m,w]=FORMS[f]||FORMS['4-3-3'];return{G:1,D:d,M:m,F:w}};
 const posOf=id=>FPM[id]&&FPM[id].pos||'M';
@@ -1511,7 +1511,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(w==='predict'||w==='fantasy'){location.hash='#'+w}else if(w==='quiz'){const q=document.querySelector('[data-quiz]');if(q)q.click();else location.hash='#home'}else if(w==='reg'){const a=document.querySelector('[data-auth="in"]');if(a)a.click()}});
 setTimeout(()=>{document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));hit('show')},1400)}catch(e){}})();
 
-var gpNew=()=>(+window.GP_TIER||0)>0;// нові функції (симулятор, ігри, живе поле, «Головне за сьогодні») — поки лише для преміум-акаунтів
+var gpNew=()=>true;// нові функції (симулятор, ігри, живе поле, «Головне за сьогодні») — поки лише для преміум-акаунтів
 var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3','289e4d32-85b8-40b2-8096-467345ff9754'];// Макс, fen1x, dok, atllan, 1utsak, utkin88 — преміум назавжди
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
@@ -2008,7 +2008,7 @@ document.addEventListener('keydown',e=>{if(SIM&&e.key==='Escape'){SIM=null;simDr
 
 // ===== 💎 Преміум: 3 плани (💙 Basic $5 · 💜 Pro $10 · 👑 Ultra $20) =====
 /* ПЛАН ВІДКРИТТЯ (коли Максим скаже «відкривай» — відкрити ВСЕ, що зараз приховано, нічого не лишати схованим): gpNew() → для всіх true (симулятор, нові ігри, «Зараз на полі», «Головне за сьогодні», новий вигляд головної, ачівки, «Рев стадіону» й «Нічний стадіон» — безкоштовно); у преміумі лишаються лише преміум-функції; фентезі — один спільний лідерборд, у ньому всім бюджет 100, а 150 монет — лише в окремому VIP-турнірі; розіграш (gvBox): VIP-акаунти мають по 2 квитки (решта по 1) — рядок у правилах з'являється сам, коли PREM_LAUNCH=true. */
-var PREM_LAUNCH=false;// false — преміум приховано, усі функції безкоштовні; true — показати плани й ціни
+var PREM_LAUNCH=true;// false — преміум приховано, усі функції безкоштовні; true — показати плани й ціни
 var realTier=()=>+(window.GP_TIER||0);var pmShow=()=>PREM_LAUNCH||realTier()>0;var gpTier=()=>realTier();// преміум-функції лише для власників преміумуvar gpPrem=()=>gpTier()>=1;
 const TIERS=[null,{ic:'💙',n:'Basic',p:5,c:'#2f8cff'},{ic:'💜',n:'Pro',p:10,c:'#8b5cf6'},{ic:'👑',n:'Ultra',p:20,c:'#e0a800'}];
 const tierTag=n=>`<span class="ttag t${n}">${TIERS[n].ic} ${TIERS[n].n}</span>`;
