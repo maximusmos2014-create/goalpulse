@@ -1523,9 +1523,32 @@ setTimeout(()=>{document.body.appendChild(el);requestAnimationFrame(()=>requestA
 
 var gpNew=()=>true;// нові функції (симулятор, ігри, живе поле, «Головне за сьогодні») — поки лише для преміум-акаунтів
 var PREM_IDS=['dacf2910-9385-4571-9a1c-fa51a3c26bb2','84ba40c6-269b-445f-9b51-559c07b09fe4','85c251b9-043b-423e-98c5-4802183472f3','239fd325-fd53-4169-b0fc-7017903c7010','0b37209f-88ee-4594-b16d-1e0998ff83e3','289e4d32-85b8-40b2-8096-467345ff9754'];// Макс, fen1x, dok, atllan, 1utsak, utkin88 — преміум назавжди
+async function gpBuy(n){
+  if(!SB||!window.GP_SB){toast('Оплата тимчасово недоступна');return}
+  const{data:{session}}=await SB.auth.getSession();
+  if(!session){toast('Спочатку увійдіть в акаунт');document.querySelector('[data-auth="in"]')?.click();return}
+  let j={};
+  try{
+    const r=await fetch(window.GP_SB.url+'/functions/v1/liqpay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.GP_SB.key,Authorization:'Bearer '+session.access_token},body:JSON.stringify({plan:n})});
+    j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.data)throw new Error(j.error||'');
+  }catch(e){toast(e.message||'Оплата тимчасово недоступна');return}
+  const f=document.createElement('form');f.method='POST';f.action='https://www.liqpay.ua/api/3/checkout';f.acceptCharset='utf-8';
+  [['data',j.data],['signature',j.signature]].forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});
+  document.body.appendChild(f);f.submit();
+}
+async function gpLoadPremium(uid){
+  try{
+    const{data}=await SB.from('premium').select('tier,expires_at').eq('user_id',uid).maybeSingle();
+    if(data&&new Date(data.expires_at).getTime()>Date.now()&&sbUser&&sbUser.id===uid){
+      window.GP_TIER=Math.max(window.GP_TIER||0,data.tier);window.GP_PREMIUM=window.GP_TIER>0;
+      try{window.gpPremApply&&gpPremApply()}catch(e){}
+    }
+  }catch(e){}
+}
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;try{window.achSync&&achSync()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;if(u&&SB)gpLoadPremium(u.id);try{window.achSync&&achSync()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -2216,7 +2239,7 @@ document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-pm]')
  const tb=T.closest('[data-pmth]');if(tb){const k=tb.dataset.pmth;bump('pmTry');setTimeout(achCheck,300);
   if(!k||ptOk(k)){PMC.theme=k;pmSave();ptApply(k);pmDraw(1);return}
   clearTimeout(ptPrevT);ptApply(k);pmDraw(0);toast(`<b>🎨 ${t('pmPrev')}</b><div>${t('pmPrevD')} ${TIERS[PTH[k][5]].ic} ${TIERS[PTH[k][5]].n}</div>`);ptPrevT=setTimeout(()=>{ptApply(ptOk(PMC.theme)?PMC.theme:'');toast('💎 '+t('pmPrevEnd'))},15000);return}
- if(T.closest('[data-pmwant]')){const n=PMC.plan||3;try{localStorage.setItem('gp_pm',TIERS[n].n)}catch(e){}fetch('https://abacus.jasoncameron.dev/hit/goalpulse-com-ua/premium-want-'+n).catch(()=>{});bump('pmWant');toast(TIERS[n].ic+' '+t('pmIn'));pmDraw(1);setTimeout(achCheck,300)}},true);
+ if(T.closest('[data-pmwant]')){gpBuy(PMC.plan||3)}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('pms'))pmSub(0);else if(document.getElementById('pmm'))pmDraw(0)});
 // ===== 🎁 Безкоштовні ігри й штуки =====
 const FG={k:null};const rnd=a=>a[Math.floor(Math.random()*a.length)];const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
