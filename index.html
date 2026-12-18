@@ -809,12 +809,12 @@ const LI={ru:0,uk:1,en:2};
 /* L: текст в трёх языках — строка (рус) или {ru,uk,en} */
 const L=x=>x==null?'':typeof x==='object'&&!Array.isArray(x)?(x[lang]??x.ru??''):String(x);
 const T={
- asof:['Данные на 15 декабря 2026 · время киевское','Дані на 15 грудня 2026 · час київський','Data as of 15 December 2026 · Kyiv time'],
+ asof:['Данные на 18 декабря 2026 · время киевское','Дані на 18 грудня 2026 · час київський','Data as of 18 December 2026 · Kyiv time'],
  tabs:[['Главная','Прогнозы','Лига чемпионов','Ла Лига','АПЛ','УПЛ','Саудовская лига','MLS','Мои игроки','Трансферы','ЧМ-2026'],['Головна','Прогнози','Ліга чемпіонів','Ла Ліга','АПЛ','УПЛ','Саудівська ліга','MLS','Мої гравці','Трансфери','ЧС-2026'],['Home','Predictions','Champions League','La Liga','Premier League','UPL','Saudi League','MLS','My players','Transfers','World Cup 2026']],
  sections:['Разделы','Розділи','Sections'],
  myteam:['Моя команда:','Моя команда:','My team:'],none:['— никакая —','— жодна —','— none —'],
  find:['Найти команду или игрока','Знайти команду або гравця','Find a team or player'],
- foot:['Снимок данных на 15 декабря 2026. Таблицы, шансы и прогнозы обновляются каждый день, счета — каждый час.','Знімок даних на 15 грудня 2026. Таблиці, шанси й прогнози оновлюються щодня, рахунки — щогодини.','Data snapshot as of 15 December 2026. Tables, odds and predictions update daily, scores every hour.'],
+ foot:['Данные на 18 декабря 2026. Таблицы и матчи обновляются каждый день, счета — каждый час.','Дані на 18 грудня 2026. Таблиці й матчі оновлюються щодня, рахунки — щогодини.','Data as of 18 December 2026. Tables and fixtures update daily, scores every hour.'],
  kick:['до стартового свистка','до стартового свистка','to kick-off'],live:['матч идёт','матч триває','match is live'],ft:['матч сыгран','матч зіграно','full time'],
  opta:['Шансы на победу по суперкомпьютеру Opta','Шанси на перемогу за суперкомп’ютером Opta','Win chances from the Opta supercomputer'],
  cta:['Сделать прогноз на матч','Зробити прогноз на матч','Predict this match'],
@@ -833,8 +833,8 @@ const T={
  all:['Все','Усі','All'],filter:['Фильтр по лиге','Фільтр за лігою','Filter by league'],
  home_:['Дома','Вдома','Home'],away_:['В гостях','У гостях','Away'],
  final:['Итог','Підсумок','Final'],
- optaNote:['Шансы на победу по Opta. Ниже — как голосуют люди на сайте.','Шанси на перемогу за Opta. Нижче — як голосують люди на сайті.','Opta win chances. Below — how people on the site vote.'],optaLater:['Шансы Opta появятся ближе к матчу.','Шанси Opta з’являться ближче до матчу.','Opta odds will appear closer to the match.'],
- w1:['П1','П1','1'],w2:['П2','П2','2'],
+ optaNote:['Шансы на победу по Opta. Ниже — как голосуют люди на сайте.','Шанси на перемогу за Opta. Нижче — як голосують люди на сайті.','Opta win chances. Below — how people on the site vote.'],optaLater:['Шансы Opta появятся ближе к матчу.','Шанси Opta з’являться ближче до матчу.','Opta win chances will appear closer to the match.'],
+ w1:['Победа','Перемога','Win'],w2:['Победа','Перемога','Win'],
  yourScore:['Твой счёт','Твій рахунок','Your score'],save:['Сохранить','Зберегти','Save'],potm:['Лучший игрок матча','Найкращий гравець матчу','Player of the match'],vote:['Голос','Голос','Vote'],
  closed:['Приём прогнозов закрыт.','Прийом прогнозів закрито.','Predictions are closed.'],votes:['Голосов','Голосів','Votes'],saved:['твой прогноз сохранён','твій прогноз збережено','your prediction is saved'],
  motdBtn:['☆ Голосовать: матч дня','☆ Голосувати: матч дня','☆ Vote: match of the day'],motdMine:['★ Твой матч дня','★ Твій матч дня','★ Your match of the day'],motdTop:['Матч дня по голосам:','Матч дня за голосами:','Match of the day by votes:'],
@@ -1154,7 +1154,7 @@ function predict(){
  ${myStats()}${board()}
  <div class="pf" role="group" aria-label="${t('filter')}">${['all',...lgs].map(l=>`<button data-pf="${l}" aria-pressed="${pf===l}">${esc(l==='all'?t('all'):lgName(l))}</button>`).join('')}</div>
  <div class="pgrid">${PM.filter(m=>pf==='all'||m.lg===pf).map(card).join('')}</div></section>`}
-const oddsBar=(pr,h,a)=>`<div class="odds" role="img" aria-label="Opta: ${esc(X(h))} ${Math.round(pr[0])}%, ${t('draw')} ${Math.round(pr[1])}%, ${esc(X(a))} ${Math.round(pr[2])}%"><span class="o1" style="width:${pr[0]}%">${Math.round(pr[0])}%</span><span class="ox" style="width:${pr[1]}%">X ${Math.round(pr[1])}%</span><span class="o2" style="width:${pr[2]}%">${Math.round(pr[2])}%</span></div>`;
+const oddsBar=(pr,h,a)=>`<div class="odds" role="img" aria-label="Opta: ${esc(X(h))} ${Math.round(pr[0])}%, ${t('draw')} ${Math.round(pr[1])}%, ${esc(X(a))} ${Math.round(pr[2])}%"><span class="o1" style="width:${pr[0]}%">${Math.round(pr[0])}%</span><span class="ox" style="width:${pr[1]}%">${Math.round(pr[1])}%</span><span class="o2" style="width:${pr[2]}%">${Math.round(pr[2])}%</span></div>`;
 function h2hBlock(m){const H=m.h2h;if(!H)return`<p class="sub">${t('h2hLater')}</p>`;
  if(!H.n)return`<p class="sub">${t('h2h')}: ${esc(L(H.src))}.</p>`;const[w,d,l]=H.w,s=w+d+l;
  return `<details class="lu"><summary>${t('h2h')} · ${H.n} ${t('matches')}</summary><div class="odds" style="margin-top:8px"><span class="o1" style="width:${w/s*100}%">${w}</span><span class="ox" style="width:${d/s*100}%">${d}</span><span class="o2" style="width:${l/s*100}%">${l}</span></div>
@@ -1326,7 +1326,7 @@ async function gvLoad(){if(!SB)return;GV_T=Date.now();try{const{count,error}=awa
 
 // 🧭 «Як це працює» — коротко для гостей (без акаунта)
 function howBox(){if(sbUser)return '';const U=lang!=='en';try{if(localStorage.getItem('gpHowX'))return ''}catch(e){}
- const s=[['🎯',U?'Вгадуй рахунки':'Predict scores',U?'Обери матч і напиши рахунок. Без ставок і грошей.':'Pick a match and guess the score. No bets, no money.','#predict'],['⭐',U?'Збери фентезі-команду':'Build a fantasy team',U?'11 гравців з топ-ліг отримують очки за справжні матчі.':'11 players from top leagues score points in real matches.','#fantasy'],['🏆',U?'Змагайся й вигравай':'Compete and win',U?'Таблиця лідерів, ачівки й розіграш призів.':'Leaderboards, achievements and a prize giveaway.','#predict']];
+ const s=[['🎯',U?'Вгадуй рахунки':'Predict scores',U?'Обери матч і напиши рахунок. Без ставок і грошей.':'Pick a match and guess the score. No bets, no money.','#predict'],['⭐',U?'Збери фентезі-команду':'Build a fantasy team',U?'11 гравців з топ-ліг отримують очки за справжні матчі.':'11 players from top leagues score points in real matches.','#fantasy'],['🏆',U?'Змагайся з друзями':'Compete with friends',U?'Таблиця лідерів і ачівки. Без грошей — лише за інтерес.':'Leaderboards and achievements. No money — just for fun.','#predict']];
  return `<section class="how" aria-label="${U?'Як це працює':'How it works'}"><button type="button" class="howx" data-howx aria-label="${U?'Сховати':'Hide'}">×</button><h2>${U?'Як це працює':'How it works'}</h2><ol>${s.map((x,i)=>`<li><a href="${x[3]}"><span class="hn">${x[0]}</span><span><b>${i+1}. ${x[1]}</b><small>${x[2]}</small></span></a></li>`).join('')}</ol><button type="button" class="btn" data-auth="up">${U?'Створити акаунт — це безкоштовно':'Create a free account'}</button></section>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-howx]')){try{localStorage.setItem('gpHowX','1')}catch(x){}const s=e.target.closest('.how');if(s)s.remove()}});
 // 📱 Соцмережі GoalPulse (бачать усі). Посилання на Telegram-канал — у SOC_TG_CHANNEL, коли буде.
@@ -1505,7 +1505,7 @@ async function visitPing0(){
  const dk='d'+day.replace(/-/g,''),dayN=ls('gpVd')===day?await abc('get',dk):await abc('hit',dk);if(dayN!=null)ls('gpVd',day);
  let reg=null;if(SB)try{const r=await SB.from('profiles').select('id',{count:'exact',head:true});if(!r.error)reg=r.count}catch(e){}
  if(total==null&&reg==null)return;VS={total:total||0,reg:reg||0,guests:Math.max(0,(total||0)-(regdev||0)),day:dayN||0};vsDraw()}
-function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=document.getElementById('vstat');if(!VS){if(el)el.remove();return}
+function vsDraw(){const f=document.querySelector('footer');if(!f)return;let el=document.getElementById('vstat');if(!VS||!window.GP_OWNER){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='vstat';el.className='wrap vstat';f.appendChild(el)}const n=v=>new Intl.NumberFormat(LOC[lang]).format(+v||0);
  el.innerHTML=`<span>👥 ${t('vsAll')}: <b>${n(VS.total)}</b></span><span>✅ ${t('vsReg')}: <b>${n(VS.reg)}</b></span><span>👤 ${t('vsGuest')}: <b>${n(VS.guests)}</b></span><span>🕐 ${t('vsDay')}: <b>${n(VS.day)}</b></span>`}
 window.vsDraw=vsDraw;setTimeout(visitPing,2500);
