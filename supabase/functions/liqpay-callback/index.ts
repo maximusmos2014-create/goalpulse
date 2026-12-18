@@ -64,15 +64,16 @@ Deno.serve(async (req) => {
   if (paidOk) {
     const { data: current } = await admin
       .from("premium")
-      .select("expires_at")
+      .select("tier,expires_at")
       .eq("user_id", order.user_id)
       .maybeSingle();
-    const base = current && new Date(current.expires_at).getTime() > Date.now()
-      ? new Date(current.expires_at).getTime()
-      : Date.now();
+    const active = !!current && new Date(current.expires_at).getTime() > Date.now();
+    const base = active ? new Date(current!.expires_at).getTime() : Date.now();
+    // Не понижуємо чинний тариф: покупка слабшого плану лише продовжує сильніший.
+    const tier = active && current!.tier > order.plan ? current!.tier : order.plan;
     await admin.from("premium").upsert({
       user_id: order.user_id,
-      tier: order.plan,
+      tier,
       expires_at: new Date(base + 31 * DAY_MS).toISOString(),
       updated_at: new Date().toISOString(),
     });
