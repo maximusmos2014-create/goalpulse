@@ -1548,7 +1548,7 @@ async function gpLoadPremium(uid){
 }
 async function sbSetUser(u){
  if((u&&u.id)===(sbUser&&sbUser.id)&&mode!=='wait')return;
- sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;if(u&&SB)gpLoadPremium(u.id);try{window.achSync&&achSync()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
+ sbUser=u||null;setTimeout(visitPing,u?1500:800);window.GP_TIER=u&&PREM_IDS.includes(u.id)?3:0;window.GP_OWNER=!!(u&&u.id==='dacf2910-9385-4571-9a1c-fa51a3c26bb2');window.GP_PREMIUM=window.GP_TIER>0;if(u&&SB)gpLoadPremium(u.id);try{window.achSync&&achSync()}catch(e){}try{window.gpAchLoad&&gpAchLoad()}catch(e){}if(window.GP_OWNER)setTimeout(()=>{try{window.gpIntro&&gpIntro()}catch(e){}},600);;try{window.gpPremApply&&gpPremApply()}catch(e){}
  if(!u){uid=null;db=null;mode='local';ready=false;fzReady=false;fzMine=null;meName='';mine=lsGet(LSK,{});myPl=lsGet(LSP,[]);all={...all,me:mine};acct();render(true);return}
  uid=u.id;db=SBDB;mode='db';ready=false;fzReady=false;acct();render(true);
  const[p,f,m,pr]=await Promise.all([SB.from('picks').select('picks').eq('user_id',uid).maybeSingle(),SB.from('fantasy').select('h').eq('user_id',uid).maybeSingle(),SB.from('myplayers').select('list').eq('user_id',uid).maybeSingle(),SB.from('profiles').select('nick').eq('id',uid).maybeSingle()]);
@@ -1833,8 +1833,10 @@ const achHint=a=>T['achH_'+a[1]]?'💡 '+t('achH_'+a[1]):'???';
 let achDone=null;try{achDone=JSON.parse(localStorage.getItem('gpAch')||'null')}catch(e){}
 function achCheck(){const st=achState(),now=ACH.map((a,i)=>st[i]?i:-1).filter(i=>i>=0);
  if(achDone){const nw=now.filter(i=>!achDone.includes(i));if(nw.length)setTimeout(()=>(typeof gpConfetti==='function')&&gpConfetti(90),200);nw.slice(0,3).forEach((i,k)=>setTimeout(()=>{const a=ACH[i];toast(`<b>🏅 ${t('acNew')}</b><div>${a[0]} ${esc(achName(a,i))}${a[4]?' · 🤫 '+t('acSecret'):''}</div>`,'goal')},k*900))}
- achDone=now;try{localStorage.setItem('gpAch',JSON.stringify(now))}catch(e){}}
+ achDone=now;try{localStorage.setItem('gpAch',JSON.stringify(now))}catch(e){}if(sbUser&&SB){try{SB.rpc('gp_ach_sync',{p_idx:now}).catch(()=>{})}catch(e){}}}
 setTimeout(achCheck,2500);
+async function gpAchLoad(){if(!SB||!sbUser)return;try{const r=await SB.rpc('gp_ach_get');if(r.error||!Array.isArray(r.data))return;achDone=[...new Set([...(achDone||[]),...r.data])];try{localStorage.setItem('gpAch',JSON.stringify(achDone))}catch(e){}achCheck()}catch(e){}}
+window.gpAchLoad=gpAchLoad;
 // ===== Пенальті: серія 5×5, ти б'єш і ти на воротах =====
 const PEN_OPP=['Реал Мадрид','Бавария','Ливерпуль','Арсенал','ПСЖ','Ман Сити','Интер','Атлетико','Челси','Ювентус','Милан','Шахтёр','Динамо Киев','Барселона'];
 let pS=null;
@@ -1882,8 +1884,10 @@ const pkPos=p=>p==='G'?'GK':p==='D'?'DEF':p==='M'?'MID':p==='F'?'FWD':p;
 const pkCard=(pid,r,extra='',attrs='')=>{const I=pkInfo(pid);return `<div class="pkc r${r}" ${attrs}><div class="pkct"><span>${pkPos(I.pos)}</span><span>${'★'.repeat(r)}</span></div><div class="pkcb">${I.c?badge(I.c):''}</div><b class="pkcn">${esc(I.n)}</b><small class="pkcc">${esc(I.c?X(I.c):'')}</small><i class="pkcr">${PKR[r][LI[lang]]}</i>${extra}</div>`};
 async function pkRpc(fn,args){if(!SB||!sbUser)throw new Error('auth');const{data,error}=await SB.rpc(fn,args||{});if(error){const m=(error.message||'').match(/coins|packs|wait|limit|own|price|card|listing|auth|many|empty|user|trade/);throw new Error(m?m[0]:'x')}return data}
 function pkToast(k){PK.mok=false;PK.msg=T['pkErr_'+k]?t('pkErr_'+k):k;pkDraw();clearTimeout(PK.mt);PK.mt=setTimeout(()=>{if(PK){PK.msg='';pkDraw()}},2600)}
-async function pkLoad(what){if(!SB||!sbUser){pkDraw();return}try{if(!what||what==='me')PK.me=await pkRpc('gp_me');if(!what||what==='cards'||PK.tab==='c')PK.cards=await pkRpc('gp_my_cards');if(PK.tab==='m')PK.mk=await pkRpc('gp_market_list');if(PK.tab==='t'){PK.tr=await pkRpc('gp_trade_list');if(!PK.cards)PK.cards=await pkRpc('gp_my_cards')}}catch(e){pkToast(e.message)}pkDraw()}
+async function pkLoad(what){if(!SB||!sbUser){pkDraw();return}try{if(!what||what==='me'){PK.me=await pkRpc('gp_me');const tr=await SB.from('gp_pack_types').select('*').order('sort');PK.types=tr.data||[];PK.stock=await pkRpc('gp_pack_stock_me')}if(!what||what==='cards'||PK.tab==='c')PK.cards=await pkRpc('gp_my_cards');if(PK.tab==='m')PK.mk=await pkRpc('gp_market_list');if(PK.tab==='t'){PK.tr=await pkRpc('gp_trade_list');if(!PK.cards)PK.cards=await pkRpc('gp_my_cards')}}catch(e){pkToast(e.message)}pkDraw()}
 function pkOpen(tab){PK={tab:tab||'p',me:null,cards:null,mk:null,rev:null,sel:null,f:0,msg:'',busy:false};bump('packs');pkDraw();pkLoad()}
+const PKTN={basic:'Basic',silver:'Silver',gold:'Gold',elite:'Elite',legend:'Legendary'};
+function pkShop(me){if(!PK.types||!PK.types.length)return '';const st=PK.stock||[];const head=lang==='en'?'Packs for sale':'Паки в продажу';return `<h4 style="margin:14px 0 4px">${head}</h4>`+PK.types.map(p=>{const q=(st.find(x=>x.code===p.code)||{}).qty||0;const can=!!(me&&me.coins>=p.price);const odds=p.odds.map((v,i)=>`${['⚪','🔵','🟣','🟡'][i]} ${(v/10).toFixed(v%10?1:0)}%`).join(' · ');const nm=lang==='en'?(PKTN[p.code]||p.name):p.name;return `<div class="pkt" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #0002"><div><b>${esc(nm)}</b> · ${p.cards} ${lang==='en'?'cards':'карток'}<br><small>${odds}</small></div><div class="pkbtns" style="margin:0">${q>0?`<button type="button" class="btn sm" data-pkopent="${p.code}" ${PK.busy?'disabled':''}>✨ ${t('pkOpen')} (${q})</button>`:''}<button type="button" class="btn ghost sm" data-pkbuyt="${p.code}" ${can?'':'disabled'}>🪙 ${p.price}</button></div></div>`}).join('')}
 function pkDraw(){let el=document.getElementById('pkm');if(!PK){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='pkm';document.body.appendChild(el)}
  const tabs=`<div class="pktabs" role="tablist">${[['p','🎁',t('pkTabP')],['c','📒',t('pkTabC')],['m','🏪',t('pkTabM')],['t','🔄',t('pkTabT')]].map(([k,ic,l])=>`<button type="button" role="tab" aria-selected="${PK.tab===k}" data-pktab="${k}">${ic} ${l}</button>`).join('')}</div>`;
  let body='';
@@ -1892,7 +1896,7 @@ function pkDraw(){let el=document.getElementById('pkm');if(!PK){if(el)el.remove(
  else{const me=PK.me;const wal=me?`<div class="pkwal"><span>🪙 <b>${me.coins}</b> ${t('pkCoins')}</span><span>🎁 <b>${me.packs}</b> ${t('pkPacks')}</span></div>`:'<div class="pkwal">…</div>';
   if(PK.tab==='p'){let free='';if(me){const ms=new Date(me.free_at)-new Date(me.now);free=ms<=0?`<button type="button" class="btn pkfree" data-pkfree>🎁 ${t('pkFree')}</button>`:`<p class="sub" style="text-align:center">${t('pkFreeIn')} ${Math.floor(ms/36e5)} год ${Math.floor(ms%36e5/6e4)} хв</p>`}
    const rev=PK.rev?`<div class="pkrev">${PK.rev.map((c,i)=>`<div class="pkflip" style="animation-delay:${i*.35}s">${pkCard(c.pid,c.rarity)}</div>`).join('')}</div><p class="sub" style="text-align:center;margin:6px 0 0">${t('pkDone')} ${PK.rev.some(c=>c.rarity>=3)?'🔥':''}</p>`:`<div class="pkpack${PK.busy?' shake':''}" aria-hidden="true"><span>GP</span><small>PACK</small></div>`;
-   body=wal+rev+`<div class="pkbtns">${me&&me.packs>0?`<button type="button" class="btn" data-pkopen ${PK.busy?'disabled':''}>✨ ${PK.busy?t('pkOpening'):t('pkOpen')}</button>`:''}${free}<button type="button" class="btn ghost" data-pkbuy>${t('pkBuy')}</button></div><p class="pkodds">⚪ 70% · 🔵 21% · 🟣 8% · 🟡 1% — ${lang==='en'?'every pack has at least one rare':'у кожному паку щонайменше одна рідкісна'}</p>`}
+   body=wal+rev+`<div class="pkbtns">${me&&me.packs>0?`<button type="button" class="btn" data-pkopen ${PK.busy?'disabled':''}>✨ ${PK.busy?t('pkOpening'):t('pkOpen')}</button>`:''}${free}</div>${pkShop(me)}`}
   else if(PK.tab==='c'){const cs=PK.cards;if(!cs)body=wal+'<p class="sub">…</p>';else{const uniq=new Set(cs.map(c=>c.pid)).size,tot=(typeof FPX!=='undefined'?FPX:[]).filter(c=>c[1]&&c[1].includes('ucl')).reduce((n,c)=>n+c[2].length,0);
     const list=cs.filter(c=>!PK.f||c.rarity===PK.f);
     body=wal+`<p class="sub">${t('pkCollected')}: <b>${uniq}</b> / ${tot}</p><div class="pkf">${[0,1,2,3,4].map(r=>`<button type="button" data-pkf="${r}" aria-pressed="${PK.f===r}">${r?['','⚪','🔵','🟣','🟡'][r]+' '+PKR[r][LI[lang]]:t('pkAll')}</button>`).join('')}</div>`+(list.length?`<div class="pkgrid">${list.map(c=>pkCard(c.pid,c.rarity,c.listed?`<em class="pklisted">🏪 ${c.mprice}</em>`:'',`role="button" tabindex="0" data-pksel="${c.id}"`)).join('')}</div>`:`<p class="pkinfo">${t('pkEmptyC')}</p>`);
@@ -1907,6 +1911,8 @@ document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-packs
  const tb=T.closest('[data-pktab]');if(tb){PK.tab=tb.dataset.pktab;PK.sel=null;PK.f=0;PK.rev=null;pkDraw();pkLoad(PK.tab==='p'?'me':null);return}
  const f=T.closest('[data-pkf]');if(f){PK.f=+f.dataset.pkf;pkDraw();return}
  if(T.closest('[data-pkfree]')){pkDo('gp_claim_free',{},r=>{PK.me=r});return}
+ const bt=T.closest('[data-pkbuyt]');if(bt){pkDo('gp_buy_type',{p_code:bt.dataset.pkbuyt},async r=>{PK.me=r;PK.stock=await pkRpc('gp_pack_stock_me')});return}
+ if(T.closest('[data-pkopent]')){const ot=T.closest('[data-pkopent]');PK.rev=null;pkDo('gp_open_type',{p_code:ot.dataset.pkopent},async r=>{PK.rev=r||[];PK.cards=null;PK.me=await pkRpc('gp_me');PK.stock=await pkRpc('gp_pack_stock_me');if((r||[]).some(c=>c.rarity===4))bump('legend')});return}
  if(T.closest('[data-pkbuy]')){pkDo('gp_buy_pack',{},r=>{PK.me=r});return}
  if(T.closest('[data-pkopen]')){PK.rev=null;pkDo('gp_open_pack',{},async r=>{PK.rev=r||[];PK.cards=null;PK.me=await pkRpc('gp_me');if((r||[]).some(c=>c.rarity===4))bump('legend')});return}
  const sl=T.closest('[data-pksel]');if(sl){PK.sel=+sl.dataset.pksel;pkDraw();setTimeout(()=>{const a=document.querySelector('.pkact');a&&a.scrollIntoView({behavior:'smooth',block:'nearest'})},30);return}
