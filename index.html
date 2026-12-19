@@ -2183,12 +2183,12 @@ function pdBadge(){document.querySelectorAll('[data-pdu] .pdbadge').forEach(b=>{
 async function pdOpen(){PD={v:'list',list:null,q:'',res:[],to:null,pk:{s:[],p:[],d:[]},msg:'',busy:false};pdDraw();if(SB&&sbUser){try{PD.list=await pdRpc('gp_pen_list');PDN=pdCountN(PD.list);pdBadge()}catch(e){pdToast(e.message)}pdDraw()}}
 function pdClose(){PDOPP=null;clearTimeout(pdTq);if(PD)clearTimeout(PD.mt);PD=null;pdDraw()}
 /* удари з погляду гравця: who 0 — твій удар, who 1 — удар суперника (ти на воротах) */
-function pdKicks(d){const out=[];for(const r of d.rounds||[]){const A=r.a,B=r.b;if(A)out.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,who:d.mine?0:1});if(B)out.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,who:d.mine?1:0})}return out}
+function pdKicks(d){const out=[];for(const r of d.rounds||[]){const A=r.a,B=r.b;const rx=x=>x==='short'||x==='over'||x==='stay'||x==='ok'?x:null;if(A)out.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,dp:A.dp,reach:rx(A.x),who:d.mine?0:1});if(B)out.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,dp:B.dp,reach:rx(B.x),who:d.mine?1:0})}return out}
 function pdScore(kk){const me=kk.filter(k=>k.who===0),op=kk.filter(k=>k.who===1);return{me,op,gm:me.filter(k=>k.res==='goal').length,go:op.filter(k=>k.res==='goal').length}}
-function pdMsg(L){return L.res==='goal'?(L.who===0?t('penGoal'):t('penConc')):L.res==='save'?(L.who===0?t('penSaved'):t('penYouSave')):(L.who===0?t('penMiss'):t('penTheyMiss'))}
+function pdMsg(L){const b=L.res==='goal'?(L.who===0?t('penGoal'):t('penConc')):L.res==='save'?(L.who===0?t('penSaved'):t('penYouSave')):(L.who===0?t('penMiss'):t('penTheyMiss'));const x=L.who===1&&L.reach?(L.res==='goal'&&L.reach==='short'?' '+t('penShort'):L.res==='goal'&&L.reach==='over'?' '+t('penOver'):L.res==='save'&&L.reach==='stay'?' '+t('penLegs'):L.res==='save'&&L.reach==='ok'&&L.dp>=68?' '+t('penTop'):''):'';return b+x}
 function pdBoard(kk,other){const S=pdScore(kk),dots=a=>Array.from({length:Math.max(5,a.length)},(_,i)=>`<i class="pd ${a[i]?(a[i].res==='goal'?'g':'x'):''}"></i>`).join('');
  return `<div class="psb"><div class="pt"><span class="pdav">🙂</span><b>${t('pdYou')}</b><span class="pds">${dots(S.me)}</span><span class="pg">${S.gm}</span></div><div class="pt"><span class="pdav">⚔️</span><b>${esc(other||'')}</b><span class="pds">${dots(S.op)}</span><span class="pg">${S.go}</span></div></div>`}
-function pdPowBox(){return `<div class="ppow"><div class="pprow"><b>💪 ${t('penPow')}</b><span id="pdnum">0%</span></div><div class="ppbar"><i class="ppsw"></i><i id="pdfill"></i></div><small>${t('penPowHint')}</small></div>`}
+function pdPowBox(dv){return `<div class="ppow"><div class="pprow"><b>${dv?'🧤 '+t('penDivePow'):'💪 '+t('penPow')}</b><span id="pdnum">0%</span></div><div class="ppbar">${dv?'<i class="ppdz"></i><i class="ppdz2"></i><i class="ppdz3"></i>':'<i class="ppsw"></i>'}<i id="pdfill"></i></div><small>${dv?t('penDiveHint'):t('penPowHint')}</small></div>`}
 function pdPowLoop(){const f=document.getElementById('pdfill');if(!f||!PD)return;const v=pdPow();f.style.width=v+'%';f.style.background=v>85?'#e94f37':v>=60?'#21a35b':v>=45?'#e8a500':'#9aa';const n=document.getElementById('pdnum');if(n)n.textContent=v+'%';requestAnimationFrame(pdPowLoop)}
 const pdZones=(ic)=>`<div class="pzones">${[0,1,2,3,4,5].map(z=>`<button type="button" data-pdz="${z}" aria-label="${t('penZ'+z)}"><span>${ic}</span></button>`).join('')}</div>`;
 function pdRow(d){const st=d.status,res=st==='done'?(d.draw?`🤝 ${t('pdDraw')}`:d.won?`🏆 ${t('pdWon')}`:`😔 ${t('pdLost')}`):st==='open'?`⏳ ${t('pdWait')}`:st==='playing'?`▶️ ${t('pdPlaying')}`:st==='expired'?`⌛ ${t('pdExp')}`:st==='declined'?`✖️ ${t('pdDeclined')}`:`✖️ ${t('pdCancelled')}`;
@@ -2212,10 +2212,10 @@ function pdDraw(){let el=document.getElementById('pdm');if(!PD){if(el)el.remove(
    <button type="button" class="btn ghost sm" data-pdrnd style="margin-top:8px">🎲 ${t('pdRnd')}</button><div class="pdres">${(PD.res||[]).map(u=>`<button type="button" class="btn ghost sm" data-pdto="${esc(u.id)}" data-pdnick="${esc(u.nick)}">👤 ${esc(u.nick)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}
   else{const P=PD.pk,n=P.s.length+P.d.length,done=n>=10,shot=P.s.length<=P.d.length&&!done,k=Math.floor(n/2)+1;
-   const chips=[0,1,2,3,4].map(i=>`<span class="pdchip">${i+1}: ${P.s[i]!=null?'⚽'+(['↖','⬆','↗','↙','⬇','↘'][P.s[i]])+' '+P.p[i]+'%':'⚽…'} · ${P.d[i]!=null?'🧤'+(['↖','⬆','↗','↙','⬇','↘'][P.d[i]]):'🧤…'}</span>`).join('');
+   const chips=[0,1,2,3,4].map(i=>`<span class="pdchip">${i+1}: ${P.s[i]!=null?'⚽'+(['↖','⬆','↗','↙','⬇','↘'][P.s[i]])+' '+P.p[i]+'%':'⚽…'} · ${P.d[i]!=null?'🧤'+(['↖','⬆','↗','↙','⬇','↘'][P.d[i]])+(P.q&&P.q[i]!=null?' '+P.q[i]+'%':''):'🧤…'}</span>`).join('');
    body=`<p class="pdvs">${t('pdVs')}: <b>⚔️ ${esc(PD.to.nick)}</b></p><div class="pdchips">${chips}</div>
    ${done?`<p class="pmsg ok">✅ ${t('pdReady')}</p>`:`<div class="pmsg">${shot?`⚽ ${t('pdShotN')} ${k}/5 — ${t('pdAimS')}`:`🧤 ${t('pdDiveN')} ${k}/5 — ${t('pdAimD')}`}</div>
-   <div class="pfield">${penField(null,shot)}${pdZones(shot?'🎯':'🧤')}</div>${shot?pdPowBox():''}`}
+   <div class="pfield">${penField(null,shot)}${pdZones(shot?'🎯':'🧤')}</div>${pdPowBox(!shot)}`}
    <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${done?`<button type="button" class="btn" data-pdsend ${PD.busy?'disabled':''}>📨 ${t('pdSend')}</button>`:`<button type="button" class="btn ghost sm" data-pdrand>🎲 ${t('pdRand')}</button>`}<button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}}
  else if(PD.v==='play'||PD.v==='watch'){const d=PD.duel,L=PD.L,kk=PD.kk;const S=pdScore(kk);
   let msg,cls='';if(L){msg=pdMsg(L);cls=(L.who===0&&L.res==='goal')||(L.who===1&&L.res!=='goal')?'ok':'bad'}
@@ -2223,8 +2223,8 @@ function pdDraw(){let el=document.getElementById('pdm');if(!PD){if(el)el.remove(
   else if(PD.v==='play')msg=PD.ph==='d'?'🧤 '+t('pdTurnD').replace('{n}',esc(d.other)):'⚽ '+t('pdTurnS');else msg='…';
   const pick=PD.v==='play'&&!L&&!PD.end&&!PD.busy;
   body=`${pdBoard(kk,d.other)}<div class="pmsg ${cls}">${msg}${PD.coins?` · ${t('pdCoins').replace('{c}',PD.coins)}`:''}</div>
-  <div class="pfield">${penField(L,L?L.who===0:PD.ph==='s')}${pick?pdZones(PD.ph==='s'?'🎯':'🧤'):''}</div>${pick&&PD.ph==='s'?pdPowBox():''}
-  ${L&&L.pw!=null?`<p class="pplast">💪 ${t('penPow')}: <b>${L.pw}%</b></p>`:''}
+  <div class="pfield">${penField(L,L?L.who===0:PD.ph==='s')}${pick?pdZones(PD.ph==='s'?'🎯':'🧤'):''}</div>${pick?pdPowBox(PD.ph==='d'):''}
+  ${L&&L.who===0&&L.pw!=null?`<p class="pplast">💪 ${t('penPow')}: <b>${L.pw}%</b></p>`:''}${L&&L.who===1&&L.dp!=null?`<p class="pplast">🧤 ${t('penDivePow')}: <b>${L.dp}%</b></p>`:''}
   <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${PD.end?`<button type="button" class="btn" data-pdre="${esc(d.oid||'')}" data-pdnick="${esc(d.other)}"${d.oid?'':' hidden'}>🔁 ${t('pdAgain')}</button><button type="button" class="btn ghost" data-share="pen" data-pentxt="${esc(`⚔️ GoalPulse — ${t('pdT')}: ${t('pdYou')} ${S.gm}:${S.go} ${d.other}`)}">↗ ${t('penShare')}</button>`:''}<button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}
  const msg=PD.msg?`<p class="pkmsg${PD.mok?' ok':''}" role="status">${esc(PD.msg)}</p>`:'';
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('pdT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-pdx aria-label="${t('aClose')}">✕</button>${head}${msg}${body}<p class="note" style="margin:10px 0 0">${t('pkNote')}</p></div></div>`;
@@ -2236,10 +2236,10 @@ function pdStartPlay(d){PDOPP=d.oskin||null;PD.v='play';PD.duel=d;PD.kk=pdKicks(
 function pdWatch(d){PDOPP=d.oskin||null;PD.v='watch';PD.duel=d;PD.kk=[];PD.L=null;PD.coins=0;PD.end=null;const all=pdKicks(d);
  pdShow(all,()=>{if(d.status==='done'){PD.end=d.draw?'draw':d.won?'win':'lose';if(d.won&&d.mine&&!d.__c){d.__c=1;try{const k='gpPdWon_'+d.id;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');bump('penDuelW')}}catch(x){}}}});if(d.mine&&!d.seen){d.seen=true;pdRpc('gp_pen_seen',{did:d.id}).then(()=>{PDN=pdCountN(PD&&PD.list);pdBadge()}).catch(()=>{})}}
 async function pdTurn(shot,pow){if(!PD||PD.busy)return;PD.busy=true;pdDraw();
- try{const r=await pdRpc('gp_pen_turn',{did:PD.duel.id,shot,pow,dive:PD.dv});PD.busy=false;PD.duel.rounds.push(r.round);
-  const seq=[];const A=r.round.a,B=r.round.b;seq.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,who:1});if(B)seq.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,who:0});
+ try{const r=await pdRpc('gp_pen_turn',{did:PD.duel.id,shot,pow,dive:PD.dv,dpow:PD.dvp!=null?PD.dvp:null});PD.busy=false;PD.duel.rounds.push(r.round);
+  const seq=[];const A=r.round.a,B=r.round.b;const rx=x=>x==='short'||x==='over'||x==='stay'||x==='ok'?x:null;seq.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,dp:A.dp,reach:rx(A.x),who:1});if(B)seq.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,dp:B.dp,reach:rx(B.x),who:0});
   if(B&&B.r==='goal')bump('penGoal');if(A.r!=='goal')bump('penSave');
-  pdShow(seq,()=>{PD.ph='d';PD.dv=null;if(r.status==='done'){PD.end=r.res;PD.coins=r.coins||0;bump('pen');if(r.res==='win'){bump('penW');bump('penDuelW');setTimeout(()=>gpConfetti(160),300)}pdPoll()}})}
+  pdShow(seq,()=>{PD.ph='d';PD.dv=null;PD.dvp=null;pdPw0=performance.now();if(r.status==='done'){PD.end=r.res;PD.coins=r.coins||0;bump('pen');if(r.res==='win'){bump('penW');bump('penDuelW');setTimeout(()=>gpConfetti(160),300)}pdPoll()}})}
  catch(e){PD.busy=false;pdToast(e.message)}}
 let pdQt=null;
 document.addEventListener('input',e=>{if(!PD||e.target.id!=='pdq')return;const q=e.target.value;PD.q=q;clearTimeout(pdQt);pdQt=setTimeout(async()=>{if(q.trim().length<2){PD.res=[];PD.focus=true;pdDraw();return}try{PD.res=await pdRpc('gp_find_user',{q})}catch(err){PD.res=[]}PD.focus=true;pdDraw()},300)});
@@ -2257,10 +2257,10 @@ document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[da
  if(T0.closest('[data-pdrnd]')){try{const u=await pdRpc('gp_pen_random');if(u&&u.id){PD.to={id:u.id,nick:u.nick};PD.pk={s:[],p:[],d:[]};pdPw0=performance.now();pdDraw()}else pdToast('none')}catch(err){pdToast(err.message)}return}
  const re=T0.closest('[data-pdre]');if(re){PD.v='new';PD.to={id:re.dataset.pdre,nick:re.dataset.pdnick};PD.pk={s:[],p:[],d:[]};clearTimeout(pdTq);PD.L=null;PD.end=null;pdDraw();return}
  const z=T0.closest('[data-pdz]');if(z){const v=+z.dataset.pdz;
-  if(PD.v==='new'&&PD.to){const P=PD.pk;if(P.s.length<=P.d.length){P.s.push(v);P.p.push(pdPow())}else P.d.push(v);if(navigator.vibrate)navigator.vibrate(15);pdDraw();return}
-  if(PD.v==='play'){if(PD.ph==='d'){PD.dv=v;PD.ph='s';pdPw0=performance.now();pdDraw()}else pdTurn(v,pdPow());return}}
- if(T0.closest('[data-pdrand]')){const P=PD.pk;while(P.s.length<5){P.s.push(Math.floor(Math.random()*6));P.p.push(60+Math.floor(Math.random()*26))}while(P.d.length<5)P.d.push(Math.floor(Math.random()*6));pdDraw();return}
- if(T0.closest('[data-pdsend]')){if(PD.busy)return;PD.busy=true;pdDraw();try{await pdRpc('gp_pen_challenge',{to_uid:PD.to.id,shots:PD.pk.s,pows:PD.pk.p,dives:PD.pk.d});bump('pdSent');PD.busy=false;PD.v='list';PD.to=null;PD.msg=t('pdSent');PD.mok=true;clearTimeout(PD.mt);PD.mt=setTimeout(()=>{if(PD){PD.msg='';pdDraw()}},3500);PD.list=await pdRpc('gp_pen_list');pdDraw()}catch(err){PD.busy=false;pdToast(err.message)}return}
+  if(PD.v==='new'&&PD.to){const P=PD.pk;if(P.s.length<=P.d.length){P.s.push(v);P.p.push(pdPow())}else{P.d.push(v);(P.q=P.q||[]).push(pdPow())}pdPw0=performance.now();if(navigator.vibrate)navigator.vibrate(15);pdDraw();return}
+  if(PD.v==='play'){if(PD.ph==='d'){PD.dv=v;PD.dvp=pdPow();PD.ph='s';pdPw0=performance.now();pdDraw()}else pdTurn(v,pdPow());return}}
+ if(T0.closest('[data-pdrand]')){const P=PD.pk;while(P.s.length<5){P.s.push(Math.floor(Math.random()*6));P.p.push(60+Math.floor(Math.random()*26))}P.q=P.q||[];while(P.d.length<5){P.d.push(Math.floor(Math.random()*6));P.q.push(30+Math.floor(Math.random()*66))}while(P.q.length<P.d.length)P.q.push(70);pdDraw();return}
+ if(T0.closest('[data-pdsend]')){if(PD.busy)return;PD.busy=true;pdDraw();try{await pdRpc('gp_pen_challenge',{to_uid:PD.to.id,shots:PD.pk.s,pows:PD.pk.p,dives:PD.pk.d,dpows:(PD.pk.q&&PD.pk.q.length===5)?PD.pk.q:null});bump('pdSent');PD.busy=false;PD.v='list';PD.to=null;PD.msg=t('pdSent');PD.mok=true;clearTimeout(PD.mt);PD.mt=setTimeout(()=>{if(PD){PD.msg='';pdDraw()}},3500);PD.list=await pdRpc('gp_pen_list');pdDraw()}catch(err){PD.busy=false;pdToast(err.message)}return}
  const pl=T0.closest('[data-pdplay]');if(pl){const d=(PD.list||[]).find(x=>String(x.id)===pl.dataset.pdplay);if(d)pdStartPlay(d);return}
  const wt=T0.closest('[data-pdwatch]');if(wt){const d=(PD.list||[]).find(x=>String(x.id)===wt.dataset.pdwatch);if(d)pdWatch(d);return}
  const sh=T0.closest('[data-pentxt]');if(sh&&PD.end){e.stopPropagation();gpShare(sh.dataset.pentxt);return}
