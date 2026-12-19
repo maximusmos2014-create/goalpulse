@@ -481,6 +481,7 @@ button.prav{border:0;cursor:pointer;color:#fff}
 .duhub{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duhub .olmode:first-child{grid-column:1/-1;background:linear-gradient(120deg,rgba(232,165,0,.25),rgba(233,79,55,.18))}
 .duinfo{margin-top:12px}.duwl{margin:0 0 6px;font-size:14px}.duwl .ok{color:#21a35b}.duwl .bad{color:#e94f37}.duh b{font-size:14px}
 .wkn{margin:6px 0 0;padding:6px 8px;border-radius:8px;background:rgba(232,165,0,.12);font-size:12.5px}
+#ibbtn{position:fixed;right:14px;bottom:86px;z-index:9000;display:flex;align-items:center;gap:4px;padding:10px 14px;border-radius:999px;border:0;background:linear-gradient(180deg,#e94f37,#b91c1c);color:#fff;font:900 18px Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(185,28,28,.45);cursor:pointer;animation:ibp 1.6s ease-in-out infinite}#ibbtn b{font-size:15px;background:#fff;color:#b91c1c;border-radius:999px;padding:1px 7px}@keyframes ibp{50%{transform:scale(1.08)}}
 .duob{background:linear-gradient(180deg,#7c3aed,#5b21b6)!important;color:#fff!important;border:0!important}
 #duhud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10040;width:min(380px,calc(100% - 16px));pointer-events:none}#duhud>*{pointer-events:auto}
 .dubar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(17,24,39,.94);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif}
@@ -2596,6 +2597,23 @@ document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[da
  const iv=T0.closest('[data-duinv]');if(iv){try{DUL.nick=iv.dataset.dunick;DUL.rid=await duRpc('gp_duo_invite',{p_game:DUL.game,p_uid:iv.dataset.duinv});DUL.v='wait';DUL.t0=Date.now();duLDraw();duLPoll()}catch(x){DUL.msg=t('pdErr_x');duLDraw()}return}
  if(T0.closest('[data-ducancel]')){if(DUL.rid)duRpc('gp_duo_cancel',{rid:DUL.rid}).catch(()=>{});clearTimeout(DUL.tm);DUL.v='lobby';DUL.rid=null;duLDraw();return}},true);
 let duQT=null;document.addEventListener('input',e=>{if(e.target.id!=='duq'||!DUL)return;DUL.q=e.target.value.trim();clearTimeout(duQT);duQT=setTimeout(duPlLoad,300)});
+/* 🔔 Вхідні: запрошення на онлайн-ігри й призи — плаваюча кнопка, коли щось є */
+Object.assign(T,{ibT:['Приглашения и призы','Запрошення і призи','Invites and prizes'],ibLive:['зовёт в онлайн-пенальти','кличе в онлайн-пенальті','invites you to online penalties'],ibDuo:['зовёт на дуэль','кличе на дуель','challenges you'],ibPrize:['Приз турнира недели','Приз турніру тижня','Weekly tournament prize'],ibPlay:['Играть','Грати','Play'],ibNone:['Пока ничего нет','Поки нічого немає','Nothing yet']});
+let IB={live:[],duo:[],prize:[],open:false};
+async function ibLoad(){if(typeof SB==='undefined'||!SB||!sbUser||document.hidden)return;try{const[a,b,c]=await Promise.all([SB.rpc('gp_live_invites'),SB.rpc('gp_duo_invites'),SB.rpc('gp_week_pending')]);IB.live=(a&&a.data)||[];IB.duo=((b&&b.data)||[]).filter(i=>DU_G[i.game]);IB.prize=(c&&c.data)||[]}catch(e){}ibPaint()}
+function ibCount(){return IB.live.length+IB.duo.length+IB.prize.length}
+function ibPaint(){let b=document.getElementById('ibbtn');const n=ibCount();if(!n&&!IB.open){if(b)b.remove();const m=document.getElementById('ibm');if(m)m.remove();return}
+ if(!b){b=document.createElement('button');b.type='button';b.id='ibbtn';b.setAttribute('data-ibopen','');document.body.appendChild(b)}b.innerHTML=`🔔<b>${n}</b>`;b.setAttribute('aria-label',t('ibT')+': '+n);
+ let m=document.getElementById('ibm');if(!IB.open){if(m)m.remove();return}if(!m){m=document.createElement('div');m.id='ibm';document.body.appendChild(m)}
+ const gn={jug:'jgT',bar:'brT',gk:'gkT',run:'rnT',fk:'fkT'};
+ const rows=[...IB.live.map(i=>`<div class="pdrow"><div><b>⚡ ${esc(i.nick)}</b><br><span class="sub">${t('ibLive')}</span></div><div class="pdact"><button type="button" class="btn sm" data-olive data-ibx>▶ ${t('ibPlay')}</button></div></div>`),
+  ...IB.duo.map(i=>`<div class="pdrow"><div><b>⚔️ ${esc(i.nick)}</b><br><span class="sub">${t('ibDuo')}: ${DU_G[i.game][0]} ${t(gn[i.game])}</span></div><div class="pdact"><button type="button" class="btn sm" data-duacc="${i.id}" data-ibx>▶ ${t('ibPlay')}</button></div></div>`),
+  ...IB.prize.map(p=>`<div class="pdrow"><div><b>🏆 #${p.place} · ${t(gn[p.game]||'brT')}</b><br><span class="sub">${t('ibPrize')}: +${p.coins} 🪙</span></div><div class="pdact"><button type="button" class="btn sm" data-wkclaim data-ibx>🎁 ${t('wkClaim')}</button></div></div>`)];
+ m.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('ibT')}"><div class="abox mcbox"><button type="button" class="ax" data-ibclose aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">🔔 ${t('ibT')}</h3>${rows.length?rows.join(''):`<p class="sub">${t('ibNone')}</p>`}</div></div>`}
+document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-ibopen]')){IB.open=true;ibPaint();ibLoad();return}
+ if(T0.closest('[data-ibclose]')||(T0.classList.contains('amod')&&T0.closest('#ibm'))){IB.open=false;ibPaint();return}
+ if(T0.closest('[data-ibx]')){IB.open=false;setTimeout(()=>{ibPaint();ibLoad()},50)}},true);
+setInterval(ibLoad,10000);setTimeout(ibLoad,6000);
 const duSeen=new Set();setInterval(async()=>{if(document.hidden||typeof SB==='undefined'||!SB||!sbUser||(DU&&!DU.fin))return;try{const{data}=await SB.rpc('gp_duo_invites');(data||[]).forEach(i=>{if(!duSeen.has(i.id)&&DU_G[i.game]){duSeen.add(i.id);const g=DU_G[i.game];toast(`⚔️ ${t('duToast').replace('{n}',esc(i.nick)).replace('{g}',g[0]+' '+t(g[1]))} <button type="button" class="btn sm" data-duacc="${i.id}">▶</button>`,'long')}})}catch(e){}},7000);
 /* ===== ⚡ Онлайн-пенальті: обидва гравці грають одночасно (gp_live_*). Хід — кут + сила, 16 секунд на хід; рахує сервер ===== */
 Object.assign(T,{olBtn:['Онлайн-пенальти','Онлайн-пенальті','Live penalties'],olT:['Онлайн-пенальти','Онлайн-пенальті','Live penalties'],
