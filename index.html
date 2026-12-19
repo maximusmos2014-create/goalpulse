@@ -3471,5 +3471,44 @@ document.addEventListener('pointerup',()=>{S3drag=null});document.addEventListen
 }
 
 </script>
+<style>
+.hero.xm .wrap{padding-top:clamp(30px,3.4vw,44px)}
+.xg{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none;z-index:2;display:flex;justify-content:space-around;overflow:hidden}
+.xg::before{content:'';position:absolute;left:-2%;right:-2%;top:-14px;height:24px;border-bottom:2px solid rgba(20,40,20,.55);border-radius:0 0 50% 50%/0 0 100% 100%}
+.xg i{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:7px;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:xgb 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.xg i:nth-child(even){margin-top:11px}
+@keyframes xgb{0%,100%{opacity:1}50%{opacity:.35;box-shadow:none}}
+.xbtn{border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:999px;min-width:38px;min-height:38px;font-size:17px;cursor:pointer;align-self:center}
+.xbtn[aria-pressed=false]{opacity:.55}
+.xcd{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;background:rgba(185,28,28,.85);color:#fff;font:700 13px Inter,system-ui,sans-serif;border-radius:999px;padding:4px 12px;flex-basis:auto!important;opacity:1!important}
+#xsnow{position:fixed;inset:0;pointer-events:none;z-index:4}
+</style>
+<script>
+/* 🎄 Новорічний режим: сніг, гірлянда й відлік до Нового року (10 грудня — 14 січня). Вимикається кнопкою ❄️ */
+(()=>{const now=new Date(),ky=new Date(now.toLocaleString('en-US',{timeZone:'Europe/Kyiv'})),m=ky.getMonth(),d=ky.getDate();
+ if(!((m===11&&d>=10)||(m===0&&d<=14)))return;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let on=true;try{on=localStorage.getItem('gpXmas')!=='off'}catch(e){}
+ const top=document.querySelector('.hero .top'),hero=document.querySelector('.hero');if(!top||!hero)return;
+ const uk=()=>(document.documentElement.lang||'uk').startsWith('uk');
+ const g=document.createElement('div');g.className='xg';g.setAttribute('aria-hidden','true');const cols=['#ff3b3b','#ffd84d','#3bd16f','#4da3ff','#ff7ad9'];
+ g.innerHTML=Array.from({length:22},(_,i)=>`<i style="--c:${cols[i%5]};--d:${(i%4)*.4}s"></i>`).join('');hero.prepend(g);hero.classList.add('xm');
+ const b=document.createElement('button');b.type='button';b.className='xbtn';b.textContent='❄️';
+ const lng=document.getElementById('lng');if(lng&&lng.nextSibling)top.insertBefore(b,lng.nextSibling);else top.appendChild(b);
+ const cd=document.createElement('span');cd.className='xcd';const ny=new Date(Date.UTC(ky.getFullYear()+(m===11?1:0),0,1));
+ const paint=()=>{b.setAttribute('aria-pressed',on);b.title=b.ariaLabel=uk()?(on?'Вимкнути сніг':'Увімкнути сніг'):(on?'Turn snow off':'Turn snow on');
+  if(m===11){const n=Math.ceil((ny-Date.UTC(ky.getFullYear(),m,d))/864e5);cd.textContent=uk()?`🎄 До Нового року: ${n} ${n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дні':'днів'}`:`🎄 New Year in ${n} day${n===1?'':'s'}`}
+  else cd.textContent=uk()?'🎄 З Новим роком і Різдвом!':'🎄 Happy New Year!';g.style.display=on?'':'none';hero.classList.toggle('xm',on);cd.style.display=on?'':'none'};
+ const asof=document.getElementById('asof');top.insertBefore(cd,asof||null);
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ let cv=null,raf=0;const F=[];
+ const start=()=>{if(rm||cv)return;cv=document.createElement('canvas');cv.id='xsnow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);const x=cv.getContext('2d');
+  const fit=()=>{const r=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*r;cv.height=innerHeight*r;x.setTransform(r,0,0,r,0,0)};fit();addEventListener('resize',fit);
+  const N=innerWidth<600?35:60;for(let i=0;i<N;i++)F.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,s:.3+Math.random()*.8,p:Math.random()*6});
+  let last=performance.now();const tick=t=>{raf=requestAnimationFrame(tick);if(document.hidden)return;const dt=Math.min(50,t-last)/16.7;last=t;x.clearRect(0,0,innerWidth,innerHeight);x.fillStyle='rgba(255,255,255,.85)';
+   for(const f of F){f.y+=f.s*dt;f.p+=.02*dt;f.x+=Math.sin(f.p)*.35*dt;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}};raf=requestAnimationFrame(tick)};
+ const stop=()=>{cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}F.length=0};
+ b.addEventListener('click',()=>{on=!on;try{localStorage.setItem('gpXmas',on?'on':'off')}catch(e){}on?start():stop();paint()});
+ paint();if(on)start()})();
+</script>
 </body>
 </html>
