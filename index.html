@@ -753,7 +753,7 @@ input:focus,select:focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px 
 .s3fl.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .s3hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:5px 10px;border-radius:999px;transition:opacity .6s;white-space:nowrap}.s3hint.off{opacity:0}
 .s3fs{pointer-events:auto;position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
-.s3lb{top:52px}.s3lb[aria-pressed="false"]{opacity:.5}
+.s3lb{top:52px}.s3wx{top:96px}.s3lb[aria-pressed="false"]{opacity:.5}
 .s3w.s3full{position:fixed;inset:0;z-index:100000;height:100vh;height:100dvh;border-radius:0}.s3w:fullscreen{height:100%;border-radius:0}
 .abox.s3fb{animation:none!important;transform:none!important}
 .s3ld{display:grid;place-items:center;height:100%;color:#cfe8d8;font-weight:700}
@@ -1897,7 +1897,7 @@ Object.assign(T,{pdBtn:['Вызов другу','Виклик другу','Chall
  pdVs:['Соперник','Суперник','Opponent'],pdShotN:['Удар','Удар','Shot'],pdDiveN:['Прыжок','Стрибок','Dive'],
  pdAimS:['Куда бьёшь? Жми в момент нужной силы','Куди б’єш? Тисни в момент потрібної сили','Where do you shoot? Tap at the right power'],
  pdAimD:['Куда прыгнешь, когда бьёт соперник?','Куди стрибнеш, коли б’є суперник?','Where will you dive when they shoot?'],
- pdRand:['Заполнить случайно','Заповнити випадково','Fill randomly'],pdSend:['Отправить вызов','Надіслати виклик','Send challenge'],pdReady:['Готово! Удары и прыжки выбраны.','Готово! Удари й стрибки обрано.','Done! Shots and dives picked.'],
+ pdRand:['Заполнить случайно','Заповнити випадково','Fill randomly'],pdRnd:['Случайный соперник','Випадковий суперник','Random opponent'],pdNoOne:['Пока некого вызвать — позови друзей на сайт','Поки нікого викликати — поклич друзів на сайт','No one to challenge yet, invite friends'],pdSend:['Отправить вызов','Надіслати виклик','Send challenge'],pdReady:['Готово! Удары и прыжки выбраны.','Готово! Удари й стрибки обрано.','Done! Shots and dives picked.'],
  pdSent:['Вызов отправлен! Результат появится, когда соперник ответит.','Виклик надіслано! Результат з’явиться, коли суперник відповість.','Challenge sent! The result appears once they answer.'],
  pdPlay:['Играть','Грати','Play'],pdDecl:['Отклонить','Відхилити','Decline'],pdCancel:['Отменить','Скасувати','Cancel'],pdWatch:['Смотреть','Дивитися','Watch'],
  pdWait:['ждёт ответа','чекає відповіді','waiting'],pdPlaying:['играется','грається','in progress'],pdExp:['истёк','минув','expired'],pdDeclined:['отклонён','відхилено','declined'],pdCancelled:['отменён','скасовано','cancelled'],
@@ -1908,7 +1908,7 @@ Object.assign(T,{pdBtn:['Вызов другу','Виклик другу','Chall
  pdOnly:['Дуэли работают на goalpulse.com.ua после входа','Дуелі працюють на goalpulse.com.ua після входу','Duels work on goalpulse.com.ua after signing in'],pdLogin:['Войди, чтобы бросать вызовы','Увійди, щоб кидати виклики','Sign in to challenge players'],
  pdErr_many:['Слишком много открытых вызовов','Забагато відкритих викликів — дочекайся відповідей','Too many open challenges'],pdErr_limit:['Лимит вызовов на сегодня','Ліміт викликів на сьогодні','Daily challenge limit'],
  pdErr_user:['Игрок не найден','Гравця не знайдено','Player not found'],pdErr_over:['Дуэль уже закончена','Дуель уже завершена','Duel is over'],pdErr_expired:['Вызов истёк (3 дня)','Виклик минув (3 дні)','Challenge expired (3 days)'],
- pdErr_auth:['Нужно войти','Потрібно увійти','Sign in first'],pdErr_duel:['Дуэль не найдена','Дуель не знайдено','Duel not found'],pdErr_x:['Ошибка, попробуй ещё раз','Помилка, спробуй ще раз','Error, try again']});
+ pdErr_auth:['Нужно войти','Потрібно увійти','Sign in first'],pdErr_duel:['Дуэль не найдена','Дуель не знайдено','Duel not found'],pdErr_none:['Пока некого вызвать — позови друзей на сайт','Поки нікого викликати — поклич друзів на сайт','No one to challenge yet, invite friends'],pdErr_x:['Ошибка, попробуй ещё раз','Помилка, спробуй ще раз','Error, try again']});
 let PD=null,PDN=0,PDtm=null,pdPw0=performance.now(),pdTq=null;
 const pdPow=()=>{const ph=((performance.now()-pdPw0)/1300)%2;return Math.round((ph<1?ph:2-ph)*100)};
 async function pdRpc(fn,args){if(!SB||!sbUser)throw new Error('auth');const{data,error}=await SB.rpc(fn,args||{});if(error){const m=(error.message||'').match(/many|limit|user|over|expired|auth|duel|picks/);throw new Error(m?m[0]:'x')}return data}
@@ -1945,7 +1945,7 @@ function pdDraw(){let el=document.getElementById('pdm');if(!PD){if(el)el.remove(
    <h4 class="pdh">📤 ${t('pdOut')}</h4>${out.length?out.map(pdRow).join(''):`<p class="sub">${t('pdNone')}</p>`}`}}
  else if(PD.v==='new'){
   if(!PD.to){body=`<label class="pkpl" style="display:block">${t('pdFind')}<input id="pdq" type="search" autocomplete="off" value="${esc(PD.q)}" placeholder="${t('pdFindH')}" style="width:100%;margin-top:4px"></label>
-   <div class="pdres">${(PD.res||[]).map(u=>`<button type="button" class="btn ghost sm" data-pdto="${esc(u.id)}" data-pdnick="${esc(u.nick)}">👤 ${esc(u.nick)}</button>`).join('')}</div>
+   <button type="button" class="btn ghost sm" data-pdrnd style="margin-top:8px">🎲 ${t('pdRnd')}</button><div class="pdres">${(PD.res||[]).map(u=>`<button type="button" class="btn ghost sm" data-pdto="${esc(u.id)}" data-pdnick="${esc(u.nick)}">👤 ${esc(u.nick)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}
   else{const P=PD.pk,n=P.s.length+P.d.length,done=n>=10,shot=P.s.length<=P.d.length&&!done,k=Math.floor(n/2)+1;
    const chips=[0,1,2,3,4].map(i=>`<span class="pdchip">${i+1}: ${P.s[i]!=null?'⚽'+(['↖','⬆','↗','↙','⬇','↘'][P.s[i]])+' '+P.p[i]+'%':'⚽…'} · ${P.d[i]!=null?'🧤'+(['↖','⬆','↗','↙','⬇','↘'][P.d[i]]):'🧤…'}</span>`).join('');
@@ -1985,6 +1985,7 @@ document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[da
  if(T0.closest('[data-pdback]')){clearTimeout(pdTq);PD.v='list';PD.to=null;PD.L=null;PD.end=null;pdDraw();pdPoll();return}
  if(T0.closest('[data-pdnew]')){PD.v='new';PD.to=null;PD.q='';PD.res=[];PD.pk={s:[],p:[],d:[]};PD.focus=true;pdDraw();return}
  const to=T0.closest('[data-pdto]');if(to){PD.to={id:to.dataset.pdto,nick:to.dataset.pdnick};PD.pk={s:[],p:[],d:[]};pdPw0=performance.now();pdDraw();return}
+ if(T0.closest('[data-pdrnd]')){try{const u=await pdRpc('gp_pen_random');if(u&&u.id){PD.to={id:u.id,nick:u.nick};PD.pk={s:[],p:[],d:[]};pdPw0=performance.now();pdDraw()}else pdToast('none')}catch(err){pdToast(err.message)}return}
  const re=T0.closest('[data-pdre]');if(re){PD.v='new';PD.to={id:re.dataset.pdre,nick:re.dataset.pdnick};PD.pk={s:[],p:[],d:[]};clearTimeout(pdTq);PD.L=null;PD.end=null;pdDraw();return}
  const z=T0.closest('[data-pdz]');if(z){const v=+z.dataset.pdz;
   if(PD.v==='new'&&PD.to){const P=PD.pk;if(P.s.length<=P.d.length){P.s.push(v);P.p.push(pdPow())}else P.d.push(v);if(navigator.vibrate)navigator.vibrate(15);pdDraw();return}
@@ -3211,7 +3212,7 @@ function s3Play(){if(!S3)return;const L3=s3List(),m=L3[S3.i]||L3[0];if(!m)return
 /* ===== 🏟️ 3D-стадіон на WebGL (three.js): трибуни з глядачами, прожектори, гравці бігають ===== */
 Object.assign(T,{s3Load:["Загружаю 3D-стадион…","Завантажую 3D-стадіон…","Loading the 3D stadium…"],
  s3Hint:["Тяни — вращать · щипок или колесо — зум","Тягни — крутити · щипок або колесо — зум","Drag to orbit · pinch or wheel to zoom"],
- s3Gol:["ГОЛ!","ГОЛ!","GOAL!"],s3Full:["На весь экран","На весь екран","Full screen"],s3Ball:["Следить за мячом","Камера за м’ячем","Follow the ball"],s3Lab:["Имена игроков","Імена гравців","Player names"]});
+ s3Gol:["ГОЛ!","ГОЛ!","GOAL!"],s3Full:["На весь экран","На весь екран","Full screen"],s3Ball:["Следить за мячом","Камера за м’ячем","Follow the ball"],s3Lab:["Имена игроков","Імена гравців","Player names"],s3Wx:["Погода: ясно / снег / дождь","Погода: ясно / сніг / дощ","Weather: clear / snow / rain"]});
 const S3URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 let S3G=null,S3Gp=null,S3ok=null,S3tick=null;window.__s3=()=>({S3,S3G});
 function s3GLok(){if(S3ok!==null)return S3ok;try{const c=document.createElement('canvas');const g=c.getContext('webgl2')||c.getContext('webgl');S3ok=!!g;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){S3ok=false}return S3ok}
@@ -3222,7 +3223,7 @@ function s3Build(T3){
  const R=new T3.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));R.outputColorSpace=T3.SRGBColorSpace;
  const cv=R.domElement;cv.className='s3cv';wrap.appendChild(cv);
- const ov=document.createElement('div');ov.className='s3ov';ov.innerHTML=`<div class="s3fl"></div><div class="s3hint">👆 ${t('s3Hint')}</div><button type="button" class="s3fs" data-s3fs aria-label="${t('s3Full')}" title="${t('s3Full')}">⛶</button><button type="button" class="s3fs s3lb" data-s3lab aria-pressed="true" title="${t('s3Lab')}" aria-label="${t('s3Lab')}">🏷️</button>`;wrap.appendChild(ov);
+ const ov=document.createElement('div');ov.className='s3ov';ov.innerHTML=`<div class="s3fl"></div><div class="s3hint">👆 ${t('s3Hint')}</div><button type="button" class="s3fs" data-s3fs aria-label="${t('s3Full')}" title="${t('s3Full')}">⛶</button><button type="button" class="s3fs s3wx" data-s3wx title="${t('s3Wx')}" aria-label="${t('s3Wx')}">☀️</button><button type="button" class="s3fs s3lb" data-s3lab aria-pressed="true" title="${t('s3Lab')}" aria-label="${t('s3Lab')}">🏷️</button>`;wrap.appendChild(ov);
  const fl=ov.querySelector('.s3fl');
  const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(40,1,.5,1200);
  const DIS=[];const keep=o=>(DIS.push(o),o);
@@ -3322,6 +3323,14 @@ function s3Build(T3){
 const sh=mesh(shG,shM,0,.03,0);sh.rotation.x=-Math.PI/2;sc.add(G);
   const s=team?-1:1,b=F433[i];return{G,L1,L2,A1,A2,SH,BD,sh,team,gk:i===0,bx:s*b[0],bz:s*b[1],x:s*b[0],z:b[1]*s,vx:0,vz:0,ph:Math.random()*6,face:0}};
  for(let t2=0;t2<2;t2++)for(let i=0;i<11;i++)P.push(mkPlayer(t2,i));
+ /* погода: сніг / дощ */
+ const WN=5000,wPos=new Float32Array(WN*3),wSp=new Float32Array(WN);for(let i=0;i<WN;i++){wPos[i*3]=(Math.random()-.5)*180;wPos[i*3+1]=Math.random()*60;wPos[i*3+2]=(Math.random()-.5)*140;wSp[i]=.7+Math.random()*.6}
+ const wGeo=keep(new T3.BufferGeometry());wGeo.setAttribute('position',new T3.BufferAttribute(wPos,3));
+ const flakeT=ctex(32,32,(x)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)});
+ const wMat=keep(new T3.PointsMaterial({map:flakeT,size:.55,transparent:true,depthWrite:false,color:0xffffff,opacity:.95}));
+ const wPts=new T3.Points(wGeo,wMat);wPts.visible=false;wPts.frustumCulled=false;sc.add(wPts);let WX='clear';
+ const setWx=k=>{WX=k;wPts.visible=k!=='clear';wMat.size=k==='rain'?.4:.7;wMat.color.set(k==='rain'?0xbfe0ff:0xffffff);wMat.opacity=k==='rain'?.8:.95};
+ const stepWx=dt=>{if(WX==='clear')return;const v=WX==='rain'?32:3.2;for(let i=0;i<WN;i++){const j=i*3;wPos[j+1]-=v*wSp[i]*dt;if(WX==='snow'){wPos[j]+=Math.sin(TM*.8+i)*.02;wPos[j+2]+=Math.cos(TM*.6+i*.7)*.02}if(wPos[j+1]<0){wPos[j+1]=55+Math.random()*5}}wGeo.attributes.position.needsUpdate=true};
  const NUM=[1,2,4,5,3,8,6,10,7,9,11];let showLab=true;
  const mkLab=p=>{const tx=ctex(256,64,()=>{});const sp=new T3.Sprite(keep(new T3.SpriteMaterial({map:tx,transparent:true,depthWrite:false})));sp.scale.set(5.2,1.3,1);sp.renderOrder=5;sc.add(sp);p.lab=sp;p.labT=tx};
  P.forEach(mkLab);
@@ -3400,6 +3409,7 @@ const sh=mesh(shG,shM,0,.03,0);sh.rotation.x=-Math.PI/2;sc.add(G);
    p.G.position.set(p.x,Math.abs(Math.sin(p.ph))*Math.min(.08,v*.012),p.z);p.lab.position.set(p.x,4.1,p.z);p.lab.visible=showLab;p.G.rotation.y=p.face;p.sh.position.set(p.x,.03,p.z)}
   // глядачі
   if(JUMP>0){JUMP-=dt;placeFans(JUMP>0,TM)}
+  stepWx(dt);
   // камера
   if(camT&&camT.follow){camT.tx=B.x*.8;camT.tz=B.z*.6}
   if(spin&&!ptrs.size&&!RP.on){camT=cs;cs.th+=dt*.18}
@@ -3417,6 +3427,7 @@ const sh=mesh(shG,shM,0,.03,0);sh.rotation.x=-Math.PI/2;sc.add(G);
   setCam(k,now){camKey=k;camT=PRE[k]?{...PRE[k]}:PRE.tv;if(now)Object.assign(cs,camT)},
   setSpin(s){spin=!!s;if(spin){camT=cs}},
   setLabels(v){showLab=!!v},
+  setWeather(k){setWx(k)},
   play(goals){if(!goals||!goals.length)return;RP.on=true;RP.q=goals.slice(0,8);RP.k=0;spin=false;startGoal()},
   destroy(){alive=false;R.setAnimationLoop(null);if(ro)ro.disconnect();sc.traverse(o=>{if(o.isInstancedMesh)o.dispose()});DIS.forEach(o=>{try{o.dispose()}catch(_){}});
    try{R.dispose();R.forceContextLoss()}catch(_){}wrap.remove()}};
@@ -3436,6 +3447,7 @@ function s3Mount(){if(!S3||S3.gl===false)return;const host=document.querySelecto
 document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-pmtool="s3d"]'))return;if(!S3)return;
  if(T0.closest('[data-s3x]')||(T0.classList.contains('amod')&&T0.closest('#s3m'))){s3Close();return}
  const mb=T0.closest('[data-s3m]');if(mb){S3.i=+mb.dataset.s3m||0;s3Draw();return}
+ if(T0.closest('[data-s3wx]')&&S3G){const b=T0.closest('[data-s3wx]'),o=['clear','snow','rain'],ic={clear:'☀️',snow:'❄️',rain:'🌧️'};const n=o[(o.indexOf(b.dataset.wx||'clear')+1)%3];b.dataset.wx=n;b.textContent=ic[n];S3G.setWeather(n);return}
  if(T0.closest('[data-s3lab]')&&S3G){const b=T0.closest('[data-s3lab]'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);S3G.setLabels(on);return}
  if(T0.closest('[data-s3fs]')){const h=T0.closest('.s3w');if(!h)return;const on=!h.classList.contains('s3full');if(on&&h.requestFullscreen&&!document.fullscreenElement){h.requestFullscreen().catch(()=>{h.classList.add('s3full');h.closest('.abox').classList.add('s3fb')})}else if(!on&&document.fullscreenElement){document.exitFullscreen()}else{h.classList.toggle('s3full',on);const b=h.closest('.abox');if(b)b.classList.toggle('s3fb',on)}setTimeout(()=>S3G&&S3G.resize(),120);return}
  const cb=T0.closest('[data-s3cam]');if(cb){if(S3G){S3.cam=cb.dataset.s3cam;S3G.setCam(S3.cam);s3Draw();return}const v={tv:[58,0],goal:[62,90],top:[0,0],low:[74,-28]}[cb.dataset.s3cam];if(v){S3.cam=cb.dataset.s3cam;S3.rx=v[0];S3.rz=v[1];s3Draw()}return}
