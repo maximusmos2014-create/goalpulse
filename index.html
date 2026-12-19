@@ -422,6 +422,8 @@ table tbody tr{transition:background-color .2s}
 .dtb{height:6px;border-radius:3px;background:rgba(127,127,127,.2);margin-top:4px;overflow:hidden}.dtb i{display:block;height:100%;background:#21a35b;border-radius:3px;transition:width .4s}.dtr.ok b{text-decoration:line-through;opacity:.7}.dtn{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .cstl{display:flex;flex-direction:column;gap:2px;max-height:56vh;overflow:auto}.cstr{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line,#0002)}.cstr.rdy{background:rgba(255,216,77,.18);border-radius:10px}.cstr.got{opacity:.6}
 .cstb{flex:none}.cstm{flex:1;min-width:0}.cstm b{font-size:14px}.cstm small{font-size:12px;color:var(--mute)}.cstg{font-size:12px;font-weight:700;white-space:nowrap}
+.lbsc{display:flex;gap:6px;margin:8px 0 2px}.lbsc button{border:1px solid var(--line,#0002);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}.lbsc button[aria-pressed=true]{background:#0b2a1d;color:#fff;border-color:#0b2a1d}
+.gpfl{margin-top:8px}.gpfr{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line,#0002);width:100%}.gpfr b{font-weight:600}.gpfr small{color:var(--mute)}.gpfb{margin-left:auto;display:flex;gap:2px}
 .prbox{width:min(720px,100%)}.prhd{display:flex;gap:12px;align-items:center;margin-bottom:10px}.prav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#a50044,#004d98)}
 .prnk{font-size:20px}.prsum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.prsum span{background:rgba(255,216,77,.22);border-radius:999px;padding:4px 12px;font-size:14px}
 .prgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.prt{border:1px solid var(--line,#0002);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px}
@@ -2066,7 +2068,7 @@ setTimeout(pdPoll,4000);setInterval(()=>{if(!document.hidden)pdPoll()},120000);
 /* ===== 🏆 Таблиці лідерів у кожній грі (Supabase gp_lb / gp_score_set). Дуелі, картки й досягнення рахує сервер ===== */
 Object.assign(T,{lbT:['Таблица лидеров','Таблиця лідерів','Leaderboard'],lbMine:['Твоё место','Твоє місце','Your place'],lbEmpty:['Пока никого — будь первым!','Поки нікого — будь першим!','Nobody yet, be the first!'],
  lbLogin:['Войди, чтобы попасть в таблицу','Увійди, щоб потрапити в таблицю','Sign in to get on the board'],lbOnly:['Таблица лидеров — на goalpulse.com.ua','Таблиця лідерів — на goalpulse.com.ua','Leaderboard lives on goalpulse.com.ua'],
- lbOf:['игроков','гравців','players'],
+ lbOf:['игроков','гравців','players'],lbAll:['Все','Усі','All'],lbFr:['Друзья','Друзі','Friends'],frAdd:['Добавить в друзья','Додати в друзі','Add friend'],frDel:['Убрать из друзей','Прибрати з друзів','Remove friend'],frAddOk:['Добавлен в друзья','Додано в друзі','Friend added'],frDelOk:['Убран из друзей','Прибрано з друзів','Friend removed'],frEmpty:['Среди друзей пока нет результатов','Серед друзів поки немає результатів','No results among friends yet'],frHint:['Добавляй друзей кнопкой ➕ возле игрока или в своём профиле','Додавай друзів кнопкою ➕ біля гравця або у своєму профілі','Add friends with ➕ next to a player or in your profile'],frT:['Друзья','Друзі','Friends'],frFind:['Найти по нику','Знайти за ніком','Find by nickname'],frMutual:['взаимно','взаємно','mutual'],
  lbU_hl:['лучшая серия','найкраща серія','best streak'],lbU_odd:['лучший результат из 10','найкращий результат з 10','best of 10'],lbU_tbl:['лучшая серия','найкраща серія','best streak'],lbU_ana:['лучшая серия','найкраща серія','best streak'],
  lbU_q60:['рекорд за 60 секунд','рекорд за 60 секунд','60-second record'],lbU_qdraft:['лучший драфт, очки','найкращий драфт, очки','best draft, points'],lbU_uq:['рекорд из 10','рекорд з 10','best of 10'],
  lbU_drlc:['лучший результат, очки','найкращий результат, очки','best result, points'],lbU_cup:['выигранных кубков','виграних кубків','cups won'],lbU_pen:['побед над соперником','перемог у серіях','shootouts won'],lbU_quiz:['правильных ответов','правильних відповідей','correct answers'],
@@ -2080,7 +2082,7 @@ Object.assign(T,{prT:['Мой игровой профиль','Мій ігров�
  prShare:['Поделиться профилем','Поділитися профілем','Share profile'],prStory:['Картинка для сторис','Картинка для сторіз','Story image'],prCall:['Брось мне вызов в пенальти','Кинь мені виклик у пенальті','Challenge me to penalties'],prUq:['Ultra-викторина','Ultra-вікторина','Ultra quiz']});
 let PR=null;
 const PRG=[['duel','⚔️','pdT','data-pdu'],['pen','🧤','penBtn','data-pen'],['cup','🏆','pcBtn','data-pencup'],['quiz','🧠','qzBtn','data-quiz'],['guess','🎯','gBtn','data-game'],['drlc','🎡','drBtn','data-draft'],['hl','🔼','fgHL','data-fgo="hl"'],['odd','🕵️','fgOdd','data-fgo="odd"'],['tbl','📊','fgTbl','data-fgo="tbl"'],['ana','🔤','fgAna','data-fgo="ana"'],['q60','⏱️','fgQ60','data-fgo="q60"'],['qdraft','⚡','pmDraftT',''],['uq','💡','prUq',''],['cards','🃏','pkBtn','data-packs'],['ach','🏅','acBtn','data-ach']];
-async function prOpen(){PR={d:null};prDraw();if(!SB||!sbUser)return;await Promise.all(['duel','pen','cup','quiz','guess','drlc','hl','odd','tbl','ana','q60','qdraft','uq'].map(g=>lbSync(g).catch(()=>{})));
+async function prOpen(){PR={d:null,q:'',res:[]};prDraw();if(!SB||!sbUser)return;frLoad();await Promise.all(['duel','pen','cup','quiz','guess','drlc','hl','odd','tbl','ana','q60','qdraft','uq'].map(g=>lbSync(g).catch(()=>{})));
  try{const{data,error}=await SB.rpc('gp_my_ranks');if(!error)PR.d=data}catch(e){}if(PR)prDraw()}
 function prDraw(){let el=document.getElementById('prm');if(!PR){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='prm';document.body.appendChild(el)}
  let body;if(!SB)body=`<p class="pkinfo">${t('lbOnly')}</p>`;else if(!sbUser)body=`<p class="pkinfo">${t('lbLogin')}</p><button type="button" class="btn" data-auth="in">${t('aBtn')}</button>`;
@@ -2089,6 +2091,8 @@ function prDraw(){let el=document.getElementById('prm');if(!PR){if(el)el.remove(
   body=`<div class="prhd"><div class="prav">👤</div><div><b class="prnk">${esc(D.nick||'')}</b><div class="sub">🪙 ${D.coins||0} · ⚔️ ${t('prWdl')}: <b>${du.w}–${du.l}–${du.d}</b></div></div></div>
   <div class="prsum"><span>🥇 <b>${f}</b> ${t('prFirst')}</span><span>🏆 <b>${t3}</b> ${t('prTop3')}</span></div>
   <div class="prgrid">${PRG.map(([g,ic,nm,at])=>{const x=G[g]||{},me=x.me;return `<div class="prt${me&&me.rk<=3?' top':''}"><div class="prti">${ic}</div><div class="prtn">${t(nm)}</div>${me?`<div class="prtv"><b>${md(me.rk)}</b> <small>${t('prOf')} ${x.n}</small></div><div class="prtu">${me.v} · ${t('lbU_'+g)}</div>`:`<div class="prtu">${t('prNot')}</div>`}${at?`<button type="button" class="btn ghost sm" ${at}>▶ ${t('lhGo')}</button>`:''}</div>`}).join('')}</div>
+  <h4 style="margin:16px 0 6px">👥 ${t('frT')}${LB.fr?` (${LB.fr.size})`:''}</h4><input id="frq" type="search" autocomplete="off" placeholder="${t('frFind')}" value="${esc(PR.q||'')}" style="width:100%"><div class="pdres">${(PR.res||[]).map(u=>`<button type="button" class="btn ghost sm" data-frt="${esc(u.id)}">${LB.fr&&LB.fr.has(u.id)?'💚':'➕'} ${esc(u.nick)}</button>`).join('')}</div>
+  <div class="gpfl">${(LB.frl||[]).map(f=>`<div class="gpfr"><b>👤 ${esc(f.nick)}</b>${f.mutual?` <small>🤝 ${t('frMutual')}</small>`:''}<div class="gpfb"><button type="button" class="lbch" data-pdch="${esc(f.id)}" data-pdnick="${esc(f.nick)}" title="${t('pdNew')}">⚔️</button><button type="button" class="lbch" data-frt="${esc(f.id)}" title="${t('frDel')}">✕</button></div></div>`).join('')||`<p class="sub">${t('frHint')}</p>`}</div>
   <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" data-prstory>📸 ${t('prStory')}</button><button type="button" class="btn ghost" data-prshare="${esc(`👤 ${D.nick||''} — GoalPulse: 🥇 ${f} · 🏆 ${t3} · ⚔️ ${du.w}–${du.l}–${du.d}`)}">↗ ${t('prShare')}</button></div>`}
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('prT')}"><div class="abox mcbox prbox"><button type="button" class="ax" data-prx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">👤 ${t('prT')}</h3>${body}</div></div>`}
 function prStory(){const D=PR&&PR.d;if(!D)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -2117,6 +2121,7 @@ document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-pro
  const sh=T0.closest('[data-prshare]');if(sh){e.stopPropagation();gpShare(sh.dataset.prshare);return}
  if(T0.closest('#prm .prt .btn')){PR=null;setTimeout(prDraw,0)}},true);
 document.addEventListener('keydown',e=>{if(PR&&e.key==='Escape'){PR=null;prDraw()}});
+let frQt=null;document.addEventListener('input',e=>{if(!PR||e.target.id!=='frq')return;PR.q=e.target.value;clearTimeout(frQt);frQt=setTimeout(async()=>{const q=PR.q.trim();if(q.length<2){PR.res=[]}else{try{const{data}=await SB.rpc('gp_find_user',{q});PR.res=data||[]}catch(x){PR.res=[]}}if(!PR)return;prDraw();const i=document.getElementById('frq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)});
 /* 📋 Завдання дня: 3 завдання щодня (з лічильників сайту), нагорода +40 🪙 раз на день (gp_daily_claim) */
 Object.assign(T,{dtT:['Задания дня','Завдання дня','Daily tasks'],dtSub:['Выполни все 3 — забери +40 🪙. Новые задания каждый день в 00:00.','Виконай усі 3 — забери +40 🪙. Нові завдання щодня о 00:00.','Finish all 3 to get +40 🪙. New tasks every day at 00:00.'],
  dtClaim:['Забрать +40 🪙','Забрати +40 🪙','Claim +40 🪙'],dtDone:['Награда получена — до завтра!','Нагороду отримано — до завтра!','Reward claimed, see you tomorrow!'],dtLogin:['Войди, чтобы забрать награду','Увійди, щоб забрати нагороду','Sign in to claim the reward'],
@@ -2153,7 +2158,7 @@ function lhCard(){if(!SB||!gpNew())return '';if(Date.now()-LH.t>90000)setTimeout
 async function lhFetch(){if(!SB||LH.busy)return;LH.busy=1;LH.t=Date.now();try{const{data,error}=await SB.rpc('gp_lb_home');if(!error&&data)LH.d=data}catch(e){}LH.busy=0;lhPaint()}
 function lhPaint(){document.querySelectorAll('[data-lbhome]').forEach(x=>x.innerHTML=lhInner())}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-lhk]');if(!c)return;LH.k=c.dataset.lhk;lhPaint()});
-const LB={c:{},busy:{},open:(()=>{try{return JSON.parse(localStorage.getItem('gpLbOpen')||'{}')}catch(e){return{}}})()};
+const LB={scope:(()=>{try{return localStorage.getItem('gpLbScope')||'all'}catch(e){return 'all'}})(),fr:null,c:{},busy:{},open:(()=>{try{return JSON.parse(localStorage.getItem('gpLbOpen')||'{}')}catch(e){return{}}})()};
 const LB_SRV=['duel','cards','ach'];
 function lbLocal(g){try{const st=JSON.parse(localStorage.getItem('gpStats')||'{}').c||{},rec=k=>+localStorage.getItem('gpRec_'+k)||0;
  if(['hl','odd','tbl','ana','q60','uq'].includes(g))return rec(g);if(g==='qdraft')return rec('draft');if(g==='drlc')return +localStorage.getItem('gpDraftBest')||0;
@@ -2161,16 +2166,25 @@ function lbLocal(g){try{const st=JSON.parse(localStorage.getItem('gpStats')||'{}
  if(g==='guess'){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gpGuess_')){try{if(JSON.parse(localStorage.getItem(k)).done===1)n++}catch(e){}}}return n}}catch(e){}return 0}
 async function lbSync(g){if(!SB||!sbUser||LB_SRV.includes(g))return;const v=lbLocal(g),key='gpLbSent_'+sbUser.id+'_'+g;let sent=0;try{sent=+localStorage.getItem(key)||0}catch(e){}
  if(v<=sent||LB.busy['s'+g])return;LB.busy['s'+g]=1;try{const{error}=await SB.rpc('gp_score_set',{p_game:g,p_v:v});if(!error){try{localStorage.setItem(key,String(v))}catch(e){}delete LB.c[g]}}catch(e){}LB.busy['s'+g]=0}
-function lbHtml(g){if(!SB)return `<p class="sub">${t('lbOnly')}</p>`;const c=LB.c[g];if(!c)return '<p class="sub">…</p>';const d=c.d||{};const top=d.top||[];
+function lbHtml(g){if(!SB)return `<p class="sub">${t('lbOnly')}</p>`;const fr=LB.scope==='fr'&&sbUser,c=LB.c[g+(fr?'|fr':'')];
+ const sc=sbUser?`<div class="lbsc" role="group"><button type="button" data-lbsc="all" aria-pressed="${!fr}">🌍 ${t('lbAll')}</button><button type="button" data-lbsc="fr" aria-pressed="${!!fr}">👥 ${t('lbFr')}${LB.fr?` (${LB.fr.size})`:''}</button></div>`:'';
+ if(!c)return sc+'<p class="sub">…</p>';const d=c.d||{};const top=d.top||[];
  const md=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;
- let h=top.length?`<ol class="lbol">${top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span>${r.id?`<button type="button" class="lbch" data-pdch="${esc(r.id)}" data-pdnick="${esc(r.nick)}" title="${t('pdNew')}" aria-label="${t('pdNew')}: ${esc(r.nick)}">⚔️</button>`:''}</li>`).join('')}</ol>`:`<p class="sub">${t('lbEmpty')}</p>`;
+ const frb=r=>r.id&&sbUser&&LB.fr?`<button type="button" class="lbch" data-frt="${esc(r.id)}" title="${LB.fr.has(r.id)?t('frDel'):t('frAdd')}" aria-label="${LB.fr.has(r.id)?t('frDel'):t('frAdd')}: ${esc(r.nick)}">${LB.fr.has(r.id)?'💚':'➕'}</button>`:'';
+ let h=sc+(top.length?`<ol class="lbol">${top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span>${frb(r)}${r.id?`<button type="button" class="lbch" data-pdch="${esc(r.id)}" data-pdnick="${esc(r.nick)}" title="${t('pdNew')}" aria-label="${t('pdNew')}: ${esc(r.nick)}">⚔️</button>`:''}</li>`).join('')}</ol>`:`<p class="sub">${fr?t('frEmpty'):t('lbEmpty')}</p>`);
+ if(fr&&top.length<=1)h+=`<p class="lbme">👥 ${t('frHint')}</p>`;
  if(d.me&&!top.some(r=>r.me))h+=`<p class="lbme">📍 ${t('lbMine')}: <b>#${d.me.rk}</b> · ${d.me.v}</p>`;
  if(!sbUser)h+=`<p class="lbme">🔐 ${t('lbLogin')}</p>`;
- if(d.n)h+=`<p class="note" style="margin:4px 0 0">${d.n} ${t('lbOf')}</p>`;return h}
+ if(d.n&&!fr)h+=`<p class="note" style="margin:4px 0 0">${d.n} ${t('lbOf')}</p>`;return h}
 function lbBox(g){return `<details class="lbx" data-lb="${g}"${LB.open[g]!==false?' open':''}><summary>🏆 ${t('lbT')} <small>· ${t('lbU_'+g)}</small></summary><div class="lbl">${lbHtml(g)}</div></details>`}
 function lbPaint(g){document.querySelectorAll(`.lbx[data-lb="${g}"] .lbl`).forEach(x=>x.innerHTML=lbHtml(g))}
-async function lbFetch(g,force){if(!SB)return;const c=LB.c[g];if(!force&&c&&Date.now()-c.t<60000){lbPaint(g);return}if(LB.busy['f'+g])return;LB.busy['f'+g]=1;
- try{await lbSync(g);const{data,error}=await SB.rpc('gp_lb',{p_game:g});if(!error)LB.c[g]={t:Date.now(),d:data||{}}}catch(e){}LB.busy['f'+g]=0;lbPaint(g)}
+async function lbFetch(g,force){if(!SB)return;const fr=LB.scope==='fr'&&sbUser,key=g+(fr?'|fr':''),c=LB.c[key];if(sbUser&&!LB.fr&&!LB.frBusy)frLoad();if(!force&&c&&Date.now()-c.t<60000){lbPaint(g);return}if(LB.busy['f'+key])return;LB.busy['f'+key]=1;
+ try{await lbSync(g);const{data,error}=await SB.rpc(fr?'gp_lb_f':'gp_lb',{p_game:g});if(!error)LB.c[key]={t:Date.now(),d:data||{}}}catch(e){}LB.busy['f'+key]=0;lbPaint(g)}
+async function frLoad(){if(!SB||!sbUser)return;LB.frBusy=1;try{const{data,error}=await SB.rpc('gp_friends_list');if(!error){LB.frl=data||[];LB.fr=new Set(LB.frl.map(x=>x.id))}}catch(e){}LB.frBusy=0;document.querySelectorAll('.lbx').forEach(x=>lbPaint(x.dataset.lb));if(typeof PR!=='undefined'&&PR)prDraw()}
+async function frToggle(id){if(!SB||!sbUser||!LB.fr)return;const on=LB.fr.has(id);try{const{error}=await SB.rpc(on?'gp_friend_del':'gp_friend_add',{p_uid:id});if(error){toast('⚠️ '+t('pdErr_x'));return}}catch(e){return}
+ toast(on?'👋 '+t('frDelOk'):'💚 '+t('frAddOk'));Object.keys(LB.c).forEach(k=>{if(k.endsWith('|fr'))delete LB.c[k]});await frLoad();document.querySelectorAll('.lbx[open]').forEach(x=>lbFetch(x.dataset.lb))}
+document.addEventListener('click',e=>{const sc=e.target.closest('[data-lbsc]');if(sc){e.stopPropagation();LB.scope=sc.dataset.lbsc;try{localStorage.setItem('gpLbScope',LB.scope)}catch(x){}document.querySelectorAll('.lbx').forEach(x=>{lbPaint(x.dataset.lb);if(x.open)lbFetch(x.dataset.lb)});return}
+ const ft=e.target.closest('[data-frt]');if(ft){e.stopPropagation();frToggle(ft.dataset.frt);return}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('.lbx'))return;const g=d.dataset.lb;LB.open[g]=d.open;try{localStorage.setItem('gpLbOpen',JSON.stringify(LB.open))}catch(x){}if(d.open)lbFetch(g)},true);
 const LBM={penm:'pen',pdm:'duel',gm:'guess',qzm:'quiz',drm:'drlc',achm:'ach'};
 function lbGame(el){const id=el.id;if(id==='penm'&&typeof pS!=='undefined'&&pS&&pS.cup)return 'cup';if(LBM[id])return LBM[id];
