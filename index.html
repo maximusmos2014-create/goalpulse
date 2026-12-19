@@ -475,7 +475,8 @@ table tbody tr{transition:background-color .2s}
 .skavs{display:flex;flex-wrap:wrap;gap:6px}.skavs button{font-size:22px;width:42px;height:42px;border-radius:10px;border:1px solid var(--line,#0002);background:transparent;cursor:pointer}.skavs button[aria-pressed=true]{background:rgba(33,163,91,.25);border-color:#21a35b}
 button.prav{border:0;cursor:pointer;color:#fff}
 .ppdz,.ppdz2,.ppdz3{position:absolute;top:0;bottom:0;opacity:.35}.ppdz{left:0;width:40%;background:#4da3ff}.ppdz2{left:45%;width:37%;background:#21a35b}.ppdz3{left:68%;width:32%;background:#e8a500;opacity:.28}
-.jgwrap{position:relative;border-radius:14px;overflow:hidden;max-width:360px;margin:0 auto;touch-action:none;user-select:none}.jgwrap canvas{display:block;width:100%;height:auto;touch-action:none}.jgov{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.jgwrap{position:relative;border-radius:14px;overflow:hidden;max-width:360px;margin:0 auto;touch-action:none;user-select:none}.jgwrap canvas{display:block;width:100%;height:auto;touch-action:none}.jgctl{display:flex;gap:10px;max-width:360px;margin:10px auto 0}.jgctl button{flex:1;height:58px;border-radius:14px;border:0;background:linear-gradient(180deg,#21a35b,#167a42);color:#fff;font-size:26px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;box-shadow:0 3px 0 #0e5a30}.jgctl button:active{transform:translateY(2px);box-shadow:0 1px 0 #0e5a30}
+.jgov{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
 .plv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}.plv span{font-weight:700}.plv button{border:1px solid var(--line,#0002);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.plv button[aria-pressed=true]{background:#0b2a1d;color:#fff;border-color:#0b2a1d}
 .pfield.replay::after{content:'🎬 ПОВТОР ×0.3';position:absolute;left:10px;top:10px;background:rgba(233,79,55,.92);color:#fff;font:900 12px Inter,system-ui,sans-serif;padding:4px 9px;border-radius:8px;animation:rpb 1s infinite;z-index:3}@keyframes rpb{50%{opacity:.55}}
 .olspin{font-size:54px;text-align:center;animation:olsp 1s linear infinite;margin:10px 0}@keyframes olsp{to{transform:rotate(360deg)}}.oltb{position:relative;height:10px;border-radius:5px;background:rgba(127,127,127,.25);margin:0 0 8px;overflow:hidden}.oltb i{display:block;height:100%;transition:width .6s linear}.oltb span{position:absolute;right:6px;top:-3px;font:800 11px Inter,system-ui,sans-serif}
@@ -2202,44 +2203,51 @@ document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('[data-skin-in]'))skDraw()});
 document.addEventListener('keydown',e=>{if(SKO&&e.key==='Escape'){e.stopImmediatePropagation();SKO=0;skDraw()}},true);
 /* ===== 🤹 Набивання м'яча: тапай по м'ячу, не дай упасти. Рекорд і таблиця лідерів ===== */
-Object.assign(T,{jgBtn:['Чеканка','Набивання','Keepy-uppy'],jgT:['Набивание мяча','Набивання м’яча','Keepy-uppy'],jgRules:['Тапай по мячу, чтобы он не упал. Удар слева — мяч летит вправо, справа — влево. С каждым касанием быстрее!','Тапай по м’ячу, щоб він не впав. Удар зліва — м’яч летить вправо, справа — вліво. З кожним касанням швидше!','Tap the ball to keep it up. Hit its left side and it goes right, and vice versa. It speeds up!'],
- jgStart:['Начать','Почати','Start'],jgOver:['Упал! Касаний: {n}','Впав! Касань: {n}','Dropped! Touches: {n}'],jgRec:['Рекорд','Рекорд','Best'],jgNew:['Новый рекорд!','Новий рекорд!','New record!'],jgTap:['Тапай по мячу!','Тапай по м’ячу!','Tap the ball!'],lbU_jug:['касаний подряд','касань поспіль','touches in a row'],dt_jug:['Набей мяч 15 раз','Набий м’яч 15 разів','Keep the ball up 15 times'],ac_jug50:['Жонглёр','Жонглер','Juggler'],acd_jug50:['50 касаний подряд в «Набивании»','50 касань поспіль у «Набиванні»','50 touches in a row in keepy-uppy']});
+Object.assign(T,{jgBtn:['Чеканка','Набивання','Keepy-uppy'],jgT:['Набивание мяча','Набивання м’яча','Keepy-uppy'],jgRules:['Двигай игрока пальцем (или ◀ ▶, стрелками), чтобы мяч падал ему на ногу. Попал центром стопы — мяч летит ровно, краем — в сторону. С каждым касанием быстрее!','Рухай гравця пальцем (або ◀ ▶, стрілками), щоб м’яч падав йому на ногу. Влучив центром стопи — м’яч летить рівно, краєм — убік. З кожним касанням швидше!','Move the player with your finger (or ◀ ▶ / arrow keys) so the ball lands on his foot. Hit it with the middle of the foot and it goes straight; the edge sends it sideways. It speeds up!'],jgPerf:['Точно!','Точно!','Perfect!'],jgPerfN:['Точных','Точних','Perfect'],
+ jgStart:['Начать','Почати','Start'],jgOver:['Упал! Касаний: {n}','Впав! Касань: {n}','Dropped! Touches: {n}'],jgRec:['Рекорд','Рекорд','Best'],jgNew:['Новый рекорд!','Новий рекорд!','New record!'],jgTap:['Подставляй ногу!','Підставляй ногу!','Get your foot under it!'],lbU_jug:['касаний подряд','касань поспіль','touches in a row'],dt_jug:['Набей мяч 15 раз','Набий м’яч 15 разів','Keep the ball up 15 times'],ac_jug50:['Жонглёр','Жонглер','Juggler'],acd_jug50:['50 касаний подряд в «Набивании»','50 касань поспіль у «Набиванні»','50 touches in a row in keepy-uppy']});
 let JG=null,jgRaf=0,jgImg=null;
 function jgRec(){try{return +localStorage.getItem('gpRec_jug')||0}catch(e){return 0}}
 function jgOpen(){JG={st:'ready',n:0,best:jgRec()};jgDraw();try{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -18 52 80" width="104" height="160">${skShooter(SKIN,0,0,1)}</svg>`,im=new Image();im.onload=()=>{jgImg=im;jgPaint()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)}catch(e){}}
-function jgStart(){JG={st:'play',n:0,best:jgRec(),x:150,y:120,vx:(Math.random()-.5)*1.2,vy:0,r:16,g:.32,rot:0,px:150,fx:[]};cancelAnimationFrame(jgRaf);let last=performance.now();
- const step=now=>{if(!JG||JG.st!=='play')return;const dt=Math.min(2.5,(now-last)/16.7);last=now;const B=JG;B.vy+=B.g*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.rot+=B.vx*.05*dt;
+function jgStart(){JG={st:'play',n:0,best:jgRec(),x:150+(Math.random()-.5)*60,y:90,vx:(Math.random()-.5)*1.4,vy:0,r:16,g:.3,rot:0,px:150,tx:null,kd:0,kick:0,fx:[],perf:0};cancelAnimationFrame(jgRaf);let last=performance.now();
+ const step=now=>{if(!JG||JG.st!=='play')return;const dt=Math.min(2.5,(now-last)/16.7);last=now;const B=JG,sp=6.2*dt;
+  if(B.kd){B.px+=B.kd*sp;B.tx=null}else if(B.tx!=null){const d=B.tx-B.px;B.px+=Math.sign(d)*Math.min(Math.abs(d),sp)}B.px=Math.max(22,Math.min(278,B.px));
+  B.vy+=B.g*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.rot+=B.vx*.05*dt;if(B.kick>0)B.kick-=dt;
   if(B.x<B.r){B.x=B.r;B.vx=Math.abs(B.vx)*.8}if(B.x>300-B.r){B.x=300-B.r;B.vx=-Math.abs(B.vx)*.8}if(B.y<B.r){B.y=B.r;B.vy=Math.abs(B.vy)*.5}
-  B.px+=(B.x-B.px)*Math.min(1,.12*dt);B.fx=B.fx.filter(f=>(f.t-=dt)>0);
-  if(B.y>372){jgEnd();return}jgPaint();jgRaf=requestAnimationFrame(step)};jgRaf=requestAnimationFrame(step);jgDraw()}
+  if(B.vy>0&&B.y>=338&&B.y<=364&&Math.abs(B.x-B.px)<30)jgHit();
+  B.fx=B.fx.filter(f=>(f.t-=dt)>0);
+  if(B.y>382){jgEnd();return}jgPaint();jgRaf=requestAnimationFrame(step)};jgRaf=requestAnimationFrame(step);jgDraw()}
+function jgHit(){const B=JG,off=B.x-B.px,perf=Math.abs(off)<7;B.n++;B.y=338;B.kick=8;
+ B.g=.3+Math.min(.22,B.n*.005);const H=150+Math.random()*70;B.vy=-Math.sqrt(2*B.g*H);
+ const mess=Math.min(2.4,.6+B.n*.04);B.vx=Math.max(-3.4,Math.min(3.4,off*.14+(Math.random()-.5)*mess));
+ if(perf){B.perf++;B.vx*=.4}B.fx.push({x:B.x,y:B.y-B.r,t:16,p:perf});if(typeof gpSfx==='function')gpSfx('kick');if(navigator.vibrate)navigator.vibrate(perf?15:8);const s=document.getElementById('jgn');if(s)s.textContent=B.n;const q=document.getElementById('jgp');if(q)q.textContent=B.perf}
 function jgEnd(){const B=JG;B.st='over';bump('jug');if(B.n>=15)bump('jug15');if(B.n>=50)bump('jug50');const rec=B.n>jgRec();if(rec){try{localStorage.setItem('gpRec_jug',B.n)}catch(e){}B.newRec=true;if(B.n>=10){gpConfetti(140)}}
  if(typeof gpSfx==='function')gpSfx(rec&&B.n>=10?'win':'miss');jgDraw()}
-function jgTap(cx,cy){const B=JG;if(!B||B.st!=='play')return;const dx=cx-B.x,dy=cy-B.y;if(Math.hypot(dx,dy)>B.r*2.3)return;
- B.n++;B.vy=-(7.6+Math.min(3.5,B.n*.06))-Math.random()*.8;B.vx=Math.max(-5,Math.min(5,-dx*.22+(Math.random()-.5)*.8));B.g=.32+Math.min(.28,B.n*.006);
- B.fx.push({x:B.x,y:B.y+B.r,t:14,n:B.n});if(typeof gpSfx==='function')gpSfx('kick');if(navigator.vibrate)navigator.vibrate(8);const s=document.getElementById('jgn');if(s)s.textContent=B.n}
 function jgPaint(){const cv=document.getElementById('jgcv');if(!cv||!JG)return;const x=cv.getContext('2d'),s=cv.width/300;x.setTransform(s,0,0,s,0,0);
  const g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,'#0f3d28');g.addColorStop(1,'#1f6b40');x.fillStyle=g;x.fillRect(0,0,300,400);
  for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,255,.03)':'rgba(0,0,0,.05)';x.fillRect(0,i*50,300,50)}x.fillStyle='#2f8f4e';x.fillRect(0,372,300,28);x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.beginPath();x.moveTo(0,374);x.lineTo(300,374);x.stroke();
  const B=JG;const bx=B.x||150,by=B.y||120;
- if(jgImg){const px=B.px||150;x.drawImage(jgImg,px-36,268,72,111)}
+ if(jgImg){const px=B.px||150,ky=B.kick>0?Math.sin(B.kick/8*Math.PI)*-6:0;x.drawImage(jgImg,px-36,268+ky,72,111)}if(B.st==='play'&&B.tx!=null&&!B.kd){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.beginPath();x.moveTo(B.tx-8,390);x.lineTo(B.tx,384);x.lineTo(B.tx+8,390);x.stroke()}
  x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(bx,378,14*(1-Math.min(.6,(372-by)/500)),4,0,0,7);x.fill();
  const P=typeof penBall==='function'?penBall():[0,0,'#fff','#222'];x.save();x.translate(bx,by);x.rotate(B.rot||0);x.fillStyle=P[2];x.strokeStyle=P[3];x.lineWidth=2;x.beginPath();x.arc(0,0,B.r||16,0,7);x.fill();x.stroke();x.fillStyle=P[3];x.beginPath();for(let k=0;k<5;k++){const a=k*1.2566-1.57;x.lineTo(Math.cos(a)*6,Math.sin(a)*6)}x.fill();
  for(let k=0;k<5;k++){const a=k*1.2566-1.57;x.beginPath();x.moveTo(Math.cos(a)*6,Math.sin(a)*6);x.lineTo(Math.cos(a)*14,Math.sin(a)*14);x.stroke()}x.restore();
- for(const f of B.fx||[]){x.globalAlpha=Math.min(1,f.t/10);x.fillStyle='#ffd84d';x.font='900 18px Inter,Arial,sans-serif';x.textAlign='center';x.fillText('+1',f.x,f.y-(14-f.t)*2);x.globalAlpha=1}
+ for(const f of B.fx||[]){x.globalAlpha=Math.min(1,f.t/10);x.fillStyle=f.p?'#7CFFB2':'#ffd84d';x.font='900 18px Inter,Arial,sans-serif';x.textAlign='center';x.fillText(f.p?t('jgPerf'):'+1',f.x,f.y-(16-f.t)*2);x.globalAlpha=1}
  x.fillStyle='rgba(255,255,255,.95)';x.font='900 46px Inter,Arial,sans-serif';x.textAlign='center';x.fillText(B.n||0,150,58)}
 function jgDraw(){let el=document.getElementById('jgm');if(!JG){if(el)el.remove();cancelAnimationFrame(jgRaf);return}if(!el){el=document.createElement('div');el.id='jgm';document.body.appendChild(el)}
  const B=JG;gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('jgT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-jgx aria-label="${t('aClose')}">✕</button>
  <h3 style="margin-top:0">🤹 ${t('jgT')} ${typeof sfxBtn==='function'?sfxBtn():''}</h3><p class="sub" style="margin:0 0 10px">${t('jgRules')}</p>
- <div class="pmsg ${B.st==='over'?(B.newRec?'ok':'bad'):''}">${B.st==='over'?(B.newRec?'🏆 '+t('jgNew')+' ':'⚽ ')+t('jgOver').replace('{n}',B.n):B.st==='play'?'👆 '+t('jgTap')+' <b id="jgn">'+B.n+'</b>':'🏆 '+t('jgRec')+': '+B.best}</div>
+ <div class="pmsg ${B.st==='over'?(B.newRec?'ok':'bad'):''}">${B.st==='over'?(B.newRec?'🏆 '+t('jgNew')+' ':'⚽ ')+t('jgOver').replace('{n}',B.n):B.st==='play'?'🦶 '+t('jgTap')+' <b id="jgn">'+B.n+'</b>':'🏆 '+t('jgRec')+': '+B.best}</div>
  <div class="jgwrap"><canvas id="jgcv" width="600" height="800"></canvas>${B.st!=='play'?`<div class="jgov"><button type="button" class="btn" data-jgstart>▶ ${B.st==='over'?t('fkAgain'):t('jgStart')}</button>${B.st==='over'?`<button type="button" class="btn ghost" data-share="pen" data-pentxt="${esc(`🤹 GoalPulse — ${t('jgT')}: ${B.n}`)}">↗ ${t('penShare')}</button>`:''}</div>`:''}</div>
- <p class="note" style="margin:8px 0 0;text-align:center">🏆 ${t('jgRec')}: <b>${jgRec()}</b></p></div></div>`;
- const cv=el.querySelector('#jgcv');const hit=e=>{if(!JG||JG.st!=='play')return;e.preventDefault();const r=cv.getBoundingClientRect(),pts=e.changedTouches?[...e.changedTouches]:[e];for(const p of pts)jgTap((p.clientX-r.left)/r.width*300,(p.clientY-r.top)/r.height*400)};
- cv.addEventListener('pointerdown',hit);jgPaint()}
+ ${B.st==='play'?`<div class="jgctl"><button type="button" data-jgk="-1" aria-label="◀">◀</button><button type="button" data-jgk="1" aria-label="▶">▶</button></div>`:''}
+ <p class="note" style="margin:8px 0 0;text-align:center">${B.st==='play'?'🎯 '+t('jgPerfN')+': <b id="jgp">'+B.perf+'</b> · ':''}🏆 ${t('jgRec')}: <b>${jgRec()}</b></p></div></div>`;
+ const cv=el.querySelector('#jgcv');let down=false;const pos=e=>{if(!JG||JG.st!=='play')return;const r=cv.getBoundingClientRect();JG.tx=(e.clientX-r.left)/r.width*300;JG.kd=0};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}pos(e)});cv.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')pos(e)});['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>{down=false}));
+ el.querySelectorAll('[data-jgk]').forEach(b=>{const d=+b.dataset.jgk,on=e=>{e.preventDefault();if(JG){JG.kd=d;JG.tx=null}},off=()=>{if(JG&&JG.kd===d)JG.kd=0};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,off))});jgPaint()}
 document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-jug]')){jgOpen();return}if(!JG)return;
  if(T0.closest('[data-jgx]')||(T0.classList.contains('amod')&&T0.closest('#jgm'))){JG=null;jgDraw();return}
  if(T0.closest('[data-jgstart]')){jgStart();return}
  const sh=T0.closest('[data-pentxt]');if(sh&&JG.st==='over'){e.stopPropagation();gpShare(sh.dataset.pentxt)}},true);
-document.addEventListener('keydown',e=>{if(JG&&e.key==='Escape'){JG=null;jgDraw()}});
+document.addEventListener('keydown',e=>{if(!JG)return;if(e.key==='Escape'){JG=null;jgDraw();return}const d={ArrowLeft:-1,a:-1,'ф':-1,ArrowRight:1,d:1,'в':1}[e.key];if(d&&JG.st==='play'){e.preventDefault();JG.kd=d;JG.tx=null}});
+document.addEventListener('keyup',e=>{if(!JG)return;const d={ArrowLeft:-1,a:-1,'ф':-1,ArrowRight:1,d:1,'в':1}[e.key];if(d&&JG.kd===d)JG.kd=0});
 /* ===== ⚡ Онлайн-пенальті: обидва гравці грають одночасно (gp_live_*). Хід — кут + сила, 16 секунд на хід; рахує сервер ===== */
 Object.assign(T,{olBtn:['Онлайн-пенальти','Онлайн-пенальті','Live penalties'],olT:['Онлайн-пенальти','Онлайн-пенальті','Live penalties'],
  olSub:['Играете одновременно: один бьёт, другой на воротах, потом наоборот. На ход 16 секунд. Победа: +25 🪙 (до 50 в день, играть можно сколько угодно).','Граєте одночасно: один б’є, інший на воротах, потім навпаки. На хід 16 секунд. Перемога: +25 🪙 (до 50 на день, грати можна скільки завгодно).','You play at the same time: one shoots, the other keeps, then swap. 16 seconds per move. Win: +25 🪙 (up to 50 a day, play as much as you like).'],
