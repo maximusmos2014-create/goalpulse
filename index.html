@@ -418,6 +418,19 @@ table tbody tr{transition:background-color .2s}
 @media (min-width:520px){.ghead,.grow{grid-template-columns:26px 1fr repeat(6,38px);gap:6px}}
 .penbox{max-width:440px}.psb{display:grid;gap:6px;margin:0 0 8px}.psb .pt{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.1);border-radius:10px;padding:6px 10px}.psb .pt b{flex:1;font-size:14px}.psb .pg{font:800 20px/1 system-ui;min-width:22px;text-align:right}.pds{display:flex;gap:4px}.pd{width:12px;height:12px;border-radius:50%;border:2px solid #9aa;display:inline-block;box-sizing:border-box}.pd.g{background:#21a35b;border-color:#21a35b}.pd.x{background:#e94f37;border-color:#e94f37}
 .pmsg{text-align:center;font-weight:800;font-size:17px;margin:6px 0 8px;min-height:24px}.pmsg.ok{color:#21a35b}.pmsg.bad{color:#e94f37}.pnote{text-align:center;margin:0;font-size:13px;color:#e8a500;font-weight:700}
+.lbx{margin:12px 0 4px;border:1px solid var(--line,#0002);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--card) 92%,#ffd84d)}
+.lbx summary{cursor:pointer;font-weight:800;list-style:none}.lbx summary::-webkit-details-marker{display:none}.lbx summary small{font-weight:500;opacity:.7}
+.lbx summary::after{content:'▾';float:right;opacity:.6}.lbx:not([open]) summary::after{content:'▸'}
+.lbol{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto}.lbol li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:14px}
+.lbol li:nth-child(odd){background:rgba(127,127,127,.08)}.lbol li.me{background:rgba(33,163,91,.2);font-weight:700}
+.lbr{min-width:30px;text-align:center}.lbol b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.lbv{font-weight:800;font-variant-numeric:tabular-nums}
+.lbme{margin:6px 0 0;font-size:13px}
+.pdcta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(90deg,#a50044,#004d98);color:#fff;font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
+.pdbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e94f37;color:#fff;font-size:11px;font-weight:800;margin-left:4px}.pdbadge[hidden]{display:none}
+.pdbig{width:100%;margin-bottom:6px}.pdh{margin:14px 0 6px}.pdrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line,#0002)}
+.pdact{display:flex;gap:6px;flex-wrap:wrap}.pdnew{background:#e94f37;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
+.pdres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pdvs{margin:0 0 6px}.pdchips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.pdchip{font-size:12px;border:1px solid var(--line,#0002);border-radius:8px;padding:2px 6px}
+.pdav{font-size:18px}
 .pfield{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.25)}.pfield svg{display:block;width:100%;height:auto}
 .pkp.go{animation:pkd .45s cubic-bezier(.2,.8,.3,1) forwards}.pball.go{animation:pbf .42s cubic-bezier(.3,.6,.4,1) forwards}.pkp{transform-origin:150px 100px}
 @keyframes pkd{to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}@keyframes pbf{to{transform:translate(var(--x),var(--y))}}
@@ -1391,7 +1404,7 @@ let bsOpen=null;
 function bsDraw(){let s=document.getElementById('bsheet');if(!bsOpen){if(s)s.remove();bbar();return}
  if(!s){s=document.createElement('div');s.id='bsheet';document.body.appendChild(s)}
  const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];
- const body=bsOpen==='games'?`<div class="bsg">${[...(gpNew()?[['data-fgo="menu"','🎁',t('fgT')],['data-sim','🎮',t('simBtn')]]:[]),['data-packs','🃏',t('pkBtn')],['data-draft','🎡',t('drBtn')],['data-game','🎯',t('gBtn')],['data-quiz','🧠',t('qzBtn')],['data-pen','🧤',t('penBtn')],['data-ach','🏆',t('bbAch')]].map(([a,ic,l])=>`<button type="button" ${a} data-bsx><span>${ic}</span>${esc(l)}</button>`).join('')}</div>`
+ const body=bsOpen==='games'?`<div class="bsg">${[...(gpNew()?[['data-fgo="menu"','🎁',t('fgT')],['data-sim','🎮',t('simBtn')]]:[]),['data-packs','🃏',t('pkBtn')],['data-draft','🎡',t('drBtn')],['data-game','🎯',t('gBtn')],['data-quiz','🧠',t('qzBtn')],['data-pen','🧤',t('penBtn')],['data-pdu','⚔️',t('pdT')],['data-ach','🏆',t('bbAch')]].map(([a,ic,l])=>`<button type="button" ${a} data-bsx><span>${ic}</span>${esc(l)}</button>`).join('')}</div>`
   :`<button type="button" class="bsnt" data-notif data-bsx>🔔 ${t('ntT')} · <b>${nOn()?t('ntOnS'):t('ntOffS')}</b></button><div class="bsl">${keys.map(k=>`<a href="#${k}" data-bsx>${esc(lab(k))}</a>`).join('')}</div>`;
  s.innerHTML=`<div class="bsbg" data-bsx></div><div class="bsp" role="dialog" aria-modal="true" aria-label="${esc(bsOpen==='games'?t('bbGames'):t('bbMore'))}"><i class="bsh"></i><h4>${bsOpen==='games'?'🎮 '+t('bbGames'):'☰ '+t('bbMore')}</h4>${body}</div>`;bbar()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(b){bsOpen=bsOpen===b.dataset.bb?null:b.dataset.bb;bsDraw();return}
@@ -1749,7 +1762,7 @@ function digest(){if(!gpNew())return'';const ymd=d=>kyivYMD(new Date(d)),td=gDay
  return `<div class="card dg"><h3>⚡ ${day===td?t('dgT'):t('dgTY')}</h3>${live.length?`<p class="dglive"><i class="dot"></i> ${t('dgLive')}: <b>${live.length}</b> — ${live.slice(0,3).map(e=>`${esc(nm(e.home))} ${esc(e.hs)}:${esc(e.as)} ${esc(nm(e.away))}`).join(' · ')}</p>`:''}
  ${facts.length?`<ul class="dgf">${facts.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}${fin.slice(0,6).map(row).join('')}${fin.length>6?`<p class="sub" style="margin:6px 0 0">+${fin.length-6} ${t('dgMore')}</p>`:''}</div>`}
 function featGroups(){if(!gpNew())return'';const b=(a,ic,l,cls)=>`<button type="button" class="btn ${cls||'ghost'} sm" ${a}>${ic} ${l}</button>`;const P=typeof gpTier==='function'?gpTier():0;
- return `<div class="fgrp"><div class="card fgc"><h3>${typeof pmShow==='function'&&pmShow()?'🆓 '+t('grFree'):'🎮 '+t('grAll')}</h3><div class="fgb">${gpNew()?b('data-fgo="menu"','🎁',t('fgT'),'fghot')+b('data-sim','🎮',t('simBtn'),'simhot'):''}${b('data-packs','🃏',t('pkBtn'))}${b('data-draft','🎡',t('drBtn'))}${b('data-game','🎯',t('gBtn'))}${b('data-quiz','🧠',t('qzBtn'))}${b('data-pen','🧤',t('penBtn'))}${b('data-ach','🏅',t('acBtn'))}${b('data-cmp=""','⚖️',t('cmpBtn'))}${b('data-cal','📅',t('calBtn'))}${b('data-notif','🔔',t('ntBtn'))}${b('data-ref','👥',t('rfBtn'))}${window.GP_SB?b('data-story','📸',t('scBtn')):''}${b('data-share="site"','↗',t('shSite'))}</div></div>
+ return `<div class="fgrp"><div class="card fgc"><h3>${typeof pmShow==='function'&&pmShow()?'🆓 '+t('grFree'):'🎮 '+t('grAll')}</h3><div class="fgb">${gpNew()?b('data-fgo="menu"','🎁',t('fgT'),'fghot')+b('data-sim','🎮',t('simBtn'),'simhot'):''}${b('data-packs','🃏',t('pkBtn'))}${b('data-draft','🎡',t('drBtn'))}${b('data-game','🎯',t('gBtn'))}${b('data-quiz','🧠',t('qzBtn'))}${b('data-pen','🧤',t('penBtn'))}${b('data-pdu','⚔️',t('pdT')+`<b class="pdbadge"${PDN?'':' hidden'}>${PDN}</b>`)}${b('data-ach','🏅',t('acBtn'))}${b('data-cmp=""','⚖️',t('cmpBtn'))}${b('data-cal','📅',t('calBtn'))}${b('data-notif','🔔',t('ntBtn'))}${b('data-ref','👥',t('rfBtn'))}${window.GP_SB?b('data-story','📸',t('scBtn')):''}${b('data-share="site"','↗',t('shSite'))}</div></div>
  ${!(typeof pmShow==='function'&&pmShow())?'':`<div class="card fgc prem"><h3>💎 ${t('grPrem')}${P?` <span class="ttag t${P}">${['','💙 Basic','💜 Pro','👑 Ultra'][P]}</span>`:''}</h3><p class="sub" style="margin:0 0 8px">${P?t('grPremOn'):t('grPremD')}</p><div class="fgb">${b('data-pm','💎',P?t('grOpen'):t('pmBtn'),'pmhot')}${b('data-pm','🔊',t('pf_snd'))}${b('data-pm','🎨',t('pmThT'))}${b('data-pm','📈',t('pmStatsT'))}${b('data-pm','🧠',t('pmHintT'))}${b('data-pm','🎉',t('pmFxT'))}${gpNew()?b('data-pm','🏟️',t('s3T')):''}`}</div></div></div>`}
 function newsCard(key){if(!window.GP_SB&&!(EMB_N&&EMB_N.items&&EMB_N.items.length))return'';if(!NEWS[key])setTimeout(()=>newsLoad(key),0);return `<div class="card news" data-news="${key}" style="margin-top:16px"><h3>📰 ${t('nT')}</h3><div class="nl">${newsHTML(key)}</div></div>`}
 function newsHTML(key){const N=NEWS[key];if(!N||N.load)return `<p class="sub">${t('nLoad')}</p>`;if(!N.list.length)return `<p class="sub">${t('nNone')}</p>`;
@@ -1871,6 +1884,154 @@ function penShot(z){if(!pS||pS.over||pS.last)return;
  if(o){pS.over=o;bump('pen');if(o===1){bump('penW');setTimeout(()=>gpConfetti(160),500);const c=pCount();if(c.gb===0)bump('penCS')}}
  penDraw();clearTimeout(pS.tm);if(!o)pS.tm=setTimeout(penNext,2300)}
 function penNext(){if(!pS||pS.over||!pS.last)return;pS.turn=pS.last.who===0?1:0;pS.last=null;penDraw()}
+/* ===== ⚔️ Пенальті-дуель: кидаєш виклик іншому гравцю (Supabase RPC gp_pen_*). Вибори суперника сховані на сервері ===== */
+Object.assign(T,{pdBtn:['Вызов другу','Виклик другу','Challenge a friend'],pdCta:['Пенальти-дуэль: брось вызов игроку','Пенальті-дуель: кинь виклик іншому гравцю','Penalty duel: challenge another player'],
+ pdT:['Пенальти-дуэль','Пенальті-дуель','Penalty duel'],
+ pdRules:['Ты выбираешь 5 ударов и 5 прыжков вратаря. Соперник отвечает своими — и серия решается. Победа: +30 🪙 (до 5 в день).','Ти обираєш 5 ударів і 5 стрибків воротаря. Суперник відповідає своїми — і серія вирішується. Перемога: +30 🪙 (до 5 на день).','Pick 5 shots and 5 keeper dives. Your opponent answers with theirs and the shootout is decided. Win: +30 🪙 (up to 5 a day).'],
+ pdNew:['Бросить вызов','Кинути виклик','New challenge'],pdIn:['Тебе бросили вызов','Тобі кинули виклик','Challenges to you'],pdOut:['Твои вызовы','Твої виклики','Your challenges'],
+ pdNone:['Пока пусто','Поки порожньо','Nothing yet'],pdFind:['Ник игрока','Нік гравця','Player nickname'],pdFindH:['Введи хотя бы 2 буквы ника','Введи хоча б 2 літери ніка','Type at least 2 letters'],
+ pdVs:['Соперник','Суперник','Opponent'],pdShotN:['Удар','Удар','Shot'],pdDiveN:['Прыжок','Стрибок','Dive'],
+ pdAimS:['Куда бьёшь? Жми в момент нужной силы','Куди б’єш? Тисни в момент потрібної сили','Where do you shoot? Tap at the right power'],
+ pdAimD:['Куда прыгнешь, когда бьёт соперник?','Куди стрибнеш, коли б’є суперник?','Where will you dive when they shoot?'],
+ pdRand:['Заполнить случайно','Заповнити випадково','Fill randomly'],pdSend:['Отправить вызов','Надіслати виклик','Send challenge'],pdReady:['Готово! Удары и прыжки выбраны.','Готово! Удари й стрибки обрано.','Done! Shots and dives picked.'],
+ pdSent:['Вызов отправлен! Результат появится, когда соперник ответит.','Виклик надіслано! Результат з’явиться, коли суперник відповість.','Challenge sent! The result appears once they answer.'],
+ pdPlay:['Играть','Грати','Play'],pdDecl:['Отклонить','Відхилити','Decline'],pdCancel:['Отменить','Скасувати','Cancel'],pdWatch:['Смотреть','Дивитися','Watch'],
+ pdWait:['ждёт ответа','чекає відповіді','waiting'],pdPlaying:['играется','грається','in progress'],pdExp:['истёк','минув','expired'],pdDeclined:['отклонён','відхилено','declined'],pdCancelled:['отменён','скасовано','cancelled'],
+ pdWon:['победа','перемога','win'],pdLost:['поражение','поразка','loss'],pdDraw:['ничья','нічия','draw'],pdNewRes:['новый результат','новий результат','new result'],
+ pdYou:['Ты','Ти','You'],pdTurnD:['Бьёт {n}. Куда прыгаешь?','Б’є {n}. Куди стрибаєш?','{n} shoots. Where do you dive?'],pdTurnS:['Твой удар. Жми в момент нужной силы','Твій удар. Тисни в момент потрібної сили','Your shot. Tap at the right power'],
+ pdWinT:['Ты выиграл дуэль!','Ти виграв дуель!','You won the duel!'],pdLoseT:['Дуэль проиграна','Дуель програно','Duel lost'],pdDrawT:['Ничья — даже после серии до первого промаха','Нічия — навіть після серії до першого промаху','Draw, even after sudden death'],
+ pdCoins:['+{c} 🪙 на счёт','+{c} 🪙 на рахунок','+{c} 🪙 added'],pdBack:['К списку','До списку','Back to list'],pdAgain:['Реванш','Реванш','Rematch'],
+ pdOnly:['Дуэли работают на goalpulse.com.ua после входа','Дуелі працюють на goalpulse.com.ua після входу','Duels work on goalpulse.com.ua after signing in'],pdLogin:['Войди, чтобы бросать вызовы','Увійди, щоб кидати виклики','Sign in to challenge players'],
+ pdErr_many:['Слишком много открытых вызовов','Забагато відкритих викликів — дочекайся відповідей','Too many open challenges'],pdErr_limit:['Лимит вызовов на сегодня','Ліміт викликів на сьогодні','Daily challenge limit'],
+ pdErr_user:['Игрок не найден','Гравця не знайдено','Player not found'],pdErr_over:['Дуэль уже закончена','Дуель уже завершена','Duel is over'],pdErr_expired:['Вызов истёк (3 дня)','Виклик минув (3 дні)','Challenge expired (3 days)'],
+ pdErr_auth:['Нужно войти','Потрібно увійти','Sign in first'],pdErr_duel:['Дуэль не найдена','Дуель не знайдено','Duel not found'],pdErr_x:['Ошибка, попробуй ещё раз','Помилка, спробуй ще раз','Error, try again']});
+let PD=null,PDN=0,PDtm=null,pdPw0=performance.now(),pdTq=null;
+const pdPow=()=>{const ph=((performance.now()-pdPw0)/1300)%2;return Math.round((ph<1?ph:2-ph)*100)};
+async function pdRpc(fn,args){if(!SB||!sbUser)throw new Error('auth');const{data,error}=await SB.rpc(fn,args||{});if(error){const m=(error.message||'').match(/many|limit|user|over|expired|auth|duel|picks/);throw new Error(m?m[0]:'x')}return data}
+function pdToast(k){if(!PD)return;PD.msg=T['pdErr_'+k]?t('pdErr_'+k):t('pdErr_x');PD.mok=false;pdDraw();clearTimeout(PD.mt);PD.mt=setTimeout(()=>{if(PD){PD.msg='';pdDraw()}},3000)}
+function pdCountN(L){return(L||[]).filter(d=>(!d.mine&&(d.status==='open'||d.status==='playing'))||(d.mine&&d.status==='done'&&!d.seen)).length}
+async function pdPoll(){if(!SB||!sbUser)return;try{const L=await pdRpc('gp_pen_list');PDN=pdCountN(L);if(PD&&PD.v==='list'){PD.list=L;pdDraw()}pdBadge()}catch(e){}}
+function pdBadge(){document.querySelectorAll('[data-pdu] .pdbadge').forEach(b=>{b.textContent=PDN;b.hidden=!PDN})}
+async function pdOpen(){PD={v:'list',list:null,q:'',res:[],to:null,pk:{s:[],p:[],d:[]},msg:'',busy:false};pdDraw();if(SB&&sbUser){try{PD.list=await pdRpc('gp_pen_list');PDN=pdCountN(PD.list);pdBadge()}catch(e){pdToast(e.message)}pdDraw()}}
+function pdClose(){clearTimeout(pdTq);if(PD)clearTimeout(PD.mt);PD=null;pdDraw()}
+/* удари з погляду гравця: who 0 — твій удар, who 1 — удар суперника (ти на воротах) */
+function pdKicks(d){const out=[];for(const r of d.rounds||[]){const A=r.a,B=r.b;if(A)out.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,who:d.mine?0:1});if(B)out.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,who:d.mine?1:0})}return out}
+function pdScore(kk){const me=kk.filter(k=>k.who===0),op=kk.filter(k=>k.who===1);return{me,op,gm:me.filter(k=>k.res==='goal').length,go:op.filter(k=>k.res==='goal').length}}
+function pdMsg(L){return L.res==='goal'?(L.who===0?t('penGoal'):t('penConc')):L.res==='save'?(L.who===0?t('penSaved'):t('penYouSave')):(L.who===0?t('penMiss'):t('penTheyMiss'))}
+function pdBoard(kk,other){const S=pdScore(kk),dots=a=>Array.from({length:Math.max(5,a.length)},(_,i)=>`<i class="pd ${a[i]?(a[i].res==='goal'?'g':'x'):''}"></i>`).join('');
+ return `<div class="psb"><div class="pt"><span class="pdav">🙂</span><b>${t('pdYou')}</b><span class="pds">${dots(S.me)}</span><span class="pg">${S.gm}</span></div><div class="pt"><span class="pdav">⚔️</span><b>${esc(other||'')}</b><span class="pds">${dots(S.op)}</span><span class="pg">${S.go}</span></div></div>`}
+function pdPowBox(){return `<div class="ppow"><div class="pprow"><b>💪 ${t('penPow')}</b><span id="pdnum">0%</span></div><div class="ppbar"><i class="ppsw"></i><i id="pdfill"></i></div><small>${t('penPowHint')}</small></div>`}
+function pdPowLoop(){const f=document.getElementById('pdfill');if(!f||!PD)return;const v=pdPow();f.style.width=v+'%';f.style.background=v>85?'#e94f37':v>=60?'#21a35b':v>=45?'#e8a500':'#9aa';const n=document.getElementById('pdnum');if(n)n.textContent=v+'%';requestAnimationFrame(pdPowLoop)}
+const pdZones=(ic)=>`<div class="pzones">${[0,1,2,3,4,5].map(z=>`<button type="button" data-pdz="${z}" aria-label="${t('penZ'+z)}"><span>${ic}</span></button>`).join('')}</div>`;
+function pdRow(d){const st=d.status,res=st==='done'?(d.draw?`🤝 ${t('pdDraw')}`:d.won?`🏆 ${t('pdWon')}`:`😔 ${t('pdLost')}`):st==='open'?`⏳ ${t('pdWait')}`:st==='playing'?`▶️ ${t('pdPlaying')}`:st==='expired'?`⌛ ${t('pdExp')}`:st==='declined'?`✖️ ${t('pdDeclined')}`:`✖️ ${t('pdCancelled')}`;
+ const sc=st==='done'||st==='playing'?(()=>{const S=pdScore(pdKicks(d));return ` <b>${S.gm}:${S.go}</b>`})():'';
+ const fresh=d.mine&&st==='done'&&!d.seen?` <span class="pdnew">${t('pdNewRes')}</span>`:'';
+ let act='';if(!d.mine&&(st==='open'||st==='playing'))act=`<button type="button" class="btn sm" data-pdplay="${d.id}">⚽ ${t('pdPlay')}</button>${st==='open'?`<button type="button" class="btn ghost sm" data-pdclose="${d.id}">${t('pdDecl')}</button>`:''}`;
+ else if(d.mine&&st==='open')act=`<button type="button" class="btn ghost sm" data-pdclose="${d.id}">${t('pdCancel')}</button>`;
+ if(st==='done'||(d.mine&&st==='playing'))act+=`<button type="button" class="btn ghost sm" data-pdwatch="${d.id}">▶ ${t('pdWatch')}</button>`;
+ return `<div class="pdrow"><div><b>⚔️ ${esc(d.other)}</b>${sc}<br><small>${res}${fresh}</small></div><div class="pdact">${act}</div></div>`}
+function pdDraw(){let el=document.getElementById('pdm');if(!PD){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='pdm';document.body.appendChild(el)}
+ let body='';const head=`<h3 style="margin-top:0">⚔️ ${t('pdT')}</h3><p class="sub" style="margin:0 0 10px">${t('pdRules')}</p>`;
+ if(!SB)body=`<p class="pkinfo">${t('pdOnly')}</p><a class="btn" href="https://www.goalpulse.com.ua/" target="_blank" rel="noopener">goalpulse.com.ua →</a>`;
+ else if(!sbUser)body=`<p class="pkinfo">${t('pdLogin')}</p><button type="button" class="btn" data-auth="in">${t('aBtn')}</button>`;
+ else if(PD.v==='list'){const L=PD.list;
+  if(!L)body='<p class="sub">…</p>';else{const inc=L.filter(d=>!d.mine),out=L.filter(d=>d.mine);
+   body=`<button type="button" class="btn pdbig" data-pdnew>⚔️ ${t('pdNew')}</button>
+   <h4 class="pdh">📥 ${t('pdIn')}</h4>${inc.length?inc.map(pdRow).join(''):`<p class="sub">${t('pdNone')}</p>`}
+   <h4 class="pdh">📤 ${t('pdOut')}</h4>${out.length?out.map(pdRow).join(''):`<p class="sub">${t('pdNone')}</p>`}`}}
+ else if(PD.v==='new'){
+  if(!PD.to){body=`<label class="pkpl" style="display:block">${t('pdFind')}<input id="pdq" type="search" autocomplete="off" value="${esc(PD.q)}" placeholder="${t('pdFindH')}" style="width:100%;margin-top:4px"></label>
+   <div class="pdres">${(PD.res||[]).map(u=>`<button type="button" class="btn ghost sm" data-pdto="${esc(u.id)}" data-pdnick="${esc(u.nick)}">👤 ${esc(u.nick)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}
+  else{const P=PD.pk,n=P.s.length+P.d.length,done=n>=10,shot=P.s.length<=P.d.length&&!done,k=Math.floor(n/2)+1;
+   const chips=[0,1,2,3,4].map(i=>`<span class="pdchip">${i+1}: ${P.s[i]!=null?'⚽'+(['↖','⬆','↗','↙','⬇','↘'][P.s[i]])+' '+P.p[i]+'%':'⚽…'} · ${P.d[i]!=null?'🧤'+(['↖','⬆','↗','↙','⬇','↘'][P.d[i]]):'🧤…'}</span>`).join('');
+   body=`<p class="pdvs">${t('pdVs')}: <b>⚔️ ${esc(PD.to.nick)}</b></p><div class="pdchips">${chips}</div>
+   ${done?`<p class="pmsg ok">✅ ${t('pdReady')}</p>`:`<div class="pmsg">${shot?`⚽ ${t('pdShotN')} ${k}/5 — ${t('pdAimS')}`:`🧤 ${t('pdDiveN')} ${k}/5 — ${t('pdAimD')}`}</div>
+   <div class="pfield">${penField(null,shot)}${pdZones(shot?'🎯':'🧤')}</div>${shot?pdPowBox():''}`}
+   <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${done?`<button type="button" class="btn" data-pdsend ${PD.busy?'disabled':''}>📨 ${t('pdSend')}</button>`:`<button type="button" class="btn ghost sm" data-pdrand>🎲 ${t('pdRand')}</button>`}<button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}}
+ else if(PD.v==='play'||PD.v==='watch'){const d=PD.duel,L=PD.L,kk=PD.kk;const S=pdScore(kk);
+  let msg,cls='';if(L){msg=pdMsg(L);cls=(L.who===0&&L.res==='goal')||(L.who===1&&L.res!=='goal')?'ok':'bad'}
+  else if(PD.end){msg=PD.end==='win'?'🏆 '+t('pdWinT'):PD.end==='lose'?'😔 '+t('pdLoseT'):'🤝 '+t('pdDrawT');cls=PD.end==='win'?'ok':PD.end==='lose'?'bad':''}
+  else if(PD.v==='play')msg=PD.ph==='d'?'🧤 '+t('pdTurnD').replace('{n}',esc(d.other)):'⚽ '+t('pdTurnS');else msg='…';
+  const pick=PD.v==='play'&&!L&&!PD.end&&!PD.busy;
+  body=`${pdBoard(kk,d.other)}<div class="pmsg ${cls}">${msg}${PD.coins?` · ${t('pdCoins').replace('{c}',PD.coins)}`:''}</div>
+  <div class="pfield">${penField(L,L?L.who===0:PD.ph==='s')}${pick?pdZones(PD.ph==='s'?'🎯':'🧤'):''}</div>${pick&&PD.ph==='s'?pdPowBox():''}
+  ${L&&L.pw!=null?`<p class="pplast">💪 ${t('penPow')}: <b>${L.pw}%</b></p>`:''}
+  <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${PD.end?`<button type="button" class="btn" data-pdre="${esc(d.oid||'')}" data-pdnick="${esc(d.other)}"${d.oid?'':' hidden'}>🔁 ${t('pdAgain')}</button><button type="button" class="btn ghost" data-share="pen" data-pentxt="${esc(`⚔️ GoalPulse — ${t('pdT')}: ${t('pdYou')} ${S.gm}:${S.go} ${d.other}`)}">↗ ${t('penShare')}</button>`:''}<button type="button" class="btn ghost sm" data-pdback>← ${t('pdBack')}</button></div>`}
+ const msg=PD.msg?`<p class="pkmsg${PD.mok?' ok':''}" role="status">${esc(PD.msg)}</p>`:'';
+ gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('pdT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-pdx aria-label="${t('aClose')}">✕</button>${head}${msg}${body}<p class="note" style="margin:10px 0 0">${t('pkNote')}</p></div></div>`;
+ gvAnim(el);if(document.getElementById('pdfill'))requestAnimationFrame(pdPowLoop);
+ const q=document.getElementById('pdq');if(q&&PD.focus){q.focus();q.setSelectionRange(q.value.length,q.value.length);PD.focus=false}}
+/* показ ударів по черзі */
+function pdShow(seq,after){clearTimeout(pdTq);let i=0;const step=()=>{if(!PD)return;if(i>=seq.length){PD.L=null;after&&after();pdDraw();return}PD.L=seq[i];PD.kk.push(seq[i]);i++;pdDraw();pdTq=setTimeout(step,2300)};step()}
+function pdStartPlay(d){PD.v='play';PD.duel=d;PD.kk=pdKicks(d);PD.L=null;PD.end=null;PD.ph='d';PD.dv=null;PD.coins=0;pdDraw()}
+function pdWatch(d){PD.v='watch';PD.duel=d;PD.kk=[];PD.L=null;PD.coins=0;PD.end=null;const all=pdKicks(d);
+ pdShow(all,()=>{if(d.status==='done')PD.end=d.draw?'draw':d.won?'win':'lose'});if(d.mine&&!d.seen){d.seen=true;pdRpc('gp_pen_seen',{did:d.id}).then(()=>{PDN=pdCountN(PD&&PD.list);pdBadge()}).catch(()=>{})}}
+async function pdTurn(shot,pow){if(!PD||PD.busy)return;PD.busy=true;pdDraw();
+ try{const r=await pdRpc('gp_pen_turn',{did:PD.duel.id,shot,pow,dive:PD.dv});PD.busy=false;PD.duel.rounds.push(r.round);
+  const seq=[];const A=r.round.a,B=r.round.b;seq.push({ball:A.z,dive:A.d,res:A.r,pw:A.p,who:1});if(B)seq.push({ball:B.z,dive:B.d,res:B.r,pw:B.p,who:0});
+  if(B&&B.r==='goal')bump('penGoal');if(A.r!=='goal')bump('penSave');
+  pdShow(seq,()=>{PD.ph='d';PD.dv=null;if(r.status==='done'){PD.end=r.res;PD.coins=r.coins||0;bump('pen');if(r.res==='win'){bump('penW');setTimeout(()=>gpConfetti(160),300)}pdPoll()}})}
+ catch(e){PD.busy=false;pdToast(e.message)}}
+let pdQt=null;
+document.addEventListener('input',e=>{if(!PD||e.target.id!=='pdq')return;const q=e.target.value;PD.q=q;clearTimeout(pdQt);pdQt=setTimeout(async()=>{if(q.trim().length<2){PD.res=[];PD.focus=true;pdDraw();return}try{PD.res=await pdRpc('gp_find_user',{q})}catch(err){PD.res=[]}PD.focus=true;pdDraw()},300)});
+document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[data-pdu]')){if(typeof pS!=='undefined'&&pS){clearTimeout(pS.tm);pS=null;penDraw()}pdOpen();return}
+ if(!PD)return;
+ if(T0.closest('[data-pdx]')||(T0.classList.contains('amod')&&T0.closest('#pdm'))){pdClose();return}
+ if(T0.closest('[data-pdback]')){clearTimeout(pdTq);PD.v='list';PD.to=null;PD.L=null;PD.end=null;pdDraw();pdPoll();return}
+ if(T0.closest('[data-pdnew]')){PD.v='new';PD.to=null;PD.q='';PD.res=[];PD.pk={s:[],p:[],d:[]};PD.focus=true;pdDraw();return}
+ const to=T0.closest('[data-pdto]');if(to){PD.to={id:to.dataset.pdto,nick:to.dataset.pdnick};PD.pk={s:[],p:[],d:[]};pdPw0=performance.now();pdDraw();return}
+ const re=T0.closest('[data-pdre]');if(re){PD.v='new';PD.to={id:re.dataset.pdre,nick:re.dataset.pdnick};PD.pk={s:[],p:[],d:[]};clearTimeout(pdTq);PD.L=null;PD.end=null;pdDraw();return}
+ const z=T0.closest('[data-pdz]');if(z){const v=+z.dataset.pdz;
+  if(PD.v==='new'&&PD.to){const P=PD.pk;if(P.s.length<=P.d.length){P.s.push(v);P.p.push(pdPow())}else P.d.push(v);if(navigator.vibrate)navigator.vibrate(15);pdDraw();return}
+  if(PD.v==='play'){if(PD.ph==='d'){PD.dv=v;PD.ph='s';pdPw0=performance.now();pdDraw()}else pdTurn(v,pdPow());return}}
+ if(T0.closest('[data-pdrand]')){const P=PD.pk;while(P.s.length<5){P.s.push(Math.floor(Math.random()*6));P.p.push(60+Math.floor(Math.random()*26))}while(P.d.length<5)P.d.push(Math.floor(Math.random()*6));pdDraw();return}
+ if(T0.closest('[data-pdsend]')){if(PD.busy)return;PD.busy=true;pdDraw();try{await pdRpc('gp_pen_challenge',{to_uid:PD.to.id,shots:PD.pk.s,pows:PD.pk.p,dives:PD.pk.d});PD.busy=false;PD.v='list';PD.to=null;PD.msg=t('pdSent');PD.mok=true;clearTimeout(PD.mt);PD.mt=setTimeout(()=>{if(PD){PD.msg='';pdDraw()}},3500);PD.list=await pdRpc('gp_pen_list');pdDraw()}catch(err){PD.busy=false;pdToast(err.message)}return}
+ const pl=T0.closest('[data-pdplay]');if(pl){const d=(PD.list||[]).find(x=>String(x.id)===pl.dataset.pdplay);if(d)pdStartPlay(d);return}
+ const wt=T0.closest('[data-pdwatch]');if(wt){const d=(PD.list||[]).find(x=>String(x.id)===wt.dataset.pdwatch);if(d)pdWatch(d);return}
+ const sh=T0.closest('[data-pentxt]');if(sh&&PD.end){e.stopPropagation();gpShare(sh.dataset.pentxt);return}
+ const cl=T0.closest('[data-pdclose]');if(cl){try{await pdRpc('gp_pen_close',{did:+cl.dataset.pdclose});PD.list=await pdRpc('gp_pen_list');PDN=pdCountN(PD.list);pdBadge();pdDraw()}catch(err){pdToast(err.message)}return}},true);
+document.addEventListener('keydown',e=>{if(PD&&e.key==='Escape')pdClose()});
+setTimeout(pdPoll,4000);setInterval(()=>{if(!document.hidden)pdPoll()},120000);
+/* ===== 🏆 Таблиці лідерів у кожній грі (Supabase gp_lb / gp_score_set). Дуелі, картки й досягнення рахує сервер ===== */
+Object.assign(T,{lbT:['Таблица лидеров','Таблиця лідерів','Leaderboard'],lbMine:['Твоё место','Твоє місце','Your place'],lbEmpty:['Пока никого — будь первым!','Поки нікого — будь першим!','Nobody yet, be the first!'],
+ lbLogin:['Войди, чтобы попасть в таблицу','Увійди, щоб потрапити в таблицю','Sign in to get on the board'],lbOnly:['Таблица лидеров — на goalpulse.com.ua','Таблиця лідерів — на goalpulse.com.ua','Leaderboard lives on goalpulse.com.ua'],
+ lbOf:['игроков','гравців','players'],
+ lbU_hl:['лучшая серия','найкраща серія','best streak'],lbU_odd:['лучший результат из 10','найкращий результат з 10','best of 10'],lbU_tbl:['лучшая серия','найкраща серія','best streak'],lbU_ana:['лучшая серия','найкраща серія','best streak'],
+ lbU_q60:['рекорд за 60 секунд','рекорд за 60 секунд','60-second record'],lbU_qdraft:['лучший драфт, очки','найкращий драфт, очки','best draft, points'],lbU_uq:['рекорд из 10','рекорд з 10','best of 10'],
+ lbU_drlc:['лучший результат, очки','найкращий результат, очки','best result, points'],lbU_pen:['побед над соперником','перемог у серіях','shootouts won'],lbU_quiz:['правильных ответов','правильних відповідей','correct answers'],
+ lbU_guess:['угаданных игроков','вгаданих гравців','players guessed'],lbU_duel:['побед в дуэлях','перемог у дуелях','duels won'],lbU_cards:['разных карточек','різних карток','unique cards'],lbU_ach:['достижений','досягнень','achievements']});
+const LB={c:{},busy:{},open:(()=>{try{return JSON.parse(localStorage.getItem('gpLbOpen')||'{}')}catch(e){return{}}})()};
+const LB_SRV=['duel','cards','ach'];
+function lbLocal(g){try{const st=JSON.parse(localStorage.getItem('gpStats')||'{}').c||{},rec=k=>+localStorage.getItem('gpRec_'+k)||0;
+ if(['hl','odd','tbl','ana','q60','uq'].includes(g))return rec(g);if(g==='qdraft')return rec('draft');if(g==='drlc')return +localStorage.getItem('gpDraftBest')||0;
+ if(g==='pen')return +st.penW||0;if(g==='quiz')return +st.qzRight||0;
+ if(g==='guess'){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gpGuess_')){try{if(JSON.parse(localStorage.getItem(k)).done===1)n++}catch(e){}}}return n}}catch(e){}return 0}
+async function lbSync(g){if(!SB||!sbUser||LB_SRV.includes(g))return;const v=lbLocal(g),key='gpLbSent_'+sbUser.id+'_'+g;let sent=0;try{sent=+localStorage.getItem(key)||0}catch(e){}
+ if(v<=sent||LB.busy['s'+g])return;LB.busy['s'+g]=1;try{const{error}=await SB.rpc('gp_score_set',{p_game:g,p_v:v});if(!error){try{localStorage.setItem(key,String(v))}catch(e){}delete LB.c[g]}}catch(e){}LB.busy['s'+g]=0}
+function lbHtml(g){if(!SB)return `<p class="sub">${t('lbOnly')}</p>`;const c=LB.c[g];if(!c)return '<p class="sub">…</p>';const d=c.d||{};const top=d.top||[];
+ const md=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;
+ let h=top.length?`<ol class="lbol">${top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span></li>`).join('')}</ol>`:`<p class="sub">${t('lbEmpty')}</p>`;
+ if(d.me&&!top.some(r=>r.me))h+=`<p class="lbme">📍 ${t('lbMine')}: <b>#${d.me.rk}</b> · ${d.me.v}</p>`;
+ if(!sbUser)h+=`<p class="lbme">🔐 ${t('lbLogin')}</p>`;
+ if(d.n)h+=`<p class="note" style="margin:4px 0 0">${d.n} ${t('lbOf')}</p>`;return h}
+function lbBox(g){return `<details class="lbx" data-lb="${g}"${LB.open[g]!==false?' open':''}><summary>🏆 ${t('lbT')} <small>· ${t('lbU_'+g)}</small></summary><div class="lbl">${lbHtml(g)}</div></details>`}
+function lbPaint(g){document.querySelectorAll(`.lbx[data-lb="${g}"] .lbl`).forEach(x=>x.innerHTML=lbHtml(g))}
+async function lbFetch(g,force){if(!SB)return;const c=LB.c[g];if(!force&&c&&Date.now()-c.t<60000){lbPaint(g);return}if(LB.busy['f'+g])return;LB.busy['f'+g]=1;
+ try{await lbSync(g);const{data,error}=await SB.rpc('gp_lb',{p_game:g});if(!error)LB.c[g]={t:Date.now(),d:data||{}}}catch(e){}LB.busy['f'+g]=0;lbPaint(g)}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('.lbx'))return;const g=d.dataset.lb;LB.open[g]=d.open;try{localStorage.setItem('gpLbOpen',JSON.stringify(LB.open))}catch(x){}if(d.open)lbFetch(g)},true);
+const LBM={penm:'pen',pdm:'duel',gm:'guess',qzm:'quiz',drm:'drlc',achm:'ach'};
+function lbGame(el){const id=el.id;if(LBM[id])return LBM[id];
+ if(id==='fgm'){for(const[s,g]of[['[data-hl]','hl'],['[data-odd]','odd'],['[data-tbl]','tbl'],['[data-anf],[data-ana]','ana'],['[data-q6]','q60']])if(el.querySelector(s))return g;return null}
+ if(id==='pms'){if(el.querySelector('[data-dr]'))return 'qdraft';if(el.querySelector('[data-uq]'))return 'uq';return null}
+ if(id==='pkm'){const c=el.querySelector('[data-pktab="c"]');return c&&c.getAttribute('aria-selected')==='true'?'cards':null}return null}
+function lbAttach(el){const g=lbGame(el);if(!g)return;const box=el.querySelector('.abox');if(!box||box.querySelector('.lbx'))return;
+ const w=document.createElement('div');w.innerHTML=lbBox(g);const n=w.firstElementChild;const kids=[...box.children];const note=kids.reverse().find(c=>c.classList.contains('note'));
+ if(note)box.insertBefore(n,note);else box.appendChild(n);if(LB.open[g]!==false)lbFetch(g);else lbSync(g)}
+const lbInit=()=>{const ids=new Set([...Object.keys(LBM),'fgm','pms','pkm']);const watch=n=>{if(n.__lbo)return;n.__lbo=new MutationObserver(()=>lbAttach(n));n.__lbo.observe(n,{childList:true});lbAttach(n)};
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&ids.has(n.id))watch(n)}).observe(document.body,{childList:true});
+ ids.forEach(id=>{const n=document.getElementById(id);if(n)watch(n)})};
+if(document.body)lbInit();else document.addEventListener('DOMContentLoaded',lbInit);
 /* ===== Паки, колекція й маркет (Supabase RPC gp_*; монети лише ігрові, не купуються за гроші) ===== */
 Object.assign(T,{pkBtn:['Паки и маркет','Паки й маркет','Packs & market'],pkNew:['Новое: паки и маркет','Нове: паки й маркет карток','New: packs & card market'],pkNewD:['Открывай паки, собирай коллекцию, торгуй.','Відкривай паки з гравцями ЛЧ, збирай колекцію й торгуй з іншими.','Open packs of UCL players, collect and trade.'],pkT:['Паки игроков','Паки гравців','Player packs'],
 pkTabP:['Паки','Паки','Packs'],pkTabC:['Коллекция','Колекція','Collection'],pkTabM:['Маркет','Маркет','Market'],
@@ -2043,30 +2204,33 @@ document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-draft
  if(T.closest('[data-drrr]')&&drS.rr>0){drS.rr--;drSpin();return}if(T.closest('[data-drplay]')){drPlay();return}
  if(T.closest('[data-dragain]')){clearTimeout(drS.tm);drOpen();return}
  if(T.closest('[data-drshare]')&&drS.res){gpShare(`🎡 ${t('drT')}: ${drS.res.pts} ${t('drPts')} — GoalPulse`);return}},true);
-function penDraw(){let el=document.getElementById('penm');if(!pS){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='penm';document.body.appendChild(el)}
- const L=pS.last,c=pCount(),ZX=[80,150,220],ZY=[52,104];
- const dots=k=>{const a=pS.sc[k],n=Math.max(5,a.length+(k===1&&pS.sc[0].length>pS.sc[1].length?1:0));return Array.from({length:n},(_,i)=>`<i class="pd ${a[i]==='goal'?'g':a[i]?'x':''}"></i>`).join('')};
+function penField(L,youShoot){
+ const ZX=[80,150,220],ZY=[52,104];
  let bx=0,by=0,kx=0,ky=0,kr=0;if(L){const[bc,br]=pZ(L.ball),[dc,dr]=pZ(L.dive);bx=ZX[bc]-150;by=ZY[br]-178;if(L.res==='miss'){by=br===0?-178+8:by;bx=bc===1?0:bx+(bc===0?-62:62);if(bc===1)by=-178+6}
   if(L.res==='miss'&&L.pw>85){by=-178+2}
   if(L.res==='save'){bx=ZX[dc]-150+(dc===0?14:dc===2?-14:0);by=ZY[br]-178+6}kx=ZX[dc]-150;ky=(ZY[dr]-100)*.8;kr=dc===0?-62:dc===2?62:0;
   if(L.res==='goal'&&dc===bc){kx*=.5;ky*=.5;kr*=.75}
   if(L.res==='save'){bx=kx+(kr>0?3:kr<0?-3:0);by=100+ky-(kr?20:14)-178}}
+ return `<svg viewBox="0 0 300 200" aria-hidden="true"><defs><pattern id="pnet" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="rgba(255,255,255,.28)" stroke-width=".7"/></pattern></defs>
+ <rect x="0" y="130" width="300" height="70" fill="#2f8f4e"/><rect x="0" y="0" width="300" height="130" fill="#173d2a"/>
+ <rect x="40" y="24" width="220" height="106" fill="url(#pnet)"/><path d="M40 130V24H260V130" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M10 160H290" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><circle cx="150" cy="182" r="2.5" fill="#fff"/>
+ <g class="pkp"${L?` data-tf="translate(${kx}px,${ky}px) rotate(${kr}deg)"`:''}><g transform="translate(150 100)"><rect x="-9" y="-10" width="18" height="26" rx="5" fill="${youShoot?'#f2b632':'#e94f37'}"/><circle cy="-18" r="7" fill="#f1c9a5"/><rect x="-6" y="16" width="5" height="14" rx="2" fill="#222"/><rect x="1" y="16" width="5" height="14" rx="2" fill="#222"/><circle cx="-16" cy="-12" r="4.5" fill="#fff"/><circle cx="16" cy="-12" r="4.5" fill="#fff"/><path d="M-9-6L-16-12M9-6L16-12" stroke="${youShoot?'#f2b632':'#e94f37'}" stroke-width="5" stroke-linecap="round"/></g></g>
+ <g class="pball"${L?` data-tf="translate(${bx}px,${by}px)" data-dur="${Math.round(680-(L.pw==null?65:L.pw)*3.6)}" data-arc="${L.pw!=null&&L.pw<45?26:14}"`:''}><g transform="translate(150 178) scale(1.35)"><circle r="7" fill="#fff" stroke="#222" stroke-width="1"/><path d="M0-3.2L3 -1 2 2.6H-2L-3-1Z" fill="#222"/></g></g></svg>`}
+function penDraw(){let el=document.getElementById('penm');if(!pS){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='penm';document.body.appendChild(el)}
+ const L=pS.last,c=pCount();
+ const dots=k=>{const a=pS.sc[k],n=Math.max(5,a.length+(k===1&&pS.sc[0].length>pS.sc[1].length?1:0));return Array.from({length:n},(_,i)=>`<i class="pd ${a[i]==='goal'?'g':a[i]?'x':''}"></i>`).join('')};
  const youShoot=pS.turn===0,pwHint=L&&L.who===0&&L.pw!=null?(L.res==='miss'&&L.pw>85?' '+t('penTooHard'):L.res==='save'&&L.pw<45?' '+t('penTooSoft'):L.res==='goal'&&L.pw>=60&&L.pw<=85?' '+t('penPerfect'):''):'',msg=L?(L.res==='goal'?(L.who===0?t('penGoal'):t('penConc')):L.res==='save'?(L.who===0?t('penSaved'):t('penYouSave')):(L.who===0?t('penMiss'):t('penTheyMiss'))):(youShoot?t('penAimShoot'):t('penAimSave'));
  const good=L&&((L.who===0&&L.res==='goal')||(L.who===1&&L.res!=='goal'));
  const sd=c.a>5||c.b>5||(c.a===5&&c.b===5);
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('penT')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-penx aria-label="${t('aClose')}">✕</button>
- <h3 style="margin-top:0">🧤 ${t('penT')}</h3><p class="sub" style="margin:0 0 10px">${t('penRules')}</p>
+ <h3 style="margin-top:0">🧤 ${t('penT')}</h3><p class="sub" style="margin:0 0 10px">${t('penRules')}</p>${!pS.last&&!pS.over&&!pS.sc[0].length?`<button type="button" class="pdcta" data-pdu>⚔️ ${t('pdCta')}${PDN?` <b class="pdbadge">${PDN}</b>`:''}</button>`:''}
  <div class="psb"><div class="pt">${badge(pS.me)}<b>${esc(X(pS.me))}</b><span class="pds">${dots(0)}</span><span class="pg">${c.ga}</span></div><div class="pt">${badge(pS.opp)}<b>${esc(X(pS.opp))}</b><span class="pds">${dots(1)}</span><span class="pg">${c.gb}</span></div></div>
  ${sd&&!pS.over?`<p class="pnote">⚡ ${t('penSD')}</p>`:''}
  <div class="pmsg ${L?(good?'ok':'bad'):''}">${pS.over?(pS.over===1?'🏆 '+t('penWin'):'😔 '+t('penLose')):(L?'':(youShoot?'⚽ ':'🧤 '))+msg+pwHint}</div>
- <div class="pfield"><svg viewBox="0 0 300 200" aria-hidden="true"><defs><pattern id="pnet" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="rgba(255,255,255,.28)" stroke-width=".7"/></pattern></defs>
- <rect x="0" y="130" width="300" height="70" fill="#2f8f4e"/><rect x="0" y="0" width="300" height="130" fill="#173d2a"/>
- <rect x="40" y="24" width="220" height="106" fill="url(#pnet)"/><path d="M40 130V24H260V130" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M10 160H290" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><circle cx="150" cy="182" r="2.5" fill="#fff"/>
- <g class="pkp"${L?` data-tf="translate(${kx}px,${ky}px) rotate(${kr}deg)"`:''}><g transform="translate(150 100)"><rect x="-9" y="-10" width="18" height="26" rx="5" fill="${youShoot?'#f2b632':'#e94f37'}"/><circle cy="-18" r="7" fill="#f1c9a5"/><rect x="-6" y="16" width="5" height="14" rx="2" fill="#222"/><rect x="1" y="16" width="5" height="14" rx="2" fill="#222"/><circle cx="-16" cy="-12" r="4.5" fill="#fff"/><circle cx="16" cy="-12" r="4.5" fill="#fff"/><path d="M-9-6L-16-12M9-6L16-12" stroke="${youShoot?'#f2b632':'#e94f37'}" stroke-width="5" stroke-linecap="round"/></g></g>
- <g class="pball"${L?` data-tf="translate(${bx}px,${by}px)" data-dur="${Math.round(680-(L.pw==null?65:L.pw)*3.6)}" data-arc="${L.pw!=null&&L.pw<45?26:14}"`:''}><g transform="translate(150 178) scale(1.35)"><circle r="7" fill="#fff" stroke="#222" stroke-width="1"/><path d="M0-3.2L3 -1 2 2.6H-2L-3-1Z" fill="#222"/></g></g></svg>
+ <div class="pfield">${penField(L,youShoot)}
  ${!L&&!pS.over?`<div class="pzones">${[0,1,2,3,4,5].map(z=>`<button type="button" data-pz="${z}" aria-label="${t('penZ'+z)}"><span>${youShoot?'🎯':'🧤'}</span></button>`).join('')}</div>`:''}</div>
  ${!L&&!pS.over&&youShoot?`<div class="ppow"><div class="pprow"><b>💪 ${t('penPow')}</b><span id="ppnum">0%</span></div><div class="ppbar"><i class="ppsw"></i><i id="ppfill"></i></div><small>${t('penPowHint')}</small></div>`:''}${L&&L.who===0&&L.pw!=null?`<p class="pplast">💪 ${t('penPow')}: <b>${L.pw}%</b></p>`:''}
- <div class="row" style="justify-content:center;gap:10px;margin-top:12px">${pS.over?`<button type="button" class="btn" data-penagain>🔁 ${t('penAgain')}</button><button type="button" class="btn ghost" data-share="pen" data-pentxt="${esc(`🧤 GoalPulse — ${t('penT')}: ${X(pS.me)} ${c.ga}:${c.gb} ${X(pS.opp)}`)}">↗ ${t('penShare')}</button>`:L?`<button type="button" class="btn ghost sm" data-pennext>${t('penNext')} ▶</button>`:''}</div>
+ <div class="row" style="justify-content:center;gap:10px;margin-top:12px">${pS.over?`<button type="button" class="btn" data-penagain>🔁 ${t('penAgain')}</button><button type="button" class="btn" data-pdu>⚔️ ${t('pdBtn')}</button><button type="button" class="btn ghost" data-share="pen" data-pentxt="${esc(`🧤 GoalPulse — ${t('penT')}: ${X(pS.me)} ${c.ga}:${c.gb} ${X(pS.opp)}`)}">↗ ${t('penShare')}</button>`:L?`<button type="button" class="btn ghost sm" data-pennext>${t('penNext')} ▶</button>`:''}</div>
  <p class="note" style="text-align:center;margin:10px 0 0">${t('penStat').replace('{w}',cnt('penW')).replace('{p}',cnt('pen')).replace('{s}',cnt('penSave'))}</p></div></div>`;gvAnim(el);if(!pS.last&&pS.turn===0&&!pS.over)requestAnimationFrame(pPowLoop)}
 document.addEventListener('click',e=>{const T=e.target;if(T.closest('[data-pen]')){penOpen();return}if(!pS)return;
  if(T.closest('[data-penx]')||T.classList.contains('amod')&&T.closest('#penm')){clearTimeout(pS.tm);pS=null;penDraw();achCheck();return}
