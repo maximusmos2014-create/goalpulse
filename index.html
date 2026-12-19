@@ -427,6 +427,7 @@ table tbody tr{transition:background-color .2s}
 .lbol{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto}.lbol li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:14px}
 .lbol li:nth-child(odd){background:rgba(127,127,127,.08)}.lbol li.me{background:rgba(33,163,91,.2);font-weight:700}
 .lbr{min-width:30px;text-align:center}.lbol b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.lbv{font-weight:800;font-variant-numeric:tabular-nums}
+.lbch{border:0;background:transparent;cursor:pointer;font-size:15px;padding:2px 4px;border-radius:6px}.lbch:hover{background:rgba(127,127,127,.15)}
 .lbme{margin:6px 0 0;font-size:13px}
 .pdcta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(90deg,#a50044,#004d98);color:#fff;font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
 .pdbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e94f37;color:#fff;font-size:11px;font-weight:800;margin-left:4px}.pdbadge[hidden]{display:none}
@@ -1908,13 +1909,19 @@ Object.assign(T,{pdBtn:['Вызов другу','Виклик другу','Chall
  pdOnly:['Дуэли работают на goalpulse.com.ua после входа','Дуелі працюють на goalpulse.com.ua після входу','Duels work on goalpulse.com.ua after signing in'],pdLogin:['Войди, чтобы бросать вызовы','Увійди, щоб кидати виклики','Sign in to challenge players'],
  pdErr_many:['Слишком много открытых вызовов','Забагато відкритих викликів — дочекайся відповідей','Too many open challenges'],pdErr_limit:['Лимит вызовов на сегодня','Ліміт викликів на сьогодні','Daily challenge limit'],
  pdErr_user:['Игрок не найден','Гравця не знайдено','Player not found'],pdErr_over:['Дуэль уже закончена','Дуель уже завершена','Duel is over'],pdErr_expired:['Вызов истёк (3 дня)','Виклик минув (3 дні)','Challenge expired (3 days)'],
- pdErr_auth:['Нужно войти','Потрібно увійти','Sign in first'],pdErr_duel:['Дуэль не найдена','Дуель не знайдено','Duel not found'],pdErr_none:['Пока некого вызвать — позови друзей на сайт','Поки нікого викликати — поклич друзів на сайт','No one to challenge yet, invite friends'],pdErr_x:['Ошибка, попробуй ещё раз','Помилка, спробуй ще раз','Error, try again']});
+ pdErr_auth:['Нужно войти','Потрібно увійти','Sign in first'],pdErr_duel:['Дуэль не найдена','Дуель не знайдено','Duel not found'],pdToastIn:['{n} бросил тебе вызов в пенальти!','{n} кинув тобі виклик у пенальті!','{n} challenged you to penalties!'],pdToastRes:['{n} ответил на твой вызов — смотри результат','{n} відповів на твій виклик — дивись результат','{n} answered your challenge, see the result'],pdErr_none:['Пока некого вызвать — позови друзей на сайт','Поки нікого викликати — поклич друзів на сайт','No one to challenge yet, invite friends'],pdErr_x:['Ошибка, попробуй ещё раз','Помилка, спробуй ще раз','Error, try again']});
 let PD=null,PDN=0,PDtm=null,pdPw0=performance.now(),pdTq=null;
 const pdPow=()=>{const ph=((performance.now()-pdPw0)/1300)%2;return Math.round((ph<1?ph:2-ph)*100)};
 async function pdRpc(fn,args){if(!SB||!sbUser)throw new Error('auth');const{data,error}=await SB.rpc(fn,args||{});if(error){const m=(error.message||'').match(/many|limit|user|over|expired|auth|duel|picks/);throw new Error(m?m[0]:'x')}return data}
 function pdToast(k){if(!PD)return;PD.msg=T['pdErr_'+k]?t('pdErr_'+k):t('pdErr_x');PD.mok=false;pdDraw();clearTimeout(PD.mt);PD.mt=setTimeout(()=>{if(PD){PD.msg='';pdDraw()}},3000)}
 function pdCountN(L){return(L||[]).filter(d=>(!d.mine&&(d.status==='open'||d.status==='playing'))||(d.mine&&d.status==='done'&&!d.seen)).length}
-async function pdPoll(){if(!SB||!sbUser)return;try{const L=await pdRpc('gp_pen_list');PDN=pdCountN(L);if(PD&&PD.v==='list'){PD.list=L;pdDraw()}pdBadge()}catch(e){}}
+async function pdPoll(){if(!SB||!sbUser)return;try{const L=await pdRpc('gp_pen_list');PDN=pdCountN(L);pdNotify(L);if(PD&&PD.v==='list'){PD.list=L;pdDraw()}pdBadge()}catch(e){}}
+function pdNotify(L){const k='gpPdSeen_'+sbUser.id;let seen=null;try{seen=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+ const inc=(L||[]).filter(d=>!d.mine&&d.status==='open'),res=(L||[]).filter(d=>d.mine&&d.status==='done'&&!d.seen),ids=inc.map(d=>'i'+d.id).concat(res.map(d=>'r'+d.id));
+ if(seen){const ni=inc.filter(d=>!seen.includes('i'+d.id)),nr=res.filter(d=>!seen.includes('r'+d.id));
+  if(ni.length)toast('⚔️ '+t('pdToastIn').replace('{n}',esc(ni[0].other))+(ni.length>1?` (+${ni.length-1})`:''));
+  else if(nr.length)toast((nr[0].won?'🏆 ':nr[0].draw?'🤝 ':'⚽ ')+t('pdToastRes').replace('{n}',esc(nr[0].other)))}
+ try{localStorage.setItem(k,JSON.stringify(ids.slice(-80)))}catch(e){}}
 function pdBadge(){document.querySelectorAll('[data-pdu] .pdbadge').forEach(b=>{b.textContent=PDN;b.hidden=!PDN})}
 async function pdOpen(){PD={v:'list',list:null,q:'',res:[],to:null,pk:{s:[],p:[],d:[]},msg:'',busy:false};pdDraw();if(SB&&sbUser){try{PD.list=await pdRpc('gp_pen_list');PDN=pdCountN(PD.list);pdBadge()}catch(e){pdToast(e.message)}pdDraw()}}
 function pdClose(){clearTimeout(pdTq);if(PD)clearTimeout(PD.mt);PD=null;pdDraw()}
@@ -1979,7 +1986,8 @@ async function pdTurn(shot,pow){if(!PD||PD.busy)return;PD.busy=true;pdDraw();
  catch(e){PD.busy=false;pdToast(e.message)}}
 let pdQt=null;
 document.addEventListener('input',e=>{if(!PD||e.target.id!=='pdq')return;const q=e.target.value;PD.q=q;clearTimeout(pdQt);pdQt=setTimeout(async()=>{if(q.trim().length<2){PD.res=[];PD.focus=true;pdDraw();return}try{PD.res=await pdRpc('gp_find_user',{q})}catch(err){PD.res=[]}PD.focus=true;pdDraw()},300)});
-document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[data-pdu]')){if(typeof pS!=='undefined'&&pS){clearTimeout(pS.tm);pS=null;penDraw()}pdOpen();return}
+document.addEventListener('click',async e=>{const T0=e.target;const ch=T0.closest('[data-pdch]');if(ch){e.stopPropagation();if(typeof pS!=='undefined'&&pS){clearTimeout(pS.tm);pS=null;penDraw()}pdOpen();PD.v='new';PD.to={id:ch.dataset.pdch,nick:ch.dataset.pdnick};PD.pk={s:[],p:[],d:[]};pdPw0=performance.now();pdDraw();return}
+ if(T0.closest('[data-pdu]')){if(typeof pS!=='undefined'&&pS){clearTimeout(pS.tm);pS=null;penDraw()}pdOpen();return}
  if(!PD)return;
  if(T0.closest('[data-pdx]')||(T0.classList.contains('amod')&&T0.closest('#pdm'))){pdClose();return}
  if(T0.closest('[data-pdback]')){clearTimeout(pdTq);PD.v='list';PD.to=null;PD.L=null;PD.end=null;pdDraw();pdPoll();return}
@@ -2013,7 +2021,7 @@ const LH={k:'duel',d:null,t:0,busy:0};
 const LH_GO={duel:'data-pdu',pen:'data-pen',quiz:'data-quiz',guess:'data-game',q60:'data-fgo="q60"',cards:'data-packs'};
 function lhInner(){const k=LH.k,D=LH.d&&LH.d[k];const md=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;
  const chips=Object.keys(LH_GO).map(g=>`<button type="button" class="lhc" data-lhk="${g}" aria-pressed="${g===k}">${t('lhG_'+g)}</button>`).join('');
- const list=!LH.d?'<p class="sub">…</p>':D&&D.top&&D.top.length?`<ol class="lbol">${D.top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span></li>`).join('')}</ol>${D.me&&!D.top.some(r=>r.me)?`<p class="lbme">📍 ${t('lbMine')}: <b>#${D.me.rk}</b> · ${D.me.v}</p>`:''}`:`<p class="sub">${t('lbEmpty')}</p>`;
+ const list=!LH.d?'<p class="sub">…</p>':D&&D.top&&D.top.length?`<ol class="lbol">${D.top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span>${r.id?`<button type="button" class="lbch" data-pdch="${esc(r.id)}" data-pdnick="${esc(r.nick)}" title="${t('pdNew')}" aria-label="${t('pdNew')}: ${esc(r.nick)}">⚔️</button>`:''}</li>`).join('')}</ol>${D.me&&!D.top.some(r=>r.me)?`<p class="lbme">📍 ${t('lbMine')}: <b>#${D.me.rk}</b> · ${D.me.v}</p>`:''}`:`<p class="sub">${t('lbEmpty')}</p>`;
  return `<h3>🏆 ${t('lhT')}</h3><p class="sub" style="margin:0 0 8px">${t('lhSub')}</p><div class="lhcs">${chips}</div><p class="note" style="margin:6px 0 2px">${t('lbU_'+k)}</p>${list}<button type="button" class="btn sm" style="margin-top:8px" ${LH_GO[k]}>▶ ${t('lhGo')}</button>`}
 function lhCard(){if(!SB||!gpNew())return '';if(Date.now()-LH.t>90000)setTimeout(lhFetch,0);return `<div class="card fgc lbhome" data-lbhome>${lhInner()}</div>`}
 async function lhFetch(){if(!SB||LH.busy)return;LH.busy=1;LH.t=Date.now();try{const{data,error}=await SB.rpc('gp_lb_home');if(!error&&data)LH.d=data}catch(e){}LH.busy=0;lhPaint()}
@@ -2029,7 +2037,7 @@ async function lbSync(g){if(!SB||!sbUser||LB_SRV.includes(g))return;const v=lbLo
  if(v<=sent||LB.busy['s'+g])return;LB.busy['s'+g]=1;try{const{error}=await SB.rpc('gp_score_set',{p_game:g,p_v:v});if(!error){try{localStorage.setItem(key,String(v))}catch(e){}delete LB.c[g]}}catch(e){}LB.busy['s'+g]=0}
 function lbHtml(g){if(!SB)return `<p class="sub">${t('lbOnly')}</p>`;const c=LB.c[g];if(!c)return '<p class="sub">…</p>';const d=c.d||{};const top=d.top||[];
  const md=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;
- let h=top.length?`<ol class="lbol">${top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span></li>`).join('')}</ol>`:`<p class="sub">${t('lbEmpty')}</p>`;
+ let h=top.length?`<ol class="lbol">${top.map(r=>`<li class="${r.me?'me':''}"><span class="lbr">${md(r.rk)}</span><b>${esc(r.nick)}</b><span class="lbv">${r.v}</span>${r.id?`<button type="button" class="lbch" data-pdch="${esc(r.id)}" data-pdnick="${esc(r.nick)}" title="${t('pdNew')}" aria-label="${t('pdNew')}: ${esc(r.nick)}">⚔️</button>`:''}</li>`).join('')}</ol>`:`<p class="sub">${t('lbEmpty')}</p>`;
  if(d.me&&!top.some(r=>r.me))h+=`<p class="lbme">📍 ${t('lbMine')}: <b>#${d.me.rk}</b> · ${d.me.v}</p>`;
  if(!sbUser)h+=`<p class="lbme">🔐 ${t('lbLogin')}</p>`;
  if(d.n)h+=`<p class="note" style="margin:4px 0 0">${d.n} ${t('lbOf')}</p>`;return h}
