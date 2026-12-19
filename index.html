@@ -479,6 +479,7 @@ button.prav{border:0;cursor:pointer;color:#fff}
 .brmode{width:min(250px,80%);background:rgba(255,255,255,.92)!important;color:#111!important;padding:10px!important}.brmode span{font-size:28px!important}
 .jgctl button[data-rnk=j]{background:linear-gradient(180deg,#e8a500,#b07c00);box-shadow:0 3px 0 #7a5600}
 .duhub{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duhub .olmode:first-child{grid-column:1/-1;background:linear-gradient(120deg,rgba(232,165,0,.25),rgba(233,79,55,.18))}
+.duinfo{margin-top:12px}.duwl{margin:0 0 6px;font-size:14px}.duwl .ok{color:#21a35b}.duwl .bad{color:#e94f37}.duh b{font-size:14px}
 .duob{background:linear-gradient(180deg,#7c3aed,#5b21b6)!important;color:#fff!important;border:0!important}
 #duhud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10040;width:min(380px,calc(100% - 16px));pointer-events:none}#duhud>*{pointer-events:auto}
 .dubar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(17,24,39,.94);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif}
@@ -2066,7 +2067,7 @@ Object.assign(T,{fkBtn:['Штрафной','Штрафний','Free kick'],fkT:[
  fkShot:['Удар','Удар','Shot'],fkEnd:['Итог: {g} из 10','Підсумок: {g} з 10','Result: {g} of 10'],fkRec:['Рекорд','Рекорд','Best'],fkAgain:['Ещё раз','Ще раз','Play again'],fkNext:['Следующий удар','Наступний удар','Next shot'],lbU_fk:['голов из 10','голів з 10','goals of 10'],dt_jug15:['Набей мяч 15 раз подряд','Набий м’яч 15 разів поспіль','Keep the ball up 15 times'],dt_live:['Сыграй онлайн-пенальти','Зіграй онлайн-пенальті','Play online penalties'],dt_bar:['Сыграй «Попади в перекладину»','Зіграй «Поціль у перекладину»','Play the crossbar challenge'],dt_barHit:['Попади в перекладину 2 раза','Влуч у перекладину 2 рази','Hit the crossbar twice'],dt_fk:['Пробей серию штрафных','Пробий серію штрафних','Take a free kick series']});
 let FK=null,fkPw0=performance.now(),fkRaf=0;
 const fkPow=()=>{const ph=((performance.now()-fkPw0)/1200)%2;return Math.round((ph<1?ph:2-ph)*100)};
-function fkNew(){const side=gpR()<.5?-1:1;return{wx:150+side*(18+gpR()*22)-30,ww:62,kx:150-side*(6+gpR()*10),res:null,path:null}}
+function fkNew(n){const r=typeof DU!=='undefined'&&DU&&DU.game==='fk'?gpSeed(DU.seed+(n||0)*7919+1):gpR;const side=r()<.5?-1:1;return{wx:150+side*(18+r()*22)-30,ww:62,kx:150-side*(6+r()*10),res:null,path:null}}
 function fkOpen(){FK={n:0,g:0,curl:0,cur:fkNew(),busy:false,over:false};fkPw0=performance.now();fkDraw()}
 function fkRecGet(){try{return +localStorage.getItem('gpRec_fk')||0}catch(e){return 0}}
 function fkShoot(ax,ay){if(!FK||FK.busy||FK.over)return;if(typeof DU!=='undefined'&&DU&&DU.game==='fk'&&!DU.started)return;const p=fkPow(),C=FK.cur,curl=FK.curl;FK.busy=true;
@@ -2117,7 +2118,7 @@ document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-fk]
  if(T0.closest('[data-fkx]')||(T0.classList.contains('amod')&&T0.closest('#fkm'))){FK=null;fkDraw();return}
  const h=T0.closest('[data-fkhit]');if(h){const r=h.getBoundingClientRect(),ax=(e.clientX-r.left)/r.width*300,ay=(e.clientY-r.top)/r.height*200;FK.hist=FK.hist||[];const n=FK.n;fkShoot(ax,Math.min(ay,128));setTimeout(()=>{if(FK&&FK.hist)FK.hist[n]=FK.cur.res},0);return}
  const c=T0.closest('[data-fkc]');if(c){FK.curl=+c.dataset.fkc;fkDraw();return}
- if(T0.closest('[data-fknext]')){FK.cur=fkNew();fkPw0=performance.now();fkDraw();return}
+ if(T0.closest('[data-fknext]')){FK.cur=fkNew(FK.n);fkPw0=performance.now();fkDraw();return}
  if(T0.closest('[data-fkagain]')){fkOpen();return}
  const sh=T0.closest('[data-pentxt]');if(sh&&FK.over){e.stopPropagation();gpShare(sh.dataset.pentxt)}},true);
 document.addEventListener('keydown',e=>{if(FK&&e.key==='Escape'){FK=null;fkDraw()}});
@@ -2528,23 +2529,27 @@ document.addEventListener('keydown',e=>{if(!RN)return;if(e.key==='Escape'){RN=nu
 /* ⚔️ Онлайн-дуелі в міні-іграх: однаковий seed, рахунок наживо */
 Object.assign(T,{duBtn:['Онлайн-дуэль','Онлайн-дуель','Online duel'],duSub:['Играете одновременно — одинаковые удары, ветер и соперники. У кого больше очков — тот победил (+20 🪙).','Граєте одночасно — однакові удари, вітер і суперники. У кого більше очок — той переміг (+20 🪙).','You both play at once with identical shots, wind and defenders. Higher score wins (+20 🪙).'],
  duSoon:['Старт через','Старт за','Starting in'],duWait:['Ты закончил. Ждём {n}…','Ти закінчив. Чекаємо {n}…','You are done. Waiting for {n}…'],duWin:['Победа в дуэли!','Перемога в дуелі!','Duel won!'],duLose:['Дуэль проиграна','Дуель програна','Duel lost'],duDraw:['Ничья','Нічия','Draw'],
- duPlay:['играет','грає','playing'],duFin:['закончил','закінчив','finished'],duToast:['{n} зовёт на дуэль: {g}','{n} кличе на дуель: {g}','{n} challenges you: {g}'],duAgain:['Ещё дуэль','Ще дуель','Duel again'],duYou:['Ты','Ти','You'],duOff:['не в сети','не в мережі','offline'],duHubT:['Онлайн-игры','Онлайн-ігри','Online games']});
+ duPlay:['играет','грає','playing'],duFin:['закончил','закінчив','finished'],duToast:['{n} зовёт на дуэль: {g}','{n} кличе на дуель: {g}','{n} challenges you: {g}'],duAgain:['Ещё дуэль','Ще дуель','Duel again'],duYou:['Ты','Ти','You'],duOff:['не в сети','не в мережі','offline'],duHubT:['Онлайн-игры','Онлайн-ігри','Online games'],duMine:['Мои дуэли','Мої дуелі','My duels'],duW:['побед','перемог','wins'],duL:['поражений','поразок','losses'],duD:['ничьих','нічиїх','draws'],duHist:['Последние дуэли','Останні дуелі','Recent duels'],duNoHist:['Ещё нет дуэлей — выбери игру выше!','Ще немає дуелей — обери гру вище!','No duels yet, pick a game above!'],duTop:['Топ-10 по победам в дуэлях','Топ-10 за перемогами в дуелях','Top 10 by duel wins']});
 const DU_G={jug:['🤹','jgT'],bar:['🥅','brT'],gk:['🧤','gkT'],run:['🏃','rnT'],fk:['🌀','fkT']};
 let DU=null,DUL=null,duTm=null;
 function gpSeed(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t2=Math.imul(a^a>>>15,1|a);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296}}
 function duBtnH(g){return typeof SB!=='undefined'&&SB&&!DU?`<button type="button" class="btn duob" data-duo="${g}">⚔️ ${t('duBtn')}</button>`:''}
 async function duRpc(fn,a){const{data,error}=await SB.rpc(fn,a||{});if(error)throw new Error(error.message);return data}
-function duHub(){DUL={game:null,v:'hub'};duLDraw()}
+function duHub(){DUL={game:null,v:'hub',hub:null};duLDraw();if(typeof SB!=='undefined'&&SB&&sbUser)duRpc('gp_duo_hub').then(d=>{if(DUL&&DUL.v==='hub'){DUL.hub=d;duLDraw()}}).catch(()=>{})}
 function duOpen(g){if(!DU_G[g])return;DUL={game:g,v:'lobby',q:'',pl:null};duLDraw()}
 function duLClose(){if(DUL&&DUL.rid&&['search','wait'].includes(DUL.v))duRpc('gp_duo_cancel',{rid:DUL.rid}).catch(()=>{});clearTimeout(DUL&&DUL.tm);DUL=null;duLDraw()}
 function duLDraw(){let el=document.getElementById('dum');if(!DUL){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='dum';document.body.appendChild(el)}
  const g=DU_G[DUL.game]||['⚔️','duHubT'];let body='';
  if(!SB)body=`<p class="pkinfo">${t('pdOnly')}</p>`;else if(!sbUser)body=`<p class="pkinfo">${t('olLogin')}</p><button type="button" class="btn" data-auth="in">${t('aBtn')}</button>`;
- else if(DUL.v==='hub')body=`<div class="duhub"><button type="button" class="olmode" data-olive><span>⚡</span><b>${t('olT')}</b></button>${Object.entries(DU_G).map(([k,v])=>`<button type="button" class="olmode" data-duo="${k}"><span>${v[0]}</span><b>${t(v[1])}</b></button>`).join('')}</div>`;
+ else if(DUL.v==='hub')body=`<div class="duhub"><button type="button" class="olmode" data-olive><span>⚡</span><b>${t('olT')}</b></button>${Object.entries(DU_G).map(([k,v])=>`<button type="button" class="olmode" data-duo="${k}"><span>${v[0]}</span><b>${t(v[1])}</b></button>`).join('')}</div>${duHubInfo()}`;
  else if(DUL.v==='lobby')body=`<div class="olmodes"><button type="button" class="olmode" data-dufind><span>🎲</span><b>${t('olRand')}</b><small>${t('olRandS')}</small></button><button type="button" class="olmode" data-dupick><span>🎯</span><b>${t('olPick')}</b><small>${t('olPickS')}</small></button></div>`;
  else if(DUL.v==='pick')body=`<button type="button" class="btn ghost sm" data-duback>← ${t('olBack')}</button><input id="duq" class="pkq" type="search" autocomplete="off" maxlength="30" placeholder="🔎 ${t('olQ')}" value="${esc(DUL.q||'')}" style="width:100%;margin:10px 0 4px"><div id="dulist">${duPlList()}</div>`;
  else{const sec=Math.floor((Date.now()-DUL.t0)/1000);body=`<div class="olspin">⚽</div><p class="pmsg">${DUL.v==='wait'?t('olWaitF').replace('{n}',esc(DUL.nick||'')):t('olSearch')} <b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b></p>${DUL.v==='search'&&sec>15?`<p class="sub" style="text-align:center">${t('olNoOne')}</p>`:''}<div class="row" style="justify-content:center"><button type="button" class="btn ghost" data-ducancel>${t('olCancel')}</button></div>`}
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('duBtn')}"><div class="abox mcbox penbox"><button type="button" class="ax" data-dux aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">⚔️ ${DUL.v==='hub'?t('duHubT'):t('duBtn')+' · '+g[0]+' '+t(g[1])}</h3><p class="sub" style="margin:0 0 10px">${t('duSub')}</p>${DUL.msg?`<p class="pkmsg">${esc(DUL.msg)}</p>`:''}${body}</div></div>`}
+function duHubInfo(){const H=DUL&&DUL.hub;if(!H)return '';const m=H.mine||{w:0,l:0,d:0};
+ return `<div class="duinfo"><p class="duwl">🏅 ${t('duMine')}: <b class="ok">${m.w}</b> ${t('duW')} · <b class="bad">${m.l}</b> ${t('duL')} · ${m.d} ${t('duD')}</p>
+ ${H.hist&&H.hist.length?`<h4 class="pdh">📜 ${t('duHist')}</h4>${H.hist.map(x=>`<div class="pdrow duh"><div><b>${(DU_G[x.game]||['⚔️'])[0]} ${x.r==='w'?'✅':x.r==='l'?'❌':'🤝'} ${x.me}:${x.op}</b> <span class="sub">vs ${esc(x.opp||'?')}</span></div><div class="pdact">${x.oid&&DU_G[x.game]?`<button type="button" class="btn ghost sm" data-durem="${x.game}|${esc(x.oid)}|${esc(x.opp||'')}">🔁 ${t('olAgain')}</button>`:''}</div></div>`).join('')}`:`<p class="sub">${t('duNoHist')}</p>`}
+ ${H.top&&H.top.length?`<details class="olrtop"><summary>🏆 ${t('duTop')}</summary>${H.top.map((p,i)=>`<div class="olrrow${p.me?' me':''}"><span>${i+1}</span><b>${esc(p.nick)}</b><small></small><span>${p.w} ${t('duW')}</span></div>`).join('')}</details>`:''}</div>`}
 function duPlList(){const P=DUL&&DUL.pl;if(!P)return `<p class="sub">${t('olLoading')}</p>`;if(!P.length)return `<p class="sub">${t('olNobody')}</p>`;
  return P.map(p=>`<div class="pdrow"><div><b>${p.fr?'⭐':'👤'} ${esc(p.nick)}</b><br>${typeof olAgo==='function'?olAgo(p):''}</div><div class="pdact"><button type="button" class="btn ${p.on&&!p.busy?'':'ghost '}sm" data-duinv="${esc(p.id)}" data-dunick="${esc(p.nick)}">⚔️ ${t('olCall')}</button></div></div>`).join('')}
 async function duPlLoad(){if(!DUL)return;const my=DUL.plN=(DUL.plN||0)+1;try{const d=await duRpc('gp_live_players',{p_q:DUL.q||null});if(DUL&&DUL.plN===my)DUL.pl=d||[]}catch(e){if(DUL)DUL.pl=[]}const l=document.getElementById('dulist');if(l&&DUL&&DUL.v==='pick')l.innerHTML=duPlList()}
@@ -2566,7 +2571,7 @@ async function duTick(){clearTimeout(duTm);if(!DU)return;const D=DU;
  duHud();if(DU===D&&!D.fin)duTm=setTimeout(duTick,D.started?800:250)}
 function duHud(){let el=document.getElementById('duhud');if(!DU){if(el)el.remove();const c=document.getElementById('ducd');if(c)c.remove();return}if(!el){el=document.createElement('div');el.id='duhud';document.body.appendChild(el)}
  const D=DU,st=D.st||{},g=DU_G[D.game],cd=Math.ceil((D.start-Date.now())/1000),lead=D.me>D.op?'me':D.op>D.me?'op':'';
- let res='';if(D.fin)res=`<div class="dures ${st.won?'ok':st.draw?'':'bad'}">${st.won?'🏆 '+t('duWin')+(st.rewarded?' · +20 🪙':''):st.draw?'🤝 '+t('duDraw'):'😔 '+t('duLose')}</div><div class="duact"><button type="button" class="btn sm" data-duo="${D.game}">⚔️ ${t('duAgain')}</button><button type="button" class="btn ghost sm" data-duclose>✕</button></div>`;
+ let res='';if(D.fin)res=`<div class="dures ${st.won?'ok':st.draw?'':'bad'}">${st.won?'🏆 '+t('duWin')+(st.rewarded?' · +20 🪙':''):st.draw?'🤝 '+t('duDraw'):'😔 '+t('duLose')}</div><div class="duact">${D.oid?`<button type="button" class="btn sm" data-durem="${D.game}|${esc(D.oid)}|${esc(D.opp||'')}">🔁 ${t('olAgain')}</button>`:''}<button type="button" class="btn ghost sm" data-duo="${D.game}">⚔️ ${t('duAgain')}</button><button type="button" class="btn ghost sm" data-duclose>✕</button></div>`;
  else if(D.meDone)res=`<div class="duwait">⏳ ${t('duWait').replace('{n}',esc(D.opp||''))}</div>`;
  el.innerHTML=`<div class="dubar"><span class="dug">⚔️ ${g[0]}</span><span class="dus ${lead==='me'?'lead':''}"><small>${t('duYou')}</small><b>${D.me}</b></span><span class="duv">:</span><span class="dus ${lead==='op'?'lead':''}"><b>${D.op}</b><small>${esc(D.opp||'')} · ${D.opDone?t('duFin'):st.oppOnline===false?t('duOff'):t('duPlay')}</small></span>${!D.fin&&D.started&&st.left!=null?`<span class="dut">⏱ ${Math.floor(st.left/60)}:${String(st.left%60).padStart(2,'0')}</span>`:''}</div>${res}`;
  let cdE=document.getElementById('ducd');if(!D.started){if(!cdE){cdE=document.createElement('div');cdE.id='ducd';cdE.className='ducd';document.body.appendChild(cdE)}cdE.innerHTML=`<span>${t('duSoon')}</span><b>${Math.max(1,cd)}</b>`}else if(cdE)cdE.remove();
@@ -2574,6 +2579,7 @@ function duHud(){let el=document.getElementById('duhud');if(!DU){if(el)el.remove
 document.addEventListener('click',async e=>{const T0=e.target;if(T0.closest('[data-duhub]')){duHub();return}if(DUL&&DUL.v==='hub'&&T0.closest('[data-olive]')){DUL=null;duLDraw();return}const ob=T0.closest('[data-duo]');if(ob){e.stopPropagation();if(DU&&DU.fin){DU=null;duHud()}if(DU)return;duOpen(ob.dataset.duo);return}
  if(T0.closest('[data-duclose]')){DU=null;gpRng=null;duHud();return}
  const ac=T0.closest('[data-duacc]');if(ac){e.stopPropagation();if(DU&&!DU.fin)return;DU=null;duHud();try{await duRpc('gp_duo_accept',{rid:+ac.dataset.duacc});const st=await duRpc('gp_duo_state',{rid:+ac.dataset.duacc});duBegin(st.game,st)}catch(x){toast('⚠️ '+t('pdErr_x'))}return}
+ const rm=T0.closest('[data-durem]');if(rm){e.stopPropagation();const[g,oid,nick]=rm.dataset.durem.split('|');if(DU&&!DU.fin)return;DU=null;gpRng=null;duHud();DUL={game:g,v:'wait',nick,t0:Date.now()};duLDraw();try{DUL.rid=await duRpc('gp_duo_invite',{p_game:g,p_uid:oid});duLPoll()}catch(x){if(DUL){DUL.v='lobby';DUL.msg=t('pdErr_x');duLDraw()}}return}
  if(!DUL)return;
  if(T0.closest('[data-dux]')||(T0.classList.contains('amod')&&T0.closest('#dum'))){duLClose();return}
  if(T0.closest('[data-dufind]')){try{DUL.rid=await duRpc('gp_duo_find',{p_game:DUL.game});DUL.v='search';DUL.t0=Date.now();duLDraw();duLPoll()}catch(x){DUL.msg=t('pdErr_x');duLDraw()}return}
