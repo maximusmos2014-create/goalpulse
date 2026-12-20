@@ -495,6 +495,7 @@ button.prav{border:0;cursor:pointer;color:#fff}
 .p3msg{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:14px;max-width:92%;font-size:14px!important;text-align:center;padding:8px 16px;border-radius:18px;background:rgba(0,0,0,.6);color:#fff;font:900 15px Inter,system-ui,sans-serif;pointer-events:none;z-index:2}.p3rp{position:absolute;right:10px;bottom:58px;z-index:3;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.92);color:#111;font:900 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}.p3diff{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.p3diff small{width:100%;font-size:12px;opacity:.8}.p3diff button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer}.p3diff button.on{background:#ffd84d;color:#111;border-color:#ffd84d}
 .p3dsc{font-size:13px;color:#ffd84d}.p3msg:empty{display:none}.p3msg.ok{background:#15803d}.p3msg.bad{background:#b91c1c}
 .p3ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}.p3card{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border-radius:18px;background:rgba(10,16,32,.82);color:#fff;text-align:center}.p3card p{margin:0;font-weight:800}.p3big{font-size:44px;font-weight:900;line-height:1}.p3ov:empty{display:none}
+.tzb{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:999px;padding:5px 10px;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;margin-right:6px;white-space:nowrap}.tzo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:0 0 8px;border-radius:12px;border:2px solid var(--line,#0002);background:var(--card,#fff);color:inherit;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.tzo small{font-weight:500;color:var(--mute)}.tzo.on{border-color:#21a35b;background:rgba(33,163,91,.08)}.tzsel{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}.tzsel select{padding:8px;border-radius:10px;font:inherit}
 .duob{background:linear-gradient(180deg,#7c3aed,#5b21b6)!important;color:#fff!important;border:0!important}
 #duhud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10040;width:min(380px,calc(100% - 16px));pointer-events:none}#duhud>*{pointer-events:auto}
 .dubar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(17,24,39,.94);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif}
@@ -1123,7 +1124,7 @@ function badge(t){
  const tx=ini(t),fs=tx.length>2?8.5:tx.length>1?10.5:13;
  return `<svg class="bdg" viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shapes[sh]}"/></clipPath><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g clip-path="url(#${id})">${P[pt]}<rect width="40" height="48" fill="url(#g${id})"/></g><path d="${shapes[sh]}" fill="none" stroke="${b}" stroke-width="3.2" opacity=".9"/><path d="${shapes[sh]}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><circle cx="20" cy="22" r="9.5" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/><text x="20" y="22" dy=".36em" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="700" font-size="${fs}" fill="#111">${esc(tx)}</text></svg>`}
 
-const matches=g=>g.map(([h,list])=>`<div class="card" style="margin-bottom:14px"><h3>${esc(L(h))}</h3>${list.map(([tm,m,n])=>`<div class="m"><time>${esc(L(tm))}</time><span>${typeof m==='object'?esc(L(m)):hl(m)}${n?`<em>${esc(L(n))}</em>`:''}</span></div>`).join('')}</div>`).join('');
+const matches=g=>g.map(([h,list])=>`<div class="card" style="margin-bottom:14px"><h3>${esc(L(h))}</h3>${list.map(([tm,m,n])=>`<div class="m"><time>${esc(tzStr(L(tm)))}</time><span>${typeof m==='object'?esc(L(m)):hl(m)}${n?`<em>${esc(L(n))}</em>`:''}</span></div>`).join('')}</div>`).join('');
 
 const UPL_G={'Полесье':'37–12','Шахтёр':'23–6','Динамо Киев':'23–13','Карпаты':'29–12','ЛНЗ':'21–12','Харьков':'24–16','Заря':'19–16','Буковина':'17–17','Колос':'16–24','Оболонь':'12–24','Верес':'12–25','Левый Берег':'11–17','Эпицентр':'13–27','Черноморец':'12–18','Кривбасс':'12–22','Кудровка':'14–34'};
 function table(Lg){
@@ -1224,7 +1225,29 @@ const PM=[{id:'m17',lg:'epl',lock:Date.UTC(2026,11,13,14),h:'Арсенал',a:'
 const LGN={ucl:D.ucl.t,laliga:D.laliga.t,epl:D.epl.t,upl:D.upl.t,spl:D.spl.t,mls:['MLS','MLS','MLS']};
 const lgName=k=>Array.isArray(LGN[k])?LGN[k][LI[lang]]:L(k);
 const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-GB'};
-const when=m=>m.when?L(m.when):m.lock?new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(m.lock)):'';
+/* 🕐 Часовий пояс: час матчів показуємо за місцем користувача (автоматично) або за Києвом */
+const GP_TZ0=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Kyiv'}catch(e){return 'Europe/Kyiv'}})();
+let GP_TZ=(()=>{try{const p=localStorage.getItem('gpTz');if(p&&p!=='auto'){new Intl.DateTimeFormat('en',{timeZone:p});return p}}catch(e){}return GP_TZ0})();
+function tzOff(tz,d){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'longOffset'}).formatToParts(d||new Date()).find(x=>x.type==='timeZoneName').value;const m=p.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):0}catch(e){return 0}}
+function tzUtc(tz){const o=tzOff(tz),h=Math.floor(Math.abs(o)/60),m=Math.abs(o)%60;return 'UTC'+(o<0?'−':'+')+h+(m?':'+String(m).padStart(2,'0'):'')}
+const TZN={'Indian/Mahe':['Сейшелы','Сейшели','Seychelles'],'Europe/Budapest':['Будапешт','Будапешт','Budapest'],'Europe/Warsaw':['Варшава','Варшава','Warsaw'],'Europe/Berlin':['Берлин','Берлін','Berlin'],'Europe/Vienna':['Вена','Відень','Vienna'],'Europe/Prague':['Прага','Прага','Prague'],'Europe/Rome':['Рим','Рим','Rome'],'Europe/Madrid':['Мадрид','Мадрид','Madrid'],'Europe/Paris':['Париж','Париж','Paris'],'Europe/London':['Лондон','Лондон','London'],'Europe/Lisbon':['Лиссабон','Лісабон','Lisbon'],'Europe/Istanbul':['Стамбул','Стамбул','Istanbul'],'Europe/Bucharest':['Бухарест','Бухарест','Bucharest'],'Europe/Chisinau':['Кишинёв','Кишинів','Chișinău'],'Europe/Athens':['Афины','Афіни','Athens'],'Europe/Amsterdam':['Амстердам','Амстердам','Amsterdam'],'Asia/Dubai':['Дубай','Дубай','Dubai'],'Africa/Cairo':['Каир','Каїр','Cairo'],'Asia/Bangkok':['Бангкок','Бангкок','Bangkok'],'Indian/Maldives':['Мальдивы','Мальдіви','Maldives'],'Indian/Mauritius':['Маврикий','Маврикій','Mauritius'],'America/New_York':['Нью-Йорк','Нью-Йорк','New York'],'America/Los_Angeles':['Лос-Анджелес','Лос-Анджелес','Los Angeles'],'America/Toronto':['Торонто','Торонто','Toronto'],'Asia/Tokyo':['Токио','Токіо','Tokyo'],'Asia/Tbilisi':['Тбилиси','Тбілісі','Tbilisi'],'Asia/Riyadh':['Эр-Рияд','Ер-Ріяд','Riyadh'],'Asia/Qatar':['Доха','Доха','Doha']};
+function tzName(tz){if(tz==='Europe/Kyiv'||tz==='Europe/Kiev')return ({ru:'Киев',uk:'Київ',en:'Kyiv'})[lang];if(TZN[tz])return TZN[tz][({ru:0,uk:1,en:2})[lang]];return tz.split('/').pop().replace(/_/g,' ');try{const p=new Intl.DateTimeFormat(LOC[lang],{timeZone:tz,timeZoneName:'longGeneric'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');if(p&&!/^GMT/.test(p.value))return p.value}catch(e){}return tz.split('/').pop().replace(/_/g,' ')}
+function tzKyiv(){return tzOff(GP_TZ)===tzOff('Europe/Kyiv')}
+function tzStr(s){if(!s||tzKyiv())return s;const df=tzOff(GP_TZ)-tzOff('Europe/Kyiv');return String(s).replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,(_,h,m)=>{let v=(+h)*60+(+m)+df,dd=0;while(v<0){v+=1440;dd--}while(v>=1440){v-=1440;dd++}return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')+(dd>0?' (+1)':dd<0?' (−1)':'')})}
+function tzAsof(s){if(tzKyiv())return s;const lab=tzName(GP_TZ)+' '+tzUtc(GP_TZ);return String(s).replace(/время киевское|час київський|Kyiv time/,({ru:'время: ',uk:'час: ',en:'time: '})[lang]+lab)}
+function tzChip(){let b=document.getElementById('tzb');const host=document.getElementById('lng');if(!host)return;if(!b){b=document.createElement('button');b.type='button';b.id='tzb';b.className='tzb';b.setAttribute('data-tzopen','');host.parentNode.insertBefore(b,host)}b.textContent='🕐 '+(tzKyiv()?tzName('Europe/Kyiv'):tzName(GP_TZ))+' · '+tzUtc(GP_TZ);b.title=({ru:'Часовой пояс',uk:'Часовий пояс',en:'Time zone'})[lang]}
+function tzMenu(){let m=document.getElementById('tzm');if(m){m.remove();return}m=document.createElement('div');m.id='tzm';const cur=(()=>{try{return localStorage.getItem('gpTz')||'auto'}catch(e){return 'auto'}})();
+ let all=[];try{all=Intl.supportedValuesOf('timeZone')}catch(e){all=['Europe/Kyiv','Europe/Warsaw','Europe/Berlin','Europe/London','Indian/Mahe','Asia/Dubai','America/New_York']}
+ const T2=x=>x[({ru:0,uk:1,en:2})[lang]];
+ m.innerHTML=`<div class="amod" role="dialog" aria-modal="true"><div class="abox mcbox"><button type="button" class="ax" data-tzx aria-label="✕">✕</button><h3 style="margin-top:0">🕐 ${T2(['Часовой пояс','Часовий пояс','Time zone'])}</h3><p class="sub">${T2(['Время матчей, начала и счётчики показываются в выбранном поясе.','Час матчів, початку й відліки показуються у вибраному поясі.','Kick-off times and countdowns are shown in the chosen zone.'])}</p>
+ <button type="button" class="tzo ${cur==='auto'?'on':''}" data-tzset="auto">📍 ${T2(['Автоматически — где я сейчас','Автоматично — де я зараз','Automatic: where I am now'])}<small>${esc(tzName(GP_TZ0))} · ${tzUtc(GP_TZ0)}</small></button>
+ <button type="button" class="tzo ${cur==='Europe/Kyiv'?'on':''}" data-tzset="Europe/Kyiv">🇺🇦 ${T2(['Киев','Київ','Kyiv'])}<small>${tzUtc('Europe/Kyiv')}</small></button>
+ <label class="tzsel">${T2(['Другой пояс','Інший пояс','Other zone'])}<select id="tzpick"><option value="">—</option>${all.map(z=>`<option value="${z}"${cur===z?' selected':''}>${z.replace(/_/g,' ')} (${tzUtc(z)})</option>`).join('')}</select></label></div></div>`;document.body.appendChild(m)}
+function tzSet(v){try{localStorage.setItem('gpTz',v)}catch(e){}GP_TZ=v==='auto'?GP_TZ0:v;const m=document.getElementById('tzm');if(m)m.remove();try{chrome();render(true)}catch(e){location.reload()}toast('🕐 '+tzName(GP_TZ)+' · '+tzUtc(GP_TZ))}
+document.addEventListener('click',e=>{const T0=e.target;if(T0.closest('[data-tzopen]')){tzMenu();return}if(T0.closest('[data-tzx]')||(T0.classList.contains('amod')&&T0.closest('#tzm'))){const m=document.getElementById('tzm');if(m)m.remove();return}const z=T0.closest('[data-tzset]');if(z){tzSet(z.dataset.tzset)}});
+document.addEventListener('change',e=>{if(e.target.id==='tzpick'&&e.target.value)tzSet(e.target.value)});
+setTimeout(()=>{try{if(!localStorage.getItem('gpTz')&&!localStorage.getItem('gpTzSeen')&&!tzKyiv()){localStorage.setItem('gpTzSeen','1');toast('🕐 '+({ru:'Показываю время матчей по твоему месту: ',uk:'Показую час матчів за твоїм місцем: ',en:'Showing kick-off times for where you are: '})[lang]+tzName(GP_TZ)+' ('+tzUtc(GP_TZ)+')','long')}}catch(e){}},3500);
+const when=m=>m.when?L(m.when):m.lock?new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(m.lock)):'';
 
 let res={},names={},isOwner=false,db=null,user=null,uid=null,mode='wait',all={},mine={},ready=false,saving=false,again=false,myPl=[],plReady=false;
 const LSK='preds_v1',LSP='players_v1';
@@ -1536,7 +1559,7 @@ setTimeout(()=>{try{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(na
  d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('gpIosHint','1')}catch(e){}};document.body.appendChild(d)}catch(e){}},4000);
 function chrome(){
  document.documentElement.lang=lang;applyTheme();
- document.getElementById('asof').textContent=t('asof');
+ document.getElementById('asof').textContent=tzAsof(t('asof'));tzChip();
  const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=`<button type="button" class="tmenu" aria-expanded="false" aria-controls="tsheet">☰ ${t('sections')}</button>`+keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
  let sh=document.getElementById('tsheet');if(!sh){sh=document.createElement('div');sh.id='tsheet';sh.hidden=true;document.querySelector('.tabs').appendChild(sh)}
  sh.innerHTML=`<div class="wrap tsg">${keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('')}</div>`;
@@ -1547,7 +1570,7 @@ function chrome(){
  qi.placeholder=t('find');qi.setAttribute('aria-label',t('find'));
  document.getElementById('foot').textContent=t('foot');window.vsDraw&&window.vsDraw();
  const H=heroCur(),p=H.pr;window.__hk=H.h+'|'+H.a;
- document.getElementById('board').innerHTML=`<div class="lab"><span>${esc(L(H.lg))}</span><span>${(()=>{const kd=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(x)),dd=Math.round((Date.parse(kd(H.ko))-Date.parse(kd(Date.now())))/864e5);return dd===0?t('today'):dd===1?({ru:'Завтра',uk:'Завтра',en:'Tomorrow'})[lang]:dd===-1?({ru:'Вчера',uk:'Учора',en:'Yesterday'})[lang]:new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'long'}).format(new Date(H.ko))})()}, ${new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(H.ko))} ${H.where?' · '+esc(typeof H.where==='object'?L(H.where):X(H.where)):''}</span></div>
+ document.getElementById('board').innerHTML=`<div class="lab"><span>${esc(L(H.lg))}</span><span>${(()=>{const kd=x=>new Intl.DateTimeFormat('en-CA',{timeZone:GP_TZ}).format(new Date(x)),dd=Math.round((Date.parse(kd(H.ko))-Date.parse(kd(Date.now())))/864e5);return dd===0?t('today'):dd===1?({ru:'Завтра',uk:'Завтра',en:'Tomorrow'})[lang]:dd===-1?({ru:'Вчера',uk:'Учора',en:'Yesterday'})[lang]:new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'long'}).format(new Date(H.ko))})()}, ${new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(H.ko))} ${H.where?' · '+esc(typeof H.where==='object'?L(H.where):X(H.where)):''}</span></div>
   <div class="vs"><div class="team">${badge(H.h)}<b>${esc(X(H.h))}</b></div><div class="clock"><small id="cdl">${t('kick')}</small><div class="num" id="cd">--:--:--</div></div><div class="team">${badge(H.a)}<b>${esc(X(H.a))}</b></div></div>
   ${p?oddsBar(p,H.h,H.a)+`<p class="osrc">${t('opta')}</p>`:''}<p class="foot">${esc(L(H.foot))}</p><div class="cta"><a href="#predict">${t('cta')}</a></div>`;
  for(const b of document.querySelectorAll('#lng button'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
@@ -1761,15 +1784,15 @@ async function liveLoad(){
  clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,anyLive?20000:soon?30000:300000);LIVE_AT=Date.now();
  goalCheck(LIVE);stateCheck(LIVE);liveUI();
 }
-const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
+const liveTxt=e=>e.state==='in'?(/half/i.test(e.det)?t('ht'):e.clock):e.state==='post'?t('ftS'):new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(e.date));
 function liveRow(e){const ru=ruTeam;const hr=ru(e.home),ar=ru(e.away);
  const nmX=(r,n)=>r?X(r):n;
  const mp=e.state==='in'&&MINI[e.id];
  return (mp?'<div class="lvwrap">':'')+`<div class="lv${e.state==='in'?' on':''}" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0" title="${t('mc')}"><span class="lteam">${hr?badge(hr):''}${esc(nmX(hr,e.home))}</span><span class="lsc"><small class="lt">${e.state==='in'?'<i class="dot"></i>':''}${esc(liveTxt(e))}</small><b class="ls${(()=>{const c=e.hs+':'+e.as;if(e.state!=='pre'&&LASTSC[e.id]!=null&&LASTSC[e.id]!==c)GOALT[e.id]=Date.now();if(e.state!=='pre')LASTSC[e.id]=c;return Date.now()-(GOALT[e.id]||0)<9000?' goal':''})()}">${e.state==='pre'?'–':esc(e.hs)+' : '+esc(e.as)}</b></span><span class="lteam r">${esc(nmX(ar,e.away))}${ar?badge(ar):''}</span></div>`+(mp?`<div class="minip" data-mc="${esc(e.k)}|${esc(e.id)}" role="button" tabindex="0"><svg viewBox="-1 -1 102 66" aria-hidden="true"><rect x="-1" y="-1" width="102" height="66" fill="#0f5a39"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".4"><rect x="0" y="0" width="100" height="64"/><line x1="50" y1="0" x2="50" y2="64"/><circle cx="50" cy="32" r="8"/><rect x="0" y="14" width="15" height="36"/><rect x="85" y="14" width="15" height="36"/></g><g class="mball" data-to="${(mp.x).toFixed(1)},${(mp.y*.64).toFixed(1)}" style="transform:translate(${mp.px.toFixed(1)}px,${(mp.py*.64).toFixed(1)}px)"><circle r="3" fill="#fff" stroke="#111" stroke-width=".5"/><circle r="1.2" fill="#111"/></g></svg><span>${esc(mp.min)} · ${MFE[mp.ty]||''} <b>${t('pt_'+mp.ty)}</b>${mp.who?' · '+esc(pnm(mp.who)):''}</span></div></div>`:'')}
-function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(new Date(d));const today=kyivDay(Date.now());
+function liveBlock(k){if(!liveOk)return'';const kyivDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:GP_TZ}).format(new Date(d));const today=kyivDay(Date.now());
  const list=LIVE.filter(e=>(!k||e.k===k)&&(e.state==='in'||kyivDay(e.date)===today));if(!list.length)return'';
  const on=list.some(e=>e.state==='in');
- return `<div class="card live" style="margin-bottom:16px"><h3>${on?'<i class="dot"></i> '+t('liveT'):t('liveToday')}${k?'':''}</h3>${k?'':`${[...new Set(list.map(e=>e.k))].map(kk=>`<p class="sub" style="margin:10px 0 2px;font-weight:600">${esc(lgName(kk))}</p>${list.filter(e=>e.k===kk).map(liveRow).join('')}`).join('')}`}${k?list.map(liveRow).join(''):''}<p class="note">${t('liveSrc')} · ${t('mfUpd')} ${LIVE_AT?new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(LIVE_AT)):'—'}${on?' · '+t('liveEvery'):''}</p></div>`}
+ return `<div class="card live" style="margin-bottom:16px"><h3>${on?'<i class="dot"></i> '+t('liveT'):t('liveToday')}${k?'':''}</h3>${k?'':`${[...new Set(list.map(e=>e.k))].map(kk=>`<p class="sub" style="margin:10px 0 2px;font-weight:600">${esc(lgName(kk))}</p>${list.filter(e=>e.k===kk).map(liveRow).join('')}`).join('')}`}${k?list.map(liveRow).join(''):''}<p class="note">${t('liveSrc')} · ${t('mfUpd')} ${LIVE_AT?new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(LIVE_AT)):'—'}${on?' · '+t('liveEvery'):''}</p></div>`}
 function liveUI(){
  const k=location.hash.slice(1)||'home',ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))&&['home','predict','ucl','laliga','epl','upl','spl','mls'].includes(k))render(true);
  const HH=heroCur(),e=findLive(HH.h,HH.a);const cd=document.getElementById('cd'),cl=document.getElementById('cdl');
@@ -1784,14 +1807,14 @@ let calS=null;
 const kyivYMD=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv'}).format(d);
 function calOpen(){calS={di:0,lg:'',data:{},err:false};calDraw();calLoad(0)}
 async function calLoad(di){if(!calS||calS.data[di])return calDraw();calS.loading=true;calDraw();
- const day=new Date(Date.now()+di*864e5),want=kyivYMD(day),ymds=[new Date(day.getTime()-864e5),day].map(d=>kyivYMD(d).replace(/-/g,''));const out=[],seen=new Set();let ok=0;
+ const tzYMD=d=>new Intl.DateTimeFormat('en-CA',{timeZone:GP_TZ}).format(d);const day=new Date(Date.now()+di*864e5),want=tzYMD(day),ymds=[new Date(day.getTime()-864e5),day].map(d=>kyivYMD(d).replace(/-/g,''));const out=[],seen=new Set();let ok=0;
  await Promise.all(Object.entries(LIVE_LG).flatMap(([k,code])=>ymds.map(async ymd=>{try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${ymd}`);if(!r.ok)return;const j=await r.json();ok++;
-  for(const ev of j.events||[]){if(seen.has(ev.id))continue;const dt=Date.parse(ev.date);if(kyivYMD(new Date(dt))!==want)continue;seen.add(ev.id);const c=(ev.competitions||[])[0]||{},cs=c.competitors||[],H=cs.find(x=>x.homeAway==='home')||{},A=cs.find(x=>x.homeAway==='away')||{},st=ev.status||{},ty=st.type||{};
+  for(const ev of j.events||[]){if(seen.has(ev.id))continue;const dt=Date.parse(ev.date);if(tzYMD(new Date(dt))!==want)continue;seen.add(ev.id);const c=(ev.competitions||[])[0]||{},cs=c.competitors||[],H=cs.find(x=>x.homeAway==='home')||{},A=cs.find(x=>x.homeAway==='away')||{},st=ev.status||{},ty=st.type||{};
    out.push({k,id:String(ev.id),home:H.team&&H.team.displayName||'',away:A.team&&A.team.displayName||'',hs:String(H.score??''),as:String(A.score??''),state:ty.state||'pre',clock:String(st.displayClock||''),date:dt})}}catch(e){}})));
  if(!calS)return;calS.loading=false;if(!ok){calS.err=true}else calS.data[di]=out.sort((a,b)=>a.date-b.date);calDraw()}
 function calDraw(){let el=document.getElementById('calm');if(!calS){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='calm';document.body.appendChild(el)}
- const days=Array.from({length:7},(_,i)=>new Date(Date.now()+i*864e5));const fmtD=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',weekday:'short',day:'numeric'}).format(d);
- const tm=x=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'}).format(new Date(x));
+ const days=Array.from({length:7},(_,i)=>new Date(Date.now()+i*864e5));const fmtD=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,weekday:'short',day:'numeric'}).format(d);
+ const tm=x=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(x));
  const list=(calS.data[calS.di]||[]).filter(e=>!calS.lg||e.k===calS.lg);const tn=n=>{const r=ruTeam(n);return r?X(r):n};
  const groups=[...new Set(list.map(e=>e.k))];
  gpKeep(el);el.innerHTML=`<div class="amod" role="dialog" aria-modal="true" aria-label="${t('calT')}"><div class="abox mcbox"><button type="button" class="ax" data-calx aria-label="${t('aClose')}">✕</button><h3 style="margin-top:0">📅 ${t('calT')}</h3>
@@ -3507,7 +3530,7 @@ function stoDraw(){const c=document.getElementById('stoc');if(!c)return;const o=
  x.strokeStyle='rgba(242,245,239,.18)';x.lineWidth=6;x.beginPath();x.arc(W/2,H/2,250,0,7);x.stroke();x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();
  x.textAlign='center';x.fillStyle='#f2f5ef';x.font=`700 120px ${F}`;const gw=x.measureText('Goal').width,pw=x.measureText('Pulse').width,sx=W/2-(gw+pw)/2;x.textAlign='left';x.fillText('Goal',sx,230);x.fillStyle='#ff6a4a';x.fillText('Pulse',sx+gw,230);x.textAlign='center';
  x.strokeStyle='#ff6a4a';x.lineWidth=8;x.lineJoin='round';x.beginPath();const py=330;x.moveTo(140,py);x.lineTo(420,py);x.lineTo(470,py-90);x.lineTo(530,py+110);x.lineTo(590,py-40);x.lineTo(620,py);x.lineTo(940,py);x.stroke();
- x.fillStyle='rgba(242,245,239,.8)';x.font=`600 46px Inter,Arial,sans-serif`;x.fillText(lgName(o.m.lg)+(o.m.lock?' · '+new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(o.m.lock)):''),W/2,520);
+ x.fillStyle='rgba(242,245,239,.8)';x.font=`600 46px Inter,Arial,sans-serif`;x.fillText(lgName(o.m.lg)+(o.m.lock?' · '+new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:GP_TZ}).format(new Date(o.m.lock)):''),W/2,520);
  x.fillStyle='#ff6a4a';x.font=`700 64px ${F}`;x.fillText(t('stoMy'),W/2,700);
  const fit=(s,max,sz)=>{let z=sz;do{x.font=`700 ${z}px ${F}`;z-=4}while(x.measureText(s).width>max&&z>40)};
  const tm=(s,y)=>{const n=X(s).toUpperCase();fit(n,900,120);x.fillStyle='#f2f5ef';x.fillText(n,W/2,y)};
@@ -3824,8 +3847,8 @@ function plDraw(){let el=document.getElementById('plm');if(!plState){if(el)el.re
  const name=P?X(P.n):(at&&at.displayName)||'—';
  const club=P?P.c:(at&&at.team&&(ruTeam(at.team.displayName)||at.team.displayName))||'';
  const pos=P&&P.pos?t('pos_'+P.pos):(at&&at.position&&at.position.displayName)||'';
- const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(new Date(d));
- const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+ const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short'}).format(new Date(d));
+ const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
  const tn=n=>{const r=ruTeam(n||'');return r?X(r):(n||'')};
  let tot=0;const days=[];for(const[k,day]of Object.entries(fpts))if(day[pid]){tot+=day[pid];days.push([k,day[pid]])}days.sort((a,b)=>b[0].localeCompare(a[0]));
  const sq=curSquad(),inS=sq.p.includes(pid);
@@ -3909,7 +3932,7 @@ function mcDraw(){
   if(d.state==='pre'&&!mcState.tabSet&&mcState.tab==='field')mcState.tab='pre';
   body=`<div class="pf" role="tablist">${tabs.map(([v,l])=>`<button type="button" data-mct="${v}" aria-pressed="${mcState.tab===v}">${esc(l)}</button>`).join('')}</div>`;
   if(mcState.tab==='field')body+=miniField(d);
-  else if(mcState.tab==='pre'){const tn=n=>{const r=ruTeam(n);return r?X(r):n};const dd=x=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',year:'2-digit'}).format(new Date(x));
+  else if(mcState.tab==='pre'){const tn=n=>{const r=ruTeam(n);return r?X(r):n};const dd=x=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short',year:'2-digit'}).format(new Date(x));
    const fr=(d.form||[]).map(F=>{const w=F.g.filter(g=>g.r==='W').length,dr=F.g.filter(g=>g.r==='D').length,l=F.g.filter(g=>g.r==='L').length;const rr=ruTeam(F.team);
     return `<div class="card fcard"><h4 style="margin:0 0 8px">${rr?badge(rr):''}${esc(tn(F.team))} <span class="sub">· ${w}${t('W_')} ${dr}${t('D_')} ${l}${t('L_')}</span></h4><div class="form5">${F.g.slice().reverse().map(g=>`<span class="fr ${g.r==='W'?'W':g.r==='L'?'L':'D'}" title="${esc((g.at?'@ ':'')+tn(g.opp)+' '+g.sc)}">${esc(g.r==='W'?t('W_'):g.r==='L'?t('L_'):t('D_'))}</span>`).join('')}</div>${F.g.map(g=>`<div class="plg"><span class="fr ${g.r==='W'?'W':g.r==='L'?'L':'D'}">${esc(g.r==='W'?t('W_'):g.r==='L'?t('L_'):t('D_'))}</span><span class="t">${g.at?'@ ':''}${esc(tn(g.opp))}<small style="display:block;color:var(--mute);font-weight:400">${g.date?esc(dd(g.date)):''} · ${esc(g.lg)}</small></span><b class="cdn">${esc(g.sc)}</b></div>`).join('')}</div>`}).join('');
    const hh=d.h2h&&d.h2h.ev.length?`<div class="card"><h4 style="margin:0 0 6px">⚔️ ${t('h2h')}</h4><p class="sub" style="margin:0 0 6px">${esc(d.h2h.sum)}</p>${d.h2h.ev.map(e=>`<div class="plg"><span class="t">${esc(tn(e.h))} <b>${esc(e.hs)}:${esc(e.as)}</b> ${esc(tn(e.a))}<small style="display:block;color:var(--mute);font-weight:400">${e.date?esc(dd(e.date)):''} · ${esc(e.lg)}</small></span></div>`).join('')}</div>`:'';
@@ -4099,8 +4122,8 @@ async function clubOpen(k,ru){mcState=null;mcDraw();clubState={k,ru,load:true,ne
 function clubDraw(){let el=document.getElementById('clm');if(!clubState){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='clm';document.body.appendChild(el)}
  const{ru,k}=clubState,pos=IDX.filter(x=>x.t===ru);
- const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
- const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(new Date(d));
+ const dt=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+ const dd=d=>new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'short'}).format(new Date(d));
  const opp=n=>{const r=ruTeam(n);return r?badge(r)+esc(X(r)):esc(n)};
  const res_=e=>{const a=+e.ms,b=+e.os;return a>b?'W':a<b?'L':'D'};
  const form=clubState.past.slice(0,5);
