@@ -1245,7 +1245,14 @@ const PM=[{id:'m19',lg:'laliga',lock:Date.UTC(2026,11,19,20),h:'Барселон
  {id:'m30',lg:'epl',lock:Date.UTC(2026,11,26,20),h:'Ньюкасл',a:'Ман Сити',v:{ru:'Сент-Джеймс Парк, Ньюкасл',uk:'Сент-Джеймс Парк, Ньюкасл',en:'St James’ Park, Newcastle'}},
  {id:'m31',lg:'epl',lock:Date.UTC(2026,11,27,19),h:'Кристал Пэлас',a:'Арсенал',v:{ru:'Селхерст Парк, Лондон',uk:'Селгерст Парк, Лондон',en:'Selhurst Park, London'}},
  {id:'m32',lg:'spl',lock:Date.UTC(2027,0,1,16,30),h:'Аль-Наср',a:'Аль-Хиляль',v:{ru:'Аль-Аваль Парк, Эр-Рияд',uk:'Аль-Аваль Парк, Ер-Ріяд',en:'Al-Awwal Park, Riyadh'}},
- {id:'m33',lg:'laliga',lock:Date.UTC(2027,0,2,20),h:'Эспаньол',a:'Барселона',v:{ru:'Стадион RCDE, Корнелья-де-Льобрегат',uk:'Стадіон RCDE, Корнелья-де-Льобрегат',en:'RCDE Stadium, Cornellà de Llobregat'}}];
+ {id:'m33',lg:'laliga',lock:Date.UTC(2027,0,2,20),h:'Эспаньол',a:'Барселона',v:{ru:'Стадион RCDE, Корнелья-де-Льобрегат',uk:'Стадіон RCDE, Корнелья-де-Льобрегат',en:'RCDE Stadium, Cornellà de Llobregat'}},
+ {id:'m34',lg:'epl',lock:Date.UTC(2026,11,27,14),h:'Ковентри',a:'Челси',v:{ru:'Ковентри Билдинг Сосайети Арена, Ковентри',uk:'Ковентрі Білдінг Сосайеті Арена, Ковентрі',en:'Coventry Building Society Arena, Coventry'}},
+ {id:'m35',lg:'epl',lock:Date.UTC(2026,11,27,16,30),h:'Ман Юнайтед',a:'Ноттингем',v:{ru:'Олд Траффорд, Манчестер',uk:'Олд Траффорд, Манчестер',en:'Old Trafford, Manchester'}},
+ {id:'m36',lg:'epl',lock:Date.UTC(2026,11,29,20,15),h:'Эвертон',a:'Ман Сити',v:{ru:'Хилл Дикинсон Стэдиум, Ливерпуль',uk:'Гілл Дікінсон Стедіум, Ліверпуль',en:'Hill Dickinson Stadium, Liverpool'}},
+ {id:'m37',lg:'epl',lock:Date.UTC(2026,11,30,19,30),h:'Фулхэм',a:'Арсенал',v:{ru:'Крейвен Коттедж, Лондон',uk:'Крейвен Коттедж, Лондон',en:'Craven Cottage, London'}},
+ {id:'m38',lg:'epl',lock:Date.UTC(2026,11,30,20,15),h:'Астон Вилла',a:'Ливерпуль',v:{ru:'Вилла Парк, Бирмингем',uk:'Вілла Парк, Бірмінгем',en:'Villa Park, Birmingham'}},
+ {id:'m39',lg:'epl',lock:Date.UTC(2027,0,3,16,30),h:'Ман Сити',a:'Тоттенхэм',v:{ru:'Этихад, Манчестер',uk:'Етіхад, Манчестер',en:'Etihad Stadium, Manchester'}},
+ {id:'m40',lg:'laliga',lock:Date.UTC(2027,0,3,15,15),h:'Реал Мадрид',a:'Хетафе',v:{ru:'Сантьяго Бернабеу, Мадрид',uk:'Сантьяго Бернабеу, Мадрид',en:'Santiago Bernabéu, Madrid'}}];
 const LGN={ucl:D.ucl.t,laliga:D.laliga.t,epl:D.epl.t,upl:D.upl.t,spl:D.spl.t,mls:['MLS','MLS','MLS']};
 const lgName=k=>Array.isArray(LGN[k])?LGN[k][LI[lang]]:L(k);
 const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-GB'};
@@ -1258,6 +1265,7 @@ const TZN={'Indian/Mahe':['Сейшелы','Сейшели','Seychelles'],'Europ
 function tzName(tz){if(tz==='Europe/Kyiv'||tz==='Europe/Kiev')return ({ru:'Киев',uk:'Київ',en:'Kyiv'})[lang];if(TZN[tz])return TZN[tz][({ru:0,uk:1,en:2})[lang]];return tz.split('/').pop().replace(/_/g,' ');try{const p=new Intl.DateTimeFormat(LOC[lang],{timeZone:tz,timeZoneName:'longGeneric'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');if(p&&!/^GMT/.test(p.value))return p.value}catch(e){}return tz.split('/').pop().replace(/_/g,' ')}
 function tzKyiv(){return tzOff(GP_TZ)===tzOff('Europe/Kyiv')}
 function tzStr(s){if(!s||tzKyiv())return s;const df=tzOff(GP_TZ)-tzOff('Europe/Kyiv');return String(s).replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,(_,h,m)=>{let v=(+h)*60+(+m)+df,dd=0;while(v<0){v+=1440;dd--}while(v>=1440){v-=1440;dd++}return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')+(dd>0?' (+1)':dd<0?' (−1)':'')})}
+function asofNow(){try{const u=typeof EMB_N!=='undefined'&&EMB_N&&EMB_N.updated?Date.parse(EMB_N.updated):0;if(u&&Date.now()-u<3*864e5){const d=new Intl.DateTimeFormat(LOC[lang],{timeZone:GP_TZ,day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(u));return ({ru:'Обновлено ',uk:'Оновлено ',en:'Updated '})[lang]+d+' · '+(tzKyiv()?({ru:'время киевское',uk:'час київський',en:'Kyiv time'})[lang]:({ru:'время: ',uk:'час: ',en:'time: '})[lang]+tzName(GP_TZ)+' '+tzUtc(GP_TZ))}}catch(e){}return tzAsof(t('asof'))}
 function tzAsof(s){if(tzKyiv())return s;const lab=tzName(GP_TZ)+' '+tzUtc(GP_TZ);return String(s).replace(/время киевское|час київський|Kyiv time/,({ru:'время: ',uk:'час: ',en:'time: '})[lang]+lab)}
 function tzChip(){let b=document.getElementById('tzb');const host=document.getElementById('lng');if(!host)return;if(!b){b=document.createElement('button');b.type='button';b.id='tzb';b.className='tzb';b.setAttribute('data-tzopen','');host.parentNode.insertBefore(b,host)}b.textContent='🕐 '+(tzKyiv()?tzName('Europe/Kyiv'):tzName(GP_TZ))+' · '+tzUtc(GP_TZ);b.title=({ru:'Часовой пояс',uk:'Часовий пояс',en:'Time zone'})[lang]}
 function tzMenu(){let m=document.getElementById('tzm');if(m){m.remove();return}m=document.createElement('div');m.id='tzm';const cur=(()=>{try{return localStorage.getItem('gpTz')||'auto'}catch(e){return 'auto'}})();
@@ -1583,7 +1591,7 @@ setTimeout(()=>{try{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(na
  d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('gpIosHint','1')}catch(e){}};document.body.appendChild(d)}catch(e){}},4000);
 function chrome(){
  document.documentElement.lang=lang;applyTheme();
- document.getElementById('asof').textContent=tzAsof(t('asof'));tzChip();
+ document.getElementById('asof').textContent=asofNow();tzChip();
  const tb=t('tabs'),lab=k=>k==='fantasy'?t('fTab'):tb[keys.filter(x=>x!=='fantasy').indexOf(k)];document.getElementById('tabs').innerHTML=`<button type="button" class="tmenu" aria-expanded="false" aria-controls="tsheet">☰ ${t('sections')}</button>`+keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('');
  let sh=document.getElementById('tsheet');if(!sh){sh=document.createElement('div');sh.id='tsheet';sh.hidden=true;document.querySelector('.tabs').appendChild(sh)}
  sh.innerHTML=`<div class="wrap tsg">${keys.map(k=>`<a href="#${k}"${k==='predict'||k==='fantasy'?' class="hot"':''}>${esc(lab(k))}</a>`).join('')}</div>`;
@@ -1650,7 +1658,7 @@ const HA_LG={ucl:50,laliga:40,epl:40,upl:30,spl:22,mls:12};
 function haPos(k,tm){try{const rows=(D[k]&&D[k].rows)||[];const i=rows.findIndex(r=>r[0]===tm);if(i<0)return null;const r=rows[i];return{pos:i+1,pts:r[r.length-1],n:rows.length}}catch(e){return null}}
 let HA_C=null,HA_T=0;
 function heroAuto(){const now=Date.now();if(HERO.ko>now-3*36e5)return null;if(HA_C!==null&&now-HA_T<20000)return HA_C;HA_T=now;const C=[];
- const sc=(k,h,a,ko,live)=>{let v=(HA_LG[k]||10)+(HA_BIG[h]||0)+(HA_BIG[a]||0);const ph=haPos(k,h),pa=haPos(k,a);if(ph&&ph.pos<=4)v+=12;if(pa&&pa.pos<=4)v+=12;if(ph&&pa&&Math.abs(ph.pos-pa.pos)<=2&&ph.pos<=6)v+=10;if(live)v+=35;v-=Math.max(0,(ko-now)/864e5)*8;return v};
+ const sc=(k,h,a,ko,live)=>{let v=(HA_LG[k]||10)+(HA_BIG[h]||0)+(HA_BIG[a]||0);const ph=haPos(k,h),pa=haPos(k,a);if(ph&&ph.pos<=4)v+=12;if(pa&&pa.pos<=4)v+=12;if(ph&&pa&&Math.abs(ph.pos-pa.pos)<=2&&ph.pos<=6)v+=10;if(live)v+=35;v-=Math.max(0,(ko-now)/864e5)*8;if(ko<now+36*36e5)v+=90;return v};
  for(const m of PM){if(!m.lock||m.lock<now-2*36e5||m.lock>now+8*864e5)continue;const ev=typeof findLive==='function'?findLive(m.h,m.a):null;if(ev&&ev.state==='post')continue;C.push({s:sc(m.lg,m.h,m.a,m.lock,ev&&ev.state==='in'),ko:m.lock,h:m.h,a:m.a,k:m.lg,where:m.v||'',pr:m.pr})}
  for(const e of (typeof LIVE!=='undefined'?LIVE:[])){if(e.state==='post'||!e.date||e.date<now-2*36e5||e.date>now+8*864e5)continue;const h=(typeof ruTeam==='function'&&ruTeam(e.home))||e.home,a=(typeof ruTeam==='function'&&ruTeam(e.away))||e.away;if(C.some(c=>c.h===h&&c.a===a))continue;C.push({s:sc(e.k,h,a,e.date,e.state==='in'),ko:e.date,h,a,k:e.k,where:''})}
  C.sort((x,y)=>y.s-x.s);const b=C[0];if(!b){HA_C=null;return null}
