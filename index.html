@@ -1252,7 +1252,14 @@ const PM=[{id:'m19',lg:'laliga',lock:Date.UTC(2026,11,19,20),h:'Барселон
  {id:'m37',lg:'epl',lock:Date.UTC(2026,11,30,19,30),h:'Фулхэм',a:'Арсенал',v:{ru:'Крейвен Коттедж, Лондон',uk:'Крейвен Коттедж, Лондон',en:'Craven Cottage, London'}},
  {id:'m38',lg:'epl',lock:Date.UTC(2026,11,30,20,15),h:'Астон Вилла',a:'Ливерпуль',v:{ru:'Вилла Парк, Бирмингем',uk:'Вілла Парк, Бірмінгем',en:'Villa Park, Birmingham'}},
  {id:'m39',lg:'epl',lock:Date.UTC(2027,0,3,16,30),h:'Ман Сити',a:'Тоттенхэм',v:{ru:'Этихад, Манчестер',uk:'Етіхад, Манчестер',en:'Etihad Stadium, Manchester'}},
- {id:'m40',lg:'laliga',lock:Date.UTC(2027,0,3,15,15),h:'Реал Мадрид',a:'Хетафе',v:{ru:'Сантьяго Бернабеу, Мадрид',uk:'Сантьяго Бернабеу, Мадрид',en:'Santiago Bernabéu, Madrid'}}];
+ {id:'m40',lg:'laliga',lock:Date.UTC(2027,0,3,15,15),h:'Реал Мадрид',a:'Хетафе',v:{ru:'Сантьяго Бернабеу, Мадрид',uk:'Сантьяго Бернабеу, Мадрид',en:'Santiago Bernabéu, Madrid'}},
+ {id:'m41',lg:'epl',lock:Date.UTC(2027,0,2,15),h:'Ливерпуль',a:'Ковентри',v:{ru:'Энфилд, Ливерпуль',uk:'Енфілд, Ліверпуль',en:'Anfield, Liverpool'}},
+ {id:'m42',lg:'epl',lock:Date.UTC(2027,0,3,14),h:'Челси',a:'Ньюкасл',v:{ru:'Стэмфорд Бридж, Лондон',uk:'Стемфорд Брідж, Лондон',en:'Stamford Bridge, London'}},
+ {id:'m43',lg:'epl',lock:Date.UTC(2027,0,5,20,15),h:'Сандерленд',a:'Ливерпуль',v:{ru:'Стэдиум оф Лайт, Сандерленд',uk:'Стедіум оф Лайт, Сандерленд',en:'Stadium of Light, Sunderland'}},
+ {id:'m44',lg:'epl',lock:Date.UTC(2027,0,6,20,15),h:'Лидс',a:'Ман Сити',v:{ru:'Элланд Роуд, Лидс',uk:'Елланд Роуд, Лідс',en:'Elland Road, Leeds'}},
+ {id:'m45',lg:'epl',lock:Date.UTC(2027,0,7,20),h:'Ман Юнайтед',a:'Ньюкасл',v:{ru:'Олд Траффорд, Манчестер',uk:'Олд Траффорд, Манчестер',en:'Old Trafford, Manchester'}},
+ {id:'m46',lg:'laliga',lock:Date.UTC(2027,0,9,20),h:'Реал Мадрид',a:'Леванте',v:{ru:'Сантьяго Бернабеу, Мадрид',uk:'Сантьяго Бернабеу, Мадрид',en:'Santiago Bernabéu, Madrid'}},
+ {id:'m47',lg:'laliga',lock:Date.UTC(2027,0,10,20),h:'Осасуна',a:'Барселона',v:{ru:'Эль Садар, Памплона',uk:'Ель Садар, Памплона',en:'El Sadar, Pamplona'}}];
 const LGN={ucl:D.ucl.t,laliga:D.laliga.t,epl:D.epl.t,upl:D.upl.t,spl:D.spl.t,mls:['MLS','MLS','MLS']};
 const lgName=k=>Array.isArray(LGN[k])?LGN[k][LI[lang]]:L(k);
 const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-GB'};
@@ -1523,6 +1530,11 @@ async function gvLoad(){if(!SB)return;GV_T=Date.now();try{const{count,error}=awa
  const n=Math.min(count,GV_GOAL),el=document.getElementById('gvn');if(el){el.textContent=n;const b=el.closest('.gv').querySelector('.gvbar');b.setAttribute('aria-valuenow',n);b.querySelector('i').style.width=Math.max(2,Math.round(n/GV_GOAL*100))+'%'}}catch(e){}}
 
 // 🧭 «Як це працює» — коротко для гостей (без акаунта)
+/* 🎉 Щойно створив акаунт — святкуємо і показуємо, що він уже в розіграші */
+async function gpNewAcc(){const U=lang!=='en';try{gpConfetti(90)}catch(e){}
+ let n=null;try{const r=await SB.from('profiles').select('id',{count:'exact',head:true});if(!r.error)n=r.count}catch(e){}
+ toast(`🎉 <b>${U?'Акаунт створено!':'Account created!'}</b><br>${U?'Ти вже в розіграші призів':'You are in the prize giveaway'}${n?` · ${U?'учасників':'players'}: <b>${n}</b> / ${GV_GOAL}`:''}<br>${U?'Спробуй 🎮 ігри онлайн або зроби 🎯 прогноз':'Try 🎮 online games or make a 🎯 prediction'}`,'long')}
+window.gpNewAcc=gpNewAcc;
 function howBox(){if(sbUser)return '';const U=lang!=='en';try{if(localStorage.getItem('gpHowX'))return ''}catch(e){}
  const s=[['🎯',U?'Вгадуй рахунки':'Predict scores',U?'Обери матч і напиши рахунок. Без ставок і грошей.':'Pick a match and guess the score. No bets, no money.','#predict'],['⭐',U?'Збери фентезі-команду':'Build a fantasy team',U?'11 гравців з топ-ліг отримують очки за справжні матчі.':'11 players from top leagues score points in real matches.','#fantasy'],['🏆',U?'Змагайся з друзями':'Compete with friends',U?'Таблиця лідерів і ачівки. Без грошей — лише за інтерес.':'Leaderboards and achievements. No money — just for fun.','#predict']];
  return `<section class="how" aria-label="${U?'Як це працює':'How it works'}"><button type="button" class="howx" data-howx aria-label="${U?'Сховати':'Hide'}">×</button><h2>${U?'Як це працює':'How it works'}</h2><ol>${s.map((x,i)=>`<li><a href="${x[3]}"><span class="hn">${x[0]}</span><span><b>${i+1}. ${x[1]}</b><small>${x[2]}</small></span></a></li>`).join('')}</ol><button type="button" class="btn" data-auth="up">${U?'Створити акаунт — це безкоштовно':'Create a free account'}</button></section>`}
@@ -1797,7 +1809,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authf'||!SB)retur
  try{
   if(m==='in'){const L=f.login.value.trim().toLowerCase();const{error}=await SB.auth.signInWithPassword({email:L.includes('@')?L:L+LDOM,password:f.pass.value});if(error)authMsg=t('aBadLogin2');else authMode=null}
   else if(m==='up'){const L=f.login.value.trim().toLowerCase();if(!/^[a-z0-9_.]{3,20}$/.test(L))authMsg=t('aLoginBad');else if(f.pass.value.length<8)authMsg=t('aPassHint');else{const{data,error}=await SB.auth.signUp({email:L+LDOM,password:f.pass.value,options:{data:(()=>{const d={nick:L};try{const r=localStorage.getItem('gpRefSrc');if(r)d.ref=r}catch(e){}return d})()}});
-   if(error)authMsg=/registered|exists/i.test(error.message||'')?t('aLoginTaken'):/rate limit/i.test(error.message||'')?t('aNeedConfirm'):(error.message||t('aErr'));else if(!data.session)authMsg=t('aNeedConfirm');else authMode=null}}
+   if(error)authMsg=/registered|exists/i.test(error.message||'')?t('aLoginTaken'):/rate limit/i.test(error.message||'')?t('aNeedConfirm'):(error.message||t('aErr'));else if(!data.session)authMsg=t('aNeedConfirm');else{authMode=null;setTimeout(()=>window.gpNewAcc&&window.gpNewAcc(),900)}}}
   else if(m==='forgot'){await SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:SITE});authMsg=t('aResetSent')}
   else if(m==='reset'){const{error}=await SB.auth.updateUser({password:f.pass.value});authMsg=error?(error.message||t('aErr')):t('aPassSaved')}
   else if(m==='nick'||m==='profile'){const nick=normName(f.nick.value);if(nick.length<2||nick.length>24)authMsg=t('aNickBad');else{const{error}=await SB.from('profiles').upsert({id:uid,nick});if(error)authMsg=error.code==='23505'?t('aNickTaken'):t('aErr');else{meName=nick;names[uid]=nick;authMode=null;acct();render(true)}}}
