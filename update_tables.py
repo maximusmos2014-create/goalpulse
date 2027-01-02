@@ -129,7 +129,7 @@ for key, code in LG.items():
         for ev in sb.get('events', []):
             try:
                 c = ev['competitions'][0]
-                if ev['status']['type']['state'] != 'post':
+                if ev['status']['type']['state'] != 'post' or ev['status']['type'].get('name') in ('STATUS_POSTPONED', 'STATUS_CANCELED', 'STATUS_ABANDONED'):
                     continue
                 H = next(x for x in c['competitors'] if x['homeAway'] == 'home')
                 A = next(x for x in c['competitors'] if x['homeAway'] == 'away')

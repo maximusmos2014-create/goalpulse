@@ -31,7 +31,8 @@ for day in days:
         j=get(f'{B}all/summary?event={eid}') or {}
         try:
             comp=j['header']['competitions'][0]
-            if comp['status']['type']['state']=='post':
+            ct=comp['status']['type']
+            if ct['state']=='post' and ct.get('name') not in('STATUS_POSTPONED','STATUS_CANCELED','STATUS_ABANDONED'):
                 cs=comp['competitors']
                 for c in cs:
                     o=[x for x in cs if x is not c][0]
